@@ -1,0 +1,214 @@
+# Canonical field registry for public factor-library preparation.
+#
+# ``provider`` says where the evaluator reads a field (default ``qlib``). An
+# ``external`` field is not in the Qlib provider: the caller must pass its
+# values to ``evaluate_factor_batch(external_fields=...)``; without them a
+# factor using the field fails closed with ``missing_field_dependency``.
+# ``scope`` (external fields only) is the key shape of the supplied frame:
+# ``instrument`` = one value per (datetime, instrument); ``date`` = one value
+# per datetime, broadcast to every instrument (e.g. a benchmark index).
+# ``category`` fields may only appear as a ``category_field`` operator
+# argument (e.g. the second argument of INDUSTRY_NEUTRALIZE).
+registry_version: "1.2.0"
+fields:
+  - name: open
+    aliases: ["Open", "OPEN", "$open"]
+    dtype: float
+    frequency: daily
+    description: "Opening price."
+    unit: "price"
+    adjustment: "same as input price adjustment"
+    source_notes: "Requires explicit adjustment policy from provider."
+    semantic_version: "1.0.0"
+  - name: high
+    aliases: ["High", "HIGH", "$high"]
+    dtype: float
+    frequency: daily
+    description: "High price."
+    unit: "price"
+    adjustment: "same as input price adjustment"
+    source_notes: "Requires explicit adjustment policy from provider."
+    semantic_version: "1.0.0"
+  - name: low
+    aliases: ["Low", "LOW", "$low"]
+    dtype: float
+    frequency: daily
+    description: "Low price."
+    unit: "price"
+    adjustment: "same as input price adjustment"
+    source_notes: "Requires explicit adjustment policy from provider."
+    semantic_version: "1.0.0"
+  - name: close
+    aliases: ["Close", "CLOSE", "$close", "px_close"]
+    dtype: float
+    frequency: daily
+    description: "Close price."
+    unit: "price"
+    adjustment: "same as input price adjustment"
+    source_notes: "Requires explicit adjustment policy from provider."
+    semantic_version: "1.0.0"
+  - name: volume
+    aliases: ["Vol", "VOL", "VOLUME", "$volume", "$vol"]
+    dtype: float
+    frequency: daily
+    description: "Traded volume."
+    unit: "shares"
+    adjustment: null
+    source_notes: "Volume unit must be documented by provider."
+    semantic_version: "1.0.0"
+  - name: amount
+    aliases: ["Money", "AMOUNT", "$amount", "$money", "turnover_value"]
+    dtype: float
+    frequency: daily
+    description: "Traded amount."
+    unit: "currency"
+    adjustment: null
+    source_notes: "Amount currency and scaling must be documented by provider."
+    semantic_version: "1.0.0"
+  - name: vwap
+    aliases: ["VWAP", "$vwap"]
+    dtype: float
+    frequency: daily
+    description: "Volume weighted average price."
+    unit: "price"
+    adjustment: "same as input price adjustment"
+    source_notes: "VWAP construction must be documented by provider."
+    semantic_version: "1.0.0"
+  - name: returns
+    aliases: ["RET", "RETURN", "$return", "$returns"]
+    dtype: float
+    frequency: daily
+    description: "Return series."
+    unit: "ratio"
+    adjustment: null
+    source_notes: "Return horizon and compounding definition must be documented."
+    semantic_version: "1.0.0"
+  - name: pre_close
+    aliases: ["PRECLOSE", "PRE_CLOSE", "$pre_close"]
+    dtype: float
+    frequency: daily
+    description: "Previous close price."
+    unit: "price"
+    adjustment: "same as input price adjustment"
+    source_notes: null
+    semantic_version: "1.0.0"
+  - name: adj_factor
+    aliases: ["ADJ_FACTOR", "$adj_factor"]
+    dtype: float
+    frequency: daily
+    description: "Price adjustment factor."
+    unit: "ratio"
+    adjustment: null
+    source_notes: "Provider adjustment methodology must be documented."
+    semantic_version: "1.0.0"
+  - name: turnover
+    aliases: ["TURNOVER", "$turnover"]
+    dtype: float
+    frequency: daily
+    description: "Turnover ratio."
+    unit: "ratio"
+    adjustment: null
+    source_notes: "Free-float denominator must be documented."
+    semantic_version: "1.0.0"
+  - name: market_cap
+    aliases: ["CAP", "MARKET_CAP", "$cap", "$market_cap"]
+    dtype: float
+    provider: external
+    scope: instrument
+    frequency: daily
+    description: "Market capitalization (WorldQuant `cap`); not in the Qlib provider."
+    unit: "currency"
+    adjustment: null
+    source_notes: "Shares basis (total / circulating / free-float) is chosen and recorded by the caller."
+    semantic_version: "1.1.0"
+  - name: industry
+    aliases: ["INDUSTRY", "indclass", "$industry", "$indclass"]
+    dtype: category
+    provider: external
+    scope: instrument
+    frequency: daily
+    description: "Industry classification (WorldQuant IndClass.industry level)."
+    unit: null
+    adjustment: null
+    source_notes: "Classification taxonomy and date validity must be documented by the caller."
+    semantic_version: "1.1.0"
+  - name: industry_sector
+    aliases: ["INDUSTRY_SECTOR", "$industry_sector"]
+    dtype: category
+    provider: external
+    scope: instrument
+    frequency: daily
+    description: "Coarsest industry classification level (WorldQuant IndClass.sector)."
+    unit: null
+    adjustment: null
+    source_notes: "Classification taxonomy and date validity must be documented by the caller."
+    semantic_version: "1.0.0"
+  - name: industry_subindustry
+    aliases: ["INDUSTRY_SUBINDUSTRY", "$industry_subindustry"]
+    dtype: category
+    provider: external
+    scope: instrument
+    frequency: daily
+    description: "Finest industry classification level (WorldQuant IndClass.subindustry)."
+    unit: null
+    adjustment: null
+    source_notes: "Classification taxonomy and date validity must be documented by the caller."
+    semantic_version: "1.0.0"
+  - name: is_st
+    aliases: ["IS_ST", "$is_st"]
+    dtype: bool
+    frequency: daily
+    description: "ST status flag."
+    unit: null
+    adjustment: null
+    source_notes: "Exchange/source definition must be documented."
+    semantic_version: "1.0.0"
+  - name: is_paused
+    aliases: ["PAUSED", "IS_PAUSED", "$paused", "$is_paused"]
+    dtype: bool
+    frequency: daily
+    description: "Trading pause flag."
+    unit: null
+    adjustment: null
+    source_notes: "Pause source and effective time must be documented."
+    semantic_version: "1.0.0"
+  - name: high_limit
+    aliases: ["HIGH_LIMIT", "$high_limit"]
+    dtype: float
+    frequency: daily
+    description: "Daily upper price limit."
+    unit: "price"
+    adjustment: "same as input price adjustment"
+    source_notes: null
+    semantic_version: "1.0.0"
+  - name: low_limit
+    aliases: ["LOW_LIMIT", "$low_limit"]
+    dtype: float
+    frequency: daily
+    description: "Daily lower price limit."
+    unit: "price"
+    adjustment: "same as input price adjustment"
+    source_notes: null
+    semantic_version: "1.0.0"
+  - name: benchmark_open
+    aliases: ["BENCHMARK_OPEN", "$benchmark_open"]
+    dtype: float
+    provider: external
+    scope: date
+    frequency: daily
+    description: "Benchmark index opening level, broadcast to every instrument on the date."
+    unit: "index points"
+    adjustment: null
+    source_notes: "The caller selects the index and must record it."
+    semantic_version: "1.0.0"
+  - name: benchmark_close
+    aliases: ["BENCHMARK_CLOSE", "$benchmark_close"]
+    dtype: float
+    provider: external
+    scope: date
+    frequency: daily
+    description: "Benchmark index closing level, broadcast to every instrument on the date."
+    unit: "index points"
+    adjustment: null
+    source_notes: "The caller selects the index and must record it."
+    semantic_version: "1.0.0"

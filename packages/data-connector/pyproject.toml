@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=84.1.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-connector"
+version = "0.1.0"
+description = "Canonical dataset catalog and source connectors: one consumption contract over ClickHouse, parquet and qlib"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11.5,<3.13"
+# The contract layer stays dependency-light on purpose: a producer can consume this
+# package to validate what it builds, and must not inherit a pipeline's stack
+# to read a YAML file. Source-specific clients go in extras.
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+# get_dataset() and the connectors shape pandas frames and stamp parquet files.
+connectors = [
+    "pandas>=2.3",
+    "pyarrow>=15",
+]
+clickhouse = [
+    "data-connector[connectors]",
+    "clickhouse-connect>=1.7.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"data_connector.catalog" = ["*.yaml"]

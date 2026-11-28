@@ -1,0 +1,114 @@
+# A made-up catalog for the connector tests: one event dataset and one sub-daily
+# snapshot dataset, so the event / partition / range machinery of the connectors is
+# tested without the packaged catalog declaring such a dataset. Tables, columns and
+# coverage are fictional.
+catalog_version: "1.0.0"
+
+conventions:
+  index: ["datetime", "instrument"]
+  symbol_format: "qlib"
+  timezone: "Asia/Shanghai"
+  timezone_storage: "naive"
+
+datasets:
+  - name: demo_bar
+    version: 1
+    title: "Demo intraday bars"
+    temporal_semantics: snapshot
+    point_in_time: true
+    materialization: direct_ok
+    description: >-
+      End-named intraday bars read live and filtered on a trade-date partition.
+    columns:
+      - name: datetime
+        dtype: datetime
+        nullable: false
+        description: "Bar END time, exchange-local."
+      - name: instrument
+        dtype: string
+        nullable: false
+        description: "Normalized qlib symbol."
+      - name: close
+        dtype: float64
+        nullable: false
+        unit: price
+        description: "Last price in the bar."
+      - name: volume
+        dtype: float64
+        nullable: false
+        unit: shares
+        description: "Volume in shares."
+    key: [datetime, instrument]
+    sources:
+      - connector: clickhouse
+        locator: "demo.demo_bars (partition filter on trade_date)"
+        priority: 1
+        status: available
+    known_coverage:
+      start: "2025-01-02"
+      note: "Fictional."
+    producer: warehouse
+    consumers: []
+
+  - name: demo_event
+    version: 1
+    title: "Demo event stream"
+    temporal_semantics: event
+    point_in_time: true
+    materialization: direct_ok
+    description: >-
+      One row per event, read by timestamp on top of a trade-date partition.
+    columns:
+      - name: datetime
+        dtype: datetime
+        nullable: false
+        description: "Event time, exchange-local, millisecond precision."
+      - name: instrument
+        dtype: string
+        nullable: false
+        description: "Normalized qlib symbol."
+      - name: vendor_code
+        dtype: string
+        nullable: false
+        description: "Code as the source spells it."
+      - name: kind
+        dtype: category
+        nullable: false
+        description: "order / trade."
+      - name: price
+        dtype: float64
+        nullable: false
+        unit: price
+        description: "Price in CNY."
+      - name: volume
+        dtype: int64
+        nullable: false
+        unit: shares
+        description: "Volume in shares."
+      - name: order_id
+        dtype: int64
+        nullable: false
+        description: "Order id, 0 on trades."
+      - name: trade_id
+        dtype: int64
+        nullable: false
+        description: "Trade id, 0 on orders."
+      - name: timestamp_ms
+        dtype: int64
+        nullable: false
+        description: "Event time as epoch milliseconds."
+      - name: batch_id
+        dtype: string
+        nullable: false
+        description: "Import batch."
+    key: [instrument, timestamp_ms, trade_id, order_id]
+    sources:
+      - connector: clickhouse
+        locator: "demo.demo_events (partition filter on trade_date)"
+        priority: 1
+        status: available
+    known_coverage:
+      start: "2025-01-02"
+      note: "Fictional."
+    producer: warehouse
+    consumers: []

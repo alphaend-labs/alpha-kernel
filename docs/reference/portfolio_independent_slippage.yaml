@@ -1,0 +1,43 @@
+# Copy beside pred.parquet, panel.parquet and benchmark.parquet.
+runtime:
+  stage: eval
+eval:
+  enabled: true
+  load_feature_panel: true
+  feature_panel_path: panel.parquet
+  benchmark_panel_path: benchmark.parquet
+  prediction_splits: [test]
+  prediction_paths:
+    test: pred.parquet
+  plots:
+    enabled: false
+  metrics:
+    error: []
+    factor: []
+    backtest: [top_turnover, top_annualized_return]
+  backtest:
+    enabled: true
+    engine: portfolio_v1
+    accounting_contract_version: 1
+    horizon: 1d
+    construction:
+      method: qlib_topk_drop
+      top_k: 1
+      drop_n: 1
+      risk_degree: 0.95
+    execution:
+      trade_delay: 1
+      entry_price: open
+      execution_backend: pandas
+      trade_unit: 100
+      limit_trade_mode: all_trades
+      missing_return_policy: zero
+    costs:
+      cost_mode: separate_slippage
+      commission_bps: 0
+      buy_cost_bps: 5
+      sell_cost_bps: 15
+      slippage_bps: 5
+      min_cost: 5
+    account:
+      initial_cash: 100000

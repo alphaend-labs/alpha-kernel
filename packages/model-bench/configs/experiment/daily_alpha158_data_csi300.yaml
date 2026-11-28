@@ -1,0 +1,33 @@
+extends:
+  - ../config.yaml
+
+experiment:
+  name: daily_alpha158_data_csi300
+  tags: [alpha158, data, csi300]
+
+runtime:
+  seed: 42
+  log_level: INFO
+  device: cpu
+  stage: data
+
+data:
+  market: "csi300"
+
+dataset:
+  lookback: 40
+  drop_nan_window: true
+  output_name: "alpha158_csi300_lookback40_portfolio_v1"
+
+outputs:
+  auto_paths: false
+  feature_panel_path: "${data_root}/features/alpha158_csi300_portfolio_v1.parquet"
+  feature_mapping_path: "${data_root}/features/alpha158_feature_mapping_csi300.json"
+  dataset_path: "${data_root}/datasets/alpha158_csi300_lookback40_portfolio_v1.npz"
+  report_path: "${data_root}/reports/alpha158_data_check_report_csi300.txt"
+
+train:
+  enabled: false
+
+eval:
+  enabled: false

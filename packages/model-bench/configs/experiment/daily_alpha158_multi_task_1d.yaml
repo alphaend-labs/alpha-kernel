@@ -1,0 +1,101 @@
+extends:
+  - ../config.yaml
+
+experiment:
+  name: daily_alpha158_multi_task_1d
+  tags: [demo, alpha158, multi_task, portfolio_v1]
+
+runtime:
+  seed: 42
+  log_level: INFO
+  device: cuda:5
+  stage: pipeline
+
+artifacts:
+  root_dir: ${data_root}/checkpoints
+  run_name: null
+  save_resolved_config: true
+
+dataset:
+  lookback: 40
+  drop_nan_window: true
+  output_name: alpha158_csi500_lookback40_portfolio_v1
+
+outputs:
+  feature_panel_path: "${data_root}/features/alpha158_csi500_portfolio_v1.parquet"
+  feature_mapping_path: "${data_root}/features/alpha158_feature_mapping_portfolio_v1.json"
+  dataset_path: "${data_root}/datasets/alpha158_csi500_lookback40_portfolio_v1.npz"
+  report_path: "${data_root}/reports/alpha158_data_check_report_portfolio_v1.txt"
+
+train:
+  enabled: false
+  backend: pytorch
+  model:
+    name: multi_task_baseline
+    module_path: model_bench.models.multi_task_baseline
+    family: multi_task
+    build_fn: build_model
+    input_key: X
+    target_key: y
+    output_dim: 3
+    task_type: regression
+    params:
+      d_model: 128
+      n_heads: 8
+      e_layers: 3
+      d_ff: 256
+      dropout: 0.1
+      activation: gelu
+      norm_first: false
+      head_dropout: 0.0
+  loss:
+    name: ic
+    min_group_size: 2
+  metric:
+    names: [ic, mse, mae, rmse]
+  batch_size: 256
+  num_workers: 4
+  pin_memory: true
+  shuffle_train: true
+  batch_mode: by_datetime
+  max_epochs: 50
+  patience: 5
+  primary_metric: loss
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  amp: true
+  optimizer:
+    name: adam
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+  scheduler:
+    name: none
+
+eval:
+  enabled: false
+  load_feature_panel: true
+  feature_panel_path: "${data_root}/features/alpha158_csi500_portfolio_v1.parquet"
+  metrics: [mse, mae, rmse, rankic, icir]
+  backtest:
+    enabled: true
+    engine: portfolio_v1
+    accounting_contract_version: 1
+    horizon: 1d
+    strategy_mode: long_only
+    layers: 10
+    layered_top_k: 1
+    construction:
+      method: topk
+      top_k: 30
+      rebalance_every_n_days: 1
+      weighting: equal
+    execution:
+      trade_delay: 1
+      entry_price: close
+      non_tradable_action: carry
+    costs:
+      commission_bps: 3.0
+      slippage_bps: 2.0
+    account:
+      initial_cash: 1.0

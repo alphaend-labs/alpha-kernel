@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alphaend-labs.github.io/schemas/factor.schema.json",
+  "title": "AlphaEnd Factor Definition",
+  "type": "object",
+  "required": [
+    "factor_id",
+    "factor_name",
+    "bundle_id",
+    "source",
+    "frequency",
+    "required_fields",
+    "required_operators",
+    "parser_status",
+    "compute_status",
+    "validation_status",
+    "semantic_version",
+    "metadata"
+  ],
+  "properties": {
+    "factor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "factor_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "raw_expression": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "canonical_expression": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "category": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "minute",
+        "tick",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "required_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "required_operators": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "citation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parser_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "pending_translation",
+        "supported",
+        "partially_supported",
+        "unsupported_operator",
+        "unsupported_field",
+        "parse_error",
+        "ambiguous_semantics"
+      ]
+    },
+    "execution_status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ready",
+        "blocked",
+        null
+      ]
+    },
+    "execution_reason_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "execution_reason_detail": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "compute_status": {
+      "type": "string",
+      "enum": [
+        "not_built",
+        "ready",
+        "failed",
+        "not_applicable"
+      ]
+    },
+    "validation_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "schema_valid",
+        "invalid",
+        "reviewed"
+      ]
+    },
+    "unsupported_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expression_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "semantic_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

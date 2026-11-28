@@ -1,0 +1,16 @@
+extends:
+  - sequence_regression.yaml
+
+train:
+  model:
+    name: crossformer_small
+    module_path: model_bench.models.crossformer
+    params:
+      d_model: 128
+      n_heads: 8
+      e_layers: 2
+      d_ff: 256
+      dropout: 0.1
+      activation: gelu
+      norm_first: false
+      head_dropout: 0.0

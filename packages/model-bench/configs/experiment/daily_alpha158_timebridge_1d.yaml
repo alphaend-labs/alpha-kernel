@@ -1,0 +1,71 @@
+extends:
+  - ../config.yaml
+
+experiment:
+  name: daily_alpha158_timebridge_1d
+  tags: [baseline, alpha158, timebridge]
+
+runtime:
+  seed: 42
+  log_level: INFO
+  device: cuda:3
+  stage: pipeline
+
+artifacts:
+  root_dir: ${data_root}/checkpoints
+  run_name: null
+  save_resolved_config: true
+
+train:
+  enabled: false
+  backend: pytorch
+  model:
+    name: timebridge
+    module_path: model_bench.models.timebridge
+    family: window_seq
+    build_fn: build_model
+    input_key: X
+    target_key: y
+    output_dim: 3
+    task_type: regression
+    params:
+      d_model: 128
+      n_heads: 8
+      e_layers: 2
+      d_ff: 256
+      dropout: 0.1
+      activation: gelu
+      patch_len: 4
+      downsample_ratio: 0.5
+      ma_kernel_size: 3
+  loss:
+    name: ic
+    min_group_size: 5
+  metric:
+    names: [ic, mse, mae, rmse]
+  batch_size: 256
+  num_workers: 4
+  pin_memory: true
+  shuffle_train: true
+  batch_mode: by_datetime
+  max_epochs: 50
+  patience: 10
+  primary_metric: loss
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  amp: true
+  optimizer:
+    name: adam
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+  scheduler:
+    name: none
+
+eval:
+  enabled: false
+  metrics: [mse, mae, rmse, rankic, icir]
+  backtest:
+    enabled: true
+    layers: 10
+    layered_top_k: 1

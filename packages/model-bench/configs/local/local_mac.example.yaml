@@ -1,0 +1,46 @@
+extends:
+  - ../experiment/daily_alpha158_patchtst_1d.yaml
+
+experiment:
+  name: daily_alpha158_patchtst_1d_local_mac
+  tags: [local, mac, mps, alpha158, patchtst]
+
+runtime:
+  device: mps
+  log_level: INFO
+
+artifacts:
+  root_dir: /Users/CHANGE_ME/alphaend/runs
+
+paths:
+  # Root for every ${data_root}/... path this overlay does not override below.
+  data_root: /Users/CHANGE_ME/alphaend/data
+  shared_data_root: /Users/CHANGE_ME/alphaend/data
+  raw_dir: /Users/CHANGE_ME/alphaend/data/raw
+  processed_dir: /Users/CHANGE_ME/alphaend/data/processed
+  feature_dir: /Users/CHANGE_ME/alphaend/data/features
+  dataset_dir: /Users/CHANGE_ME/alphaend/data/datasets
+  report_dir: /Users/CHANGE_ME/alphaend/data/reports
+  output_dir: /Users/CHANGE_ME/alphaend/data/outputs
+
+data:
+  provider_uri: /Users/CHANGE_ME/.qlib/qlib_data/cn_data
+
+outputs:
+  feature_panel_path: /Users/CHANGE_ME/alphaend/data/features/alpha158_csi500.parquet
+  feature_mapping_path: /Users/CHANGE_ME/alphaend/data/features/alpha158_feature_mapping.json
+  dataset_path: /Users/CHANGE_ME/alphaend/data/datasets/alpha158_csi500_lookback40.npz
+  report_path: /Users/CHANGE_ME/alphaend/data/reports/data_check_report.txt
+
+train:
+  enabled: true
+  num_workers: 0
+  pin_memory: false
+  amp: false
+
+eval:
+  enabled: true
+  load_feature_panel: false
+  feature_panel_path: null
+  backtest:
+    engine: layered

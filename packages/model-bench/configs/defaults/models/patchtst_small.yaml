@@ -1,0 +1,27 @@
+extends:
+  - sequence_regression.yaml
+
+train:
+  model:
+    name: patchtst_small
+    module_path: model_bench.models.patchtst
+    params:
+      e_layers: 3
+      n_heads: 8
+      d_model: 128
+      d_ff: 256
+      dropout: 0.05
+      fc_dropout: 0.05
+      head_dropout: 0.0
+      patch_len: 16
+      stride: 8
+      padding_patch: end
+      revin: true
+      affine: false
+      subtract_last: false
+      decomposition: false
+      kernel_size: 25
+      individual: false
+      projection_type: mlp
+      projection_hidden_dim: 128
+      projection_dropout: 0.0

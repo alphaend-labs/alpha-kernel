@@ -1,0 +1,13 @@
+features:
+  input_type: alpha158
+  factor_set: alpha158
+  include_close: true
+  feature_prefix: "alpha_"
+  raw_kline_cols: [open, low, high, close, volume, amount]
+  raw_kline_fields:
+    open: "$open"
+    low: "$low"
+    high: "$high"
+    close: "$close"
+    volume: "$volume"
+    amount: "$amount"

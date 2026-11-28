@@ -1,0 +1,27 @@
+extends:
+  - ../profiles/daily_alpha158_csi500_2018_2024_h123.yaml
+  - ../defaults/models/patchtst_small.yaml
+
+experiment:
+  name: daily_alpha158_checkpoint_audit_patchtst_h123
+  tags: [diagnostic, checkpoint_audit, alpha158, csi500, multi_horizon, patchtst]
+
+runtime:
+  device: cuda:1
+  stage: train
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/checkpoint_trajectory_patchtst
+
+train:
+  enabled: true
+  max_epochs: 50
+  patience: 50
+  checkpointing:
+    retain_epochs: true
+    interval: 1
+    include_optimizer_state: false
+
+eval:
+  enabled: true
+  feature_panel_path: ${data_root}/features/alpha158_csi500_portfolio_v1_tushare_tradability_st.parquet

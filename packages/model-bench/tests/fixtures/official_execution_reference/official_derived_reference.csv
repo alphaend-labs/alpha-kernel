@@ -1,0 +1,13 @@
+datetime,instrument,paused,has_bar,is_st,limit_exempt,high_limit,low_limit,pre_close,close_raw
+2025-06-03,SZ000001,False,True,False,False,12.72,10.4,11.56,11.81
+2020-08-21,SZ300750,False,True,False,False,207.26,169.58,188.42,192.23
+2020-08-24,SZ300750,False,True,False,False,230.68,153.78,192.23,202.01
+2020-07-23,SH688981,False,True,False,False,95.48,63.66,79.57,78.78
+2020-07-16,SH688981,False,True,False,True,,,,82.92
+2020-08-24,SZ300869,False,True,False,True,,,,118.0
+2020-08-31,SZ300869,False,True,False,False,108.96,72.64,90.8,88.02
+2025-05-06,SH603377,False,True,True,False,3.11,2.81,2.96,2.96
+2025-06-03,SZ300096,False,True,True,False,5.02,3.34,4.18,4.16
+2025-06-03,SZ300159,False,True,True,False,2.59,1.73,2.16,2.27
+2025-05-06,SZ002128,True,False,False,False,,,,
+2025-04-22,SZ300750,False,True,False,False,272.18,181.46,226.82,230.69

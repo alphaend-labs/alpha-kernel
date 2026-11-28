@@ -1,0 +1,19 @@
+# Sync public Qlib factor sets (formulas + metadata) into the shared factor library.
+
+extends:
+  - ../config.yaml
+
+factor_library:
+  root_dir: ${data_root}/factor_library
+  public_sets:
+    - alpha158
+    - alpha360
+    - wq101
+    - gtja191
+    - talib
+  # Optional override for bundled sources
+  # wq101_source_path: /path/to/wq101alpha.dos
+  # gtja191_source_path: /path/to/gtja191Alpha.dos
+  # gtja191_prepare_path: /path/to/gtja191Prepare.dos
+  # talib_manifest_path: /path/to/talib_functions.json
+  # talib_prefer_live_metadata: true

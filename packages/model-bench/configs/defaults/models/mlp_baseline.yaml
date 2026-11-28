@@ -1,0 +1,10 @@
+extends:
+  - sequence_regression.yaml
+
+train:
+  model:
+    name: mlp_baseline
+    module_path: model_bench.models.mlp_baseline
+    params:
+      hidden_dims: [256, 128]
+      dropout: 0.1

@@ -1,0 +1,50 @@
+# Build WQ101 + GTJA191 factor panels for CSI500 from the factor library (internal issue #396).
+#
+# Factors that read industry fields (INDUSTRY_NEUTRALIZE) are evaluated on the
+# whole A-share market and then cut to CSI500 keys. The WHOLE expression of such
+# a factor runs on csiall, not only its INDUSTRY_NEUTRALIZE part: every RANK /
+# CS_SCALE in it also ranks over csiall, as WorldQuant defines these alphas over
+# the whole traded universe. Two reasons: inside CSI500 Shenwan level-3 groups
+# have a median of ~2 stocks, so a within-group demean would mostly return 0;
+# and the alpha's cross-sections stay on one universe. Consequence: the same
+# sub-expression (e.g. RANK(DELTA($vwap, 1))) ranks over CSI500 in a factor
+# without industry fields and over csiall in one with them.
+# Every other factor is evaluated on CSI500 as before.
+#
+# csiall must cover the CSI500 keys of the window (category_min_key_coverage,
+# default 1.0). It does not fully: csiall here is the CSI All Share index, whose
+# constituents are reviewed semi-annually and take effect about two weeks after
+# CSI500's review, so stocks that just entered CSI500 (or changed code) are
+# briefly outside it. 2022-01..2025-06: 515 of 421,201 CSI500 keys (0.12%,
+# 40 instruments, 9-30 days each). Those keys stay missing for the industry
+# factors and are listed in the build report; 0.995 still fails a wrong
+# universe (e.g. csi300) by a wide margin.
+#
+# Industry fields come from the industry_membership dataset and market cap from
+# float_market_cap (reference.* source settings); benchmark fields from the Qlib
+# index series (default SH000905 for CSI500). Run through scripts/build_factor_panel.py, which supplies them.
+
+extends:
+  - ../config.yaml
+  - factor_library_public.yaml
+
+data:
+  market: csi500
+
+factor_panel:
+  factor_sets: [wq101, gtja191]
+  category_evaluation_market: csiall
+  category_min_key_coverage: 0.995
+  # Defaults shown explicitly; WorldQuant sector / industry / subindustry.
+  industry_taxonomies:
+    industry_sector: sw_l1
+    industry: sw_l2
+    industry_subindustry: sw_l3
+  benchmark_instrument: SH000905
+  # WorldQuant `cap` (wq101_056): total market value from float_market_cap.
+  market_cap_column: total_mv
+  rename_style: library
+
+outputs:
+  feature_panel_path: ${data_root}/features/wq101_gtja191_csi500.parquet
+  feature_mapping_path: ${data_root}/features/wq101_gtja191_feature_mapping_csi500.json

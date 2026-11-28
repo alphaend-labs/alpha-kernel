@@ -1,0 +1,2400 @@
+{
+  "baseline_commit": "d4556920922c6c5de63f6ccf2882e54a0cab9779",
+  "created_at": "2026-09-08T09:28:24Z",
+  "schema_version": "1.0.0",
+  "generator": "scripts/build_portfolio_forward_return_reconciliation_fixture.py",
+  "generation_command": "uv run python scripts/build_portfolio_forward_return_reconciliation_fixture.py",
+  "source": {
+    "mode": "git_archive",
+    "tree_sha256": "1fdab48b8a86b4121de8303be2557bee41ad29be0aac9cb2fcedf15e6fa56aec"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "pandas": "2.3.3",
+    "numpy": "2.4.6",
+    "pyarrow": "25.0.1"
+  },
+  "panel": {
+    "num_dates": 15,
+    "instruments": [
+      "AAA",
+      "BBB",
+      "CCC",
+      "DDD",
+      "EEE",
+      "FFF"
+    ],
+    "input_sha256": "ff2c7e4b9457135542697088350b9d170a2da40d5d418cef12a4fea2d988c04f"
+  },
+  "scenarios": {
+    "topk_zero_cost": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "commission_bps": 0.0,
+        "slippage_bps": 0.0
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "5855d93d2a860bd6d6522ae1a8499fefb4b33b5a5ecd685f2a9be9dc8297d8a9"
+        },
+        "fills.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "7beaaa2f3a506781ff526deda014d0b20a70cb44ec9980ffd57845bdddf0b2d9"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "c152dc9207359f16de7293acd368d34abe9d119a202c62b29d0bc06de26b6922"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "ce508a2364abb46f0243dd3a5459abcb7e45fd3bd211cabe7dfaa24a8d74ce20"
+        }
+      }
+    },
+    "topk_default_cost": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "commission_bps": 3.0,
+        "slippage_bps": 2.0
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "f02edea0593fa94f1fe3045b3b268c2dc07965fa7781eec0df4dc9f8456dd851"
+        },
+        "fills.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "90560782cdedd5ec95a010933d6021f821f98e165e4dfe8ced81dce2968c622f"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "4acaed12fc97ab9908966e218c754e321441c0fb95a154dc539481bc21550b3a"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "e96833300e915504f156f4d987382138f78d687dbcd8694bf0f19d80534c4be8"
+        }
+      }
+    },
+    "topk_drop": {
+      "kwargs": {
+        "construction_method": "topk_drop",
+        "top_k": 2,
+        "drop_n": 1
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "f02edea0593fa94f1fe3045b3b268c2dc07965fa7781eec0df4dc9f8456dd851"
+        },
+        "fills.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "90560782cdedd5ec95a010933d6021f821f98e165e4dfe8ced81dce2968c622f"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "4acaed12fc97ab9908966e218c754e321441c0fb95a154dc539481bc21550b3a"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "e96833300e915504f156f4d987382138f78d687dbcd8694bf0f19d80534c4be8"
+        }
+      }
+    },
+    "stable": {
+      "kwargs": {
+        "construction_method": "stable",
+        "top_k": 2,
+        "drop_n": 1,
+        "buffer": 1
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "8f2ec22f71c971909b33d7790ae8b2eda2842b839197650f7ddbc34e7a0800d5"
+        },
+        "orders.parquet": {
+          "rows": 31,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "ad2c54758a1c4efcf6c5bc5a48fd884db6061608ad529959139564e2429fe309"
+        },
+        "fills.parquet": {
+          "rows": 31,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "5a8e5fad1e51d186ad6fea2169c9a12a602a10afe0b8b7e418c0ba1d1df4f318"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "951dd02757503d64d7f5827825a97866ddf9e3e349874f4c57c518b58ae9b253"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "e5fd8d8865354733a9e6ce4deb07a5cbbe1de543dd337f9456b652d5eb79c267"
+        }
+      }
+    },
+    "qlib_topk_drop": {
+      "kwargs": {
+        "construction_method": "qlib_topk_drop",
+        "top_k": 2,
+        "drop_n": 1,
+        "risk_degree": 0.95
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "08a2011271d16990fe1f4bb1ffa0d69725a7930f28930a1ca3f5f5a85bde6844"
+        },
+        "orders.parquet": {
+          "rows": 14,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "ec0c20f4921cc094b405bb4116992bd73fea8316547c32d6edd5f287b21eadf3"
+        },
+        "fills.parquet": {
+          "rows": 14,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "decf8bffa2da98df9723338b7e64fad03741a8bf00526814f7cd742373bfb551"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "9c2cac22d56cffc17d8c75ee828732e6f8ab7a4ee1d622d38b4e788a24da38aa"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "e464590b067221a99a24b20b422e739f7ae6beee788491d00837f8c1b60710ee"
+        }
+      }
+    },
+    "rebalance_carry": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "non_tradable_action": "rebalance_carry",
+        "commission_bps": 0.0,
+        "slippage_bps": 0.0
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "5855d93d2a860bd6d6522ae1a8499fefb4b33b5a5ecd685f2a9be9dc8297d8a9"
+        },
+        "fills.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "7beaaa2f3a506781ff526deda014d0b20a70cb44ec9980ffd57845bdddf0b2d9"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "c152dc9207359f16de7293acd368d34abe9d119a202c62b29d0bc06de26b6922"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "ce508a2364abb46f0243dd3a5459abcb7e45fd3bd211cabe7dfaa24a8d74ce20"
+        }
+      }
+    },
+    "stability": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "signal_stability_enabled": true,
+        "signal_stability_penalty_strength": 0.5
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "f02edea0593fa94f1fe3045b3b268c2dc07965fa7781eec0df4dc9f8456dd851"
+        },
+        "fills.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "90560782cdedd5ec95a010933d6021f821f98e165e4dfe8ced81dce2968c622f"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "4acaed12fc97ab9908966e218c754e321441c0fb95a154dc539481bc21550b3a"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "e96833300e915504f156f4d987382138f78d687dbcd8694bf0f19d80534c4be8"
+        }
+      }
+    },
+    "diagnostics": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "signal_diagnostics_enabled": true
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "f02edea0593fa94f1fe3045b3b268c2dc07965fa7781eec0df4dc9f8456dd851"
+        },
+        "fills.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "90560782cdedd5ec95a010933d6021f821f98e165e4dfe8ced81dce2968c622f"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "4acaed12fc97ab9908966e218c754e321441c0fb95a154dc539481bc21550b3a"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "e96833300e915504f156f4d987382138f78d687dbcd8694bf0f19d80534c4be8"
+        }
+      }
+    },
+    "min_threshold": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "min_trade_threshold": 0.05
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "ed76c3bb5afcd7e3bab0f7e3693d748990d563d74f23a4ccc2a7eec0e7f33d1f"
+        },
+        "fills.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "a2c8c5bb94d2b2149190dcf057f8759cc188c8818483304e65381509c82f7125"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "b6cd1d181370fea99caaa01d5c28f69d4b3ba7a92fc3c653a50b0095005697e7"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "50e9907226ec5198e61be7a94a62090f93cee9286a012743db98a7be40ccf336"
+        }
+      }
+    },
+    "trade_unit_1e8": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "initial_cash": 100000000.0,
+        "trade_unit": 100.0,
+        "buy_cost_bps": 5.0,
+        "sell_cost_bps": 15.0,
+        "min_cost": 5.0
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "9b50af49cd93effb36a48a8a95b8ecf08c4dd36c8cbb8521deaf7bfdf31e53d8"
+        },
+        "fills.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "b4535d71084d4ba9666410cde3bd8ce12c286b5e020526553f6309f2aa7d6602"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "163d72111674cb7e6c9b5d7f280cd9c9e8fcb3c61c29fc687965b800e22df537"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "081d12519155dd51849992b555c7897aa61b7a3ed1b9d70c0ac27504d806412b"
+        }
+      }
+    },
+    "all_trades_open": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "limit_trade_mode": "all_trades",
+        "entry_price": "open"
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "72232adddee2f700525b405de6cf7926c038e83fbaedcf3dfcb26ca2f1595bb4"
+        },
+        "fills.parquet": {
+          "rows": 32,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "5aadf89cfa16f9cafefddd41f0514287d099e49c8683e6606229e6d1a74b7be0"
+        },
+        "holdings.parquet": {
+          "rows": 26,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "328cfe8ba8a78b82c15bbd93ef4871c6f8ef50dababe44ccd4a6f538e30bc751"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "dbf4fb98024548f7d6605dc329c72609e6515b7ed3c3d1613751a78c682eaf0d"
+        }
+      }
+    },
+    "drop_st_rebal5": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "drop_st": true,
+        "rebalance_every_n_days": 5
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 6,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "834d2e0cab0d2efe821ff949c4c57544860a9ca48860b8b48586570d5bb35693"
+        },
+        "orders.parquet": {
+          "rows": 11,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "af475715dafa9534e41d4f4433cf3c0ccedac1915ec36f970a7a67ec5508bc00"
+        },
+        "fills.parquet": {
+          "rows": 11,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "4e1929a1a5ec1a923e25a472acba4f0b4bd411fd2a339f7c7e1ad6ac2f551b1c"
+        },
+        "holdings.parquet": {
+          "rows": 31,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "76d7857419d2f8d78ce4c8f7b13bd29a9d395d2203e12ce1a1f10e57ac4c92cd"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "a0da95f8e60a322259c67d82f96a3b3219ebf476fc94b2579535e76b225c0cdf"
+        }
+      }
+    },
+    "partial_half": {
+      "kwargs": {
+        "construction_method": "topk",
+        "top_k": 2,
+        "fill_model": "partial",
+        "max_fill_ratio": 0.5
+      },
+      "files": {
+        "target_weights.parquet": {
+          "rows": 26,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "pred",
+            "rank",
+            "target_weight"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "pred": "float64",
+            "rank": "int64",
+            "target_weight": "float64"
+          },
+          "sha256": "b73083aef97465edfbd774c31414388723642c9518fa1b0ce72d6088a4507a4f"
+        },
+        "orders.parquet": {
+          "rows": 62,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "prev_notional",
+            "target_notional",
+            "delta_notional",
+            "side"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "prev_notional": "float64",
+            "target_notional": "float64",
+            "delta_notional": "float64",
+            "side": "object"
+          },
+          "sha256": "f09d3e45359ff5743d9979e16f3f2b546e8681e2ae0cae3f3e925038000fa213"
+        },
+        "fills.parquet": {
+          "rows": 62,
+          "columns": [
+            "signal_date",
+            "execution_date",
+            "instrument",
+            "side",
+            "prev_weight",
+            "target_weight",
+            "delta_weight",
+            "fill_weight",
+            "fill_notional",
+            "fill_amount",
+            "fill_price",
+            "trade_factor",
+            "trade_unit",
+            "cost_bps",
+            "commission_cost",
+            "slippage_cost",
+            "total_cost",
+            "status",
+            "execution_sequence"
+          ],
+          "dtypes": {
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "instrument": "object",
+            "side": "object",
+            "prev_weight": "float64",
+            "target_weight": "float64",
+            "delta_weight": "float64",
+            "fill_weight": "float64",
+            "fill_notional": "float64",
+            "fill_amount": "float64",
+            "fill_price": "float64",
+            "trade_factor": "float64",
+            "trade_unit": "float64",
+            "cost_bps": "float64",
+            "commission_cost": "float64",
+            "slippage_cost": "float64",
+            "total_cost": "float64",
+            "status": "object",
+            "execution_sequence": "int64"
+          },
+          "sha256": "db5b5d16e7a28913dc0fbbbcabfcaad48b9dd7b1141e46fce5c85209a1e07b72"
+        },
+        "holdings.parquet": {
+          "rows": 62,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "instrument",
+            "end_notional",
+            "end_weight",
+            "realized_return",
+            "missing_return"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "instrument": "object",
+            "end_notional": "float64",
+            "end_weight": "float64",
+            "realized_return": "float64",
+            "missing_return": "bool"
+          },
+          "sha256": "370ca21c450d16ac687574dd8bb05c8565fbbb1cfc05efe6177592eac10c3fbd"
+        },
+        "account.parquet": {
+          "rows": 13,
+          "columns": [
+            "datetime",
+            "signal_date",
+            "execution_date",
+            "return_end_date",
+            "strategy_mode",
+            "nav_before",
+            "gross_nav_end",
+            "nav_end",
+            "cash_end",
+            "gross_exposure_end",
+            "gross_return",
+            "top_return",
+            "benchmark_return",
+            "top_excess_return",
+            "bottom_return",
+            "spread_return",
+            "top_turnover",
+            "trading_cost",
+            "cost_drag",
+            "signal_rank_score_overlap_corr",
+            "signal_rank_score_churn",
+            "missing_return_count"
+          ],
+          "dtypes": {
+            "datetime": "datetime64[ns]",
+            "signal_date": "datetime64[ns]",
+            "execution_date": "datetime64[ns]",
+            "return_end_date": "datetime64[ns]",
+            "strategy_mode": "object",
+            "nav_before": "float64",
+            "gross_nav_end": "float64",
+            "nav_end": "float64",
+            "cash_end": "float64",
+            "gross_exposure_end": "float64",
+            "gross_return": "float64",
+            "top_return": "float64",
+            "benchmark_return": "float64",
+            "top_excess_return": "float64",
+            "bottom_return": "float64",
+            "spread_return": "float64",
+            "top_turnover": "float64",
+            "trading_cost": "float64",
+            "cost_drag": "float64",
+            "signal_rank_score_overlap_corr": "float64",
+            "signal_rank_score_churn": "float64",
+            "missing_return_count": "int64"
+          },
+          "sha256": "e7eed0612cb3a3f865dab18c1bed0cda3f7ce8b727235d056e2059b5789a0aea"
+        }
+      }
+    }
+  }
+}

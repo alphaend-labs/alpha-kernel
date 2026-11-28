@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=84.1.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-bench"
+version = "0.1.0"
+description = "Benchmarking time-series transformers performance in stock market"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "src/model_bench/models/kronos/vendor/LICENSE*", "src/model_bench/models/patchtst/vendor/LICENSE", "src/model_bench/models/autoformer/VENDOR.md"]
+requires-python = ">=3.11.5,<3.13"
+dependencies = [
+    "factor-kernel[combination]",
+    "data-connector[connectors]",
+    "einops>=0.8",
+    "huggingface_hub>=1.27.0",
+    "jsonschema>=4.20",
+    "matplotlib>=3.11.1",
+    "numpy>=2.4",
+    "pandas>=2.3",
+    "pyqlib>=0.9.7",
+    "protobuf>=5.29.6,<6",
+    "mlflow>=3.15.1",
+    "pydantic>=2.7",
+    "PyYAML>=6.0",
+    "torch>=2.11",
+    "tqdm>=4.70.0",
+]
+
+[project.optional-dependencies]
+highfreq = [
+    "clickhouse-connect>=1.7.0",
+]
+
+[project.scripts]
+model-bench = "model_bench.cli:main"
+
+[tool.uv.sources]
+factor-kernel = { workspace = true }
+data-connector = { workspace = true }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"model_bench.artifact_schemas" = ["*.json"]

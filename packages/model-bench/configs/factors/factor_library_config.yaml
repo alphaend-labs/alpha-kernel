@@ -1,0 +1,22 @@
+# Public factor-library definition preparation config.
+# This config is definition-only: it does not build panels, evaluate IC, run backtests,
+# or train models.
+
+extends:
+  - ../config.yaml
+
+factor_library:
+  root_dir: ${data_root}/factor_library
+  registry_semantic_version: "1.0.0"
+  public_sets:
+    - alpha158
+    - alpha360
+    - wq101
+    - gtja191
+    - talib
+  # Optional source overrides for bundled public definitions.
+  # wq101_source_path: /path/to/wq101alpha.dos
+  # gtja191_source_path: /path/to/gtja191Alpha.dos
+  # gtja191_prepare_path: /path/to/gtja191Prepare.dos
+  # talib_manifest_path: /path/to/talib_functions.json
+  # talib_prefer_live_metadata: true

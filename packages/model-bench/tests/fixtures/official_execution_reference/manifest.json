@@ -1,0 +1,437 @@
+{
+  "artifact_spec": "official_derived_execution_reference/v1",
+  "method": "SSE official historical quotation JSON + dated exchange rules and issuer announcements; decimal formula and tick rounding; compare independent vendor reader; reload independent CSV and strictly verify flags",
+  "source_kind": "official_derived_reconstruction",
+  "cases": [
+    {
+      "case_id": "main_rounding",
+      "instrument": "SZ000001",
+      "date": "20250603",
+      "rule_source": "trading_2023",
+      "ratio": "0.10",
+      "previous_quote_date": "20250530",
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw",
+        "pre_close",
+        "high_limit",
+        "low_limit"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": false,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true,
+      "price_rule_sources": [
+        "trading_2023"
+      ]
+    },
+    {
+      "case_id": "chinext_before",
+      "instrument": "SZ300750",
+      "date": "20200821",
+      "rule_source": "trading_2020",
+      "ratio": "0.10",
+      "previous_quote_date": "20200820",
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw",
+        "pre_close",
+        "high_limit",
+        "low_limit"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": false,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true,
+      "price_rule_sources": [
+        "trading_2020"
+      ]
+    },
+    {
+      "case_id": "chinext_after",
+      "instrument": "SZ300750",
+      "date": "20200824",
+      "rule_source": "chinext_2020",
+      "ratio": "0.20",
+      "previous_quote_date": "20200821",
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw",
+        "pre_close",
+        "high_limit",
+        "low_limit"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": false,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true,
+      "price_rule_sources": [
+        "trading_2020",
+        "chinext_2020"
+      ]
+    },
+    {
+      "case_id": "star_20",
+      "instrument": "SH688981",
+      "date": "20200723",
+      "rule_source": "688981_1208033037",
+      "ratio": "0.20",
+      "previous_quote_date": "20200722",
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw",
+        "pre_close",
+        "high_limit",
+        "low_limit"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": false,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true,
+      "price_rule_sources": [
+        "sse_trading_2020",
+        "688981_1208033037"
+      ]
+    },
+    {
+      "case_id": "star_ipo",
+      "instrument": "SH688981",
+      "date": "20200716",
+      "rule_source": "688981_1208033037",
+      "ratio": null,
+      "previous_quote_date": null,
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": false,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true
+    },
+    {
+      "case_id": "chinext_ipo",
+      "instrument": "SZ300869",
+      "date": "20200824",
+      "rule_source": "300869_1208196424",
+      "ratio": null,
+      "previous_quote_date": null,
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": false,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true
+    },
+    {
+      "case_id": "chinext_sixth_day",
+      "instrument": "SZ300869",
+      "date": "20200831",
+      "rule_source": "300869_1208196424",
+      "ratio": "0.20",
+      "previous_quote_date": "20200828",
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw",
+        "pre_close",
+        "high_limit",
+        "low_limit"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": false,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true,
+      "price_rule_sources": [
+        "trading_2020",
+        "chinext_2020"
+      ]
+    },
+    {
+      "case_id": "main_st",
+      "instrument": "SH603377",
+      "date": "20250506",
+      "rule_source": "603377_1223426692",
+      "ratio": "0.05",
+      "previous_quote_date": "20250430",
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw",
+        "pre_close",
+        "high_limit",
+        "low_limit"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": true,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true
+    },
+    {
+      "case_id": "chinext_st",
+      "instrument": "SZ300096",
+      "date": "20250603",
+      "rule_source": "300096_1218751355",
+      "ratio": "0.20",
+      "previous_quote_date": "20250530",
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw",
+        "pre_close",
+        "high_limit",
+        "low_limit"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": true,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true,
+      "price_rule_sources": [
+        "trading_2023"
+      ]
+    },
+    {
+      "case_id": "chinext_star_st",
+      "instrument": "SZ300159",
+      "date": "20250603",
+      "rule_source": "300159_1222835433",
+      "ratio": "0.20",
+      "previous_quote_date": "20250530",
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw",
+        "pre_close",
+        "high_limit",
+        "low_limit"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": true,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true,
+      "price_rule_sources": [
+        "trading_2023"
+      ]
+    },
+    {
+      "case_id": "paused_no_bar",
+      "instrument": "SZ002128",
+      "date": "20250506",
+      "rule_source": "002128_1223446681",
+      "ratio": null,
+      "previous_quote_date": null,
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": true,
+        "is_st_flag": false,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true
+    },
+    {
+      "case_id": "ex_dividend",
+      "instrument": "SZ300750",
+      "date": "20250422",
+      "rule_source": "300750_1223099780",
+      "ratio": "0.20",
+      "previous_quote_date": "20250421",
+      "compared_fields": [
+        "paused",
+        "has_bar",
+        "is_st",
+        "limit_exempt",
+        "close_raw",
+        "pre_close",
+        "high_limit",
+        "low_limit"
+      ],
+      "expected_flags": {
+        "is_suspended_flag": false,
+        "is_st_flag": false,
+        "is_limit_up_flag": false,
+        "is_limit_down_flag": false
+      },
+      "matched": true,
+      "price_rule_sources": [
+        "trading_2023"
+      ]
+    }
+  ],
+  "field_evidence": {
+    "close_raw": "SSE official historical quotation snapshot",
+    "high_limit/low_limit": "independent formula using official previous raw close, official ratio and minimum-tick rounding",
+    "pre_close": "official previous raw close; ex-date subtracts issuer price adjustment",
+    "paused/is_st/limit_exempt": "dated issuer disclosures and exchange rule applicability",
+    "has_bar": "official daily quote presence; absence alone is not suspension, paused sample also has explicit suspension notice"
+  },
+  "limitations": [
+    "Selected 12 events only; not all instruments/history.",
+    "Derived reference is not the original exchange daily limit-price feed.",
+    "Official historical endpoints fetched now may contain later revisions; contemporaneous publication/as-of identity unverified.",
+    "Daily observations do not prove market-open availability; internal #333 remains open.",
+    "IPO/paused rows compare only meaningful fields; unused retained vendor prices are not forced equal.",
+    "ST sample date is a verification date, not the implementation start date."
+  ],
+  "sources": {
+    "300869_1208196424": {
+      "title": "首次公开发行股票并在创业板上市之上市公告书",
+      "date": "2020-08-19",
+      "url": "https://static.cninfo.com.cn/finalpage/2020-08-19/1208196424.PDF",
+      "sha256": "38ab6a6a835b443932c8142f36e94e6550b1dba1f49ecb939e4b69693352b1ca"
+    },
+    "688981_1208033037": {
+      "title": "首次公开发行股票科创板上市公告书",
+      "date": "2020-07-15",
+      "url": "https://static.cninfo.com.cn/finalpage/2020-07-15/1208033037.PDF",
+      "sha256": "bef93d41835ad3add3d196921e02887f774a5a130b12df99dc09fa7aa26d1d00"
+    },
+    "603377_1223426692": {
+      "title": "关于公司股票被叠加实施其他风险警示的公告",
+      "date": "2025-04-30",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-04-30/1223426692.PDF",
+      "sha256": "3f3a8e7777e5c79c89de8031e535cc00c9c40c42c14edcb302f3a0b528036bf6"
+    },
+    "300096_1218751355": {
+      "title": "关于公司股票被实施其他风险警示暨公司股票停牌的提示性公告",
+      "date": "2023-12-29",
+      "url": "https://static.cninfo.com.cn/finalpage/2023-12-29/1218751355.PDF",
+      "sha256": "542b60b8742c367df8c5dbbd9db5241bdd6cb860765a2b8dfbf128d97cfa4d0f"
+    },
+    "300159_1222835433": {
+      "title": "关于公司股票交易将被实施退市风险警示暨股票停牌一天的公告",
+      "date": "2025-03-19",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-03-19/1222835433.PDF",
+      "sha256": "4f1e09f23e0eb2bfc78a7f1d32714060edb12689613a07ba90534ab7464ea98b"
+    },
+    "002128_1223446681": {
+      "title": "关于筹划发行股份及支付现金购买资产并募集配套资金暨关联交易事项的停牌公告",
+      "date": "2025-05-06",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-05-06/1223446681.PDF",
+      "sha256": "9311bc38c82393b7a76d83152897376b2acfdb779b56ce2637a497570ad01225"
+    },
+    "300750_1223099780": {
+      "title": "宁德时代2024年年度权益分派实施公告（2025-035）",
+      "date": "2025-04-15",
+      "url": "https://static.cninfo.com.cn/finalpage/2025-04-15/1223099780.PDF",
+      "sha256": "66ccd122ba52d7b6cbd00bc4465ca4cf5e7a65540783ea65688e53eae7dea781",
+      "ex_date": "2025-04-22",
+      "price_adjustment_per_share": "4.5364651"
+    },
+    "trading_2023": {
+      "title": "深圳证券交易所交易规则（2023年修订）",
+      "date": "2023-02-17",
+      "url": "https://docs.static.szse.cn/www/lawrules/rule/repeal/rules/W020230217564423808793.pdf",
+      "sha256": "7018114a6e11deb239c2a72e71e49defc6e8841b3e2c093b3bbf809282c67222",
+      "clauses": [
+        "3.3.11: A-share minimum tick 0.01 CNY",
+        "3.3.13: main 10%, ChiNext 20%",
+        "3.3.14: previous close * (1 +/- ratio)",
+        "3.3.19: round to minimum tick"
+      ]
+    },
+    "chinext_2020": {
+      "title": "深圳证券交易所创业板交易特别规定",
+      "date": "2020-06-12",
+      "notice": "https://www.szse.cn/disclosure/notice/general/t20200612_578381.html",
+      "url": "https://docs.static.szse.cn/www/disclosure/notice/general/W020200612831351578076.pdf",
+      "sha256": "c4ea293e2f1e86c5083fa7b606ceb5cf621885ff539e05bf089a7efd5fa7c20f",
+      "effective": "first registration-based ChiNext IPO listing day, 2020-08-24; existing stocks 10% -> 20%",
+      "official_ratio_explanation": "https://investor.szse.cn/knowledge/stock/chinext/t20200729_580056.html"
+    },
+    "trading_2020": {
+      "title": "深圳证券交易所交易规则（2020年修订）",
+      "date": "2020-03-13",
+      "effective": "2020-03-13",
+      "url": "https://www.szse.cn/lawrules/rule/repeal/rules/P020231230545338442079.pdf",
+      "sha256": "348218aab3164083e52057f7313d7d9d7e29f3701b464bc3cc030b600fc23215",
+      "clauses": [
+        "3.3.13: A-share minimum tick 0.01 CNY",
+        "3.3.15: ordinary 10%, ST/*ST 5%; later ChiNext special provisions override the ratio",
+        "3.3.16: previous close * (1 +/- ratio), rounded to minimum tick"
+      ]
+    },
+    "sse_trading_2020": {
+      "title": "上海证券交易所交易规则（2020年第二次修订）",
+      "date": "2020-03-13",
+      "effective": "2020-03-13",
+      "notice": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20200313_10785127.shtml",
+      "url": "https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/10785127/files/b39b8db2daa74eac916d8b3d6907af51.docx",
+      "sha256": "bc0abb073a0463e3b9e0a3d8d0fa190ffee44286fdae8bf431f1f64fb8eccb2f",
+      "clauses": [
+        "3.4.11: A-share minimum tick 0.01 CNY",
+        "3.4.13: previous close * (1 +/- ratio), rounded to minimum tick; STAR ratio follows the special provisions and issuer listing announcement",
+        "11.7: effective from 2020-03-13; 3.4.11/3.4.13 are not in the notice deferred-clause list"
+      ]
+    }
+  },
+  "files": {
+    "official_execution_observations.csv": "fddffa6ca0f66767ce21e04a739b0807cd1d19989f3eb9f3f085af227b225b7a",
+    "official_derived_reference.csv": "e16a22d898cf0f76c4e6e92f63862359c5e31eb86c62d73fc24724180f8f021a",
+    "official_quotes.json": "34f4355af68161699e5b107b1216ec3b480e926d3509775e519e36c77db76173"
+  },
+  "verification_scope": "official historical quote + dated rule/issuer evidence reconstruction; not a direct official daily limit feed"
+}

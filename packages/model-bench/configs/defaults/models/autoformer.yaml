@@ -1,0 +1,17 @@
+extends:
+  - sequence_regression.yaml
+
+train:
+  model:
+    name: autoformer
+    module_path: model_bench.models.autoformer
+    params:
+      d_model: 128
+      n_heads: 8
+      e_layers: 3
+      d_ff: 256
+      dropout: 0.05
+      activation: gelu
+      factor: 1
+      moving_avg: 25
+      head_dropout: 0.0

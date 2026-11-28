@@ -1,0 +1,11 @@
+preprocess:
+  enabled: true
+  raw_kline_enabled: false
+  fill_missing: true
+  fill_method: cross_section_median
+  winsorize: true
+  winsorize_lower: 0.01
+  winsorize_upper: 0.99
+  standardize: true
+  standardize_method: cross_section_zscore
+  eps: 1.0e-12

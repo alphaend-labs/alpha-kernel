@@ -1,0 +1,4016 @@
+{
+  "source": "talib",
+  "talib_version": "0.7.0",
+  "num_functions": 161,
+  "num_factor_outputs": 180,
+  "function_groups": {
+    "Cycle Indicators": [
+      "HT_DCPERIOD",
+      "HT_DCPHASE",
+      "HT_PHASOR",
+      "HT_SINE",
+      "HT_TRENDMODE"
+    ],
+    "Math Operators": [
+      "ADD",
+      "DIV",
+      "MAX",
+      "MAXINDEX",
+      "MIN",
+      "MININDEX",
+      "MINMAX",
+      "MINMAXINDEX",
+      "MULT",
+      "SUB",
+      "SUM"
+    ],
+    "Math Transform": [
+      "ACOS",
+      "ASIN",
+      "ATAN",
+      "CEIL",
+      "COS",
+      "COSH",
+      "EXP",
+      "FLOOR",
+      "LN",
+      "LOG10",
+      "SIN",
+      "SINH",
+      "SQRT",
+      "TAN",
+      "TANH"
+    ],
+    "Momentum Indicators": [
+      "ADX",
+      "ADXR",
+      "APO",
+      "AROON",
+      "AROONOSC",
+      "BOP",
+      "CCI",
+      "CMO",
+      "DX",
+      "IMI",
+      "MACD",
+      "MACDEXT",
+      "MACDFIX",
+      "MFI",
+      "MINUS_DI",
+      "MINUS_DM",
+      "MOM",
+      "PLUS_DI",
+      "PLUS_DM",
+      "PPO",
+      "ROC",
+      "ROCP",
+      "ROCR",
+      "ROCR100",
+      "RSI",
+      "STOCH",
+      "STOCHF",
+      "STOCHRSI",
+      "TRIX",
+      "ULTOSC",
+      "WILLR"
+    ],
+    "Overlap Studies": [
+      "ACCBANDS",
+      "BBANDS",
+      "DEMA",
+      "EMA",
+      "HT_TRENDLINE",
+      "KAMA",
+      "MA",
+      "MAMA",
+      "MAVP",
+      "MIDPOINT",
+      "MIDPRICE",
+      "SAR",
+      "SAREXT",
+      "SMA",
+      "T3",
+      "TEMA",
+      "TRIMA",
+      "WMA"
+    ],
+    "Pattern Recognition": [
+      "CDL2CROWS",
+      "CDL3BLACKCROWS",
+      "CDL3INSIDE",
+      "CDL3LINESTRIKE",
+      "CDL3OUTSIDE",
+      "CDL3STARSINSOUTH",
+      "CDL3WHITESOLDIERS",
+      "CDLABANDONEDBABY",
+      "CDLADVANCEBLOCK",
+      "CDLBELTHOLD",
+      "CDLBREAKAWAY",
+      "CDLCLOSINGMARUBOZU",
+      "CDLCONCEALBABYSWALL",
+      "CDLCOUNTERATTACK",
+      "CDLDARKCLOUDCOVER",
+      "CDLDOJI",
+      "CDLDOJISTAR",
+      "CDLDRAGONFLYDOJI",
+      "CDLENGULFING",
+      "CDLEVENINGDOJISTAR",
+      "CDLEVENINGSTAR",
+      "CDLGAPSIDESIDEWHITE",
+      "CDLGRAVESTONEDOJI",
+      "CDLHAMMER",
+      "CDLHANGINGMAN",
+      "CDLHARAMI",
+      "CDLHARAMICROSS",
+      "CDLHIGHWAVE",
+      "CDLHIKKAKE",
+      "CDLHIKKAKEMOD",
+      "CDLHOMINGPIGEON",
+      "CDLIDENTICAL3CROWS",
+      "CDLINNECK",
+      "CDLINVERTEDHAMMER",
+      "CDLKICKING",
+      "CDLKICKINGBYLENGTH",
+      "CDLLADDERBOTTOM",
+      "CDLLONGLEGGEDDOJI",
+      "CDLLONGLINE",
+      "CDLMARUBOZU",
+      "CDLMATCHINGLOW",
+      "CDLMATHOLD",
+      "CDLMORNINGDOJISTAR",
+      "CDLMORNINGSTAR",
+      "CDLONNECK",
+      "CDLPIERCING",
+      "CDLRICKSHAWMAN",
+      "CDLRISEFALL3METHODS",
+      "CDLSEPARATINGLINES",
+      "CDLSHOOTINGSTAR",
+      "CDLSHORTLINE",
+      "CDLSPINNINGTOP",
+      "CDLSTALLEDPATTERN",
+      "CDLSTICKSANDWICH",
+      "CDLTAKURI",
+      "CDLTASUKIGAP",
+      "CDLTHRUSTING",
+      "CDLTRISTAR",
+      "CDLUNIQUE3RIVER",
+      "CDLUPSIDEGAP2CROWS",
+      "CDLXSIDEGAP3METHODS"
+    ],
+    "Price Transform": [
+      "AVGDEV",
+      "AVGPRICE",
+      "MEDPRICE",
+      "TYPPRICE",
+      "WCLPRICE"
+    ],
+    "Statistic Functions": [
+      "BETA",
+      "CORREL",
+      "LINEARREG",
+      "LINEARREG_ANGLE",
+      "LINEARREG_INTERCEPT",
+      "LINEARREG_SLOPE",
+      "STDDEV",
+      "TSF",
+      "VAR"
+    ],
+    "Volatility Indicators": [
+      "ATR",
+      "NATR",
+      "TRANGE"
+    ],
+    "Volume Indicators": [
+      "AD",
+      "ADOSC",
+      "OBV"
+    ]
+  },
+  "records": [
+    {
+      "index": 1,
+      "talib_name": "ACCBANDS",
+      "output_name": "upperband",
+      "display_name": "Acceleration Bands",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/ACCBANDS.html",
+      "expression_lang": "talib",
+      "expression": "talib.ACCBANDS(..., output='upperband')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 20
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 2,
+      "talib_name": "ACCBANDS",
+      "output_name": "middleband",
+      "display_name": "Acceleration Bands",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/ACCBANDS.html",
+      "expression_lang": "talib",
+      "expression": "talib.ACCBANDS(..., output='middleband')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 20
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 3,
+      "talib_name": "ACCBANDS",
+      "output_name": "lowerband",
+      "display_name": "Acceleration Bands",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/ACCBANDS.html",
+      "expression_lang": "talib",
+      "expression": "talib.ACCBANDS(..., output='lowerband')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 20
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 4,
+      "talib_name": "ACOS",
+      "output_name": "real",
+      "display_name": "Vector Trigonometric ACos",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/ACOS.html",
+      "expression_lang": "talib",
+      "expression": "talib.ACOS(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 5,
+      "talib_name": "AD",
+      "output_name": "real",
+      "display_name": "Chaikin A/D Line",
+      "group": "Volume Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/AD.html",
+      "expression_lang": "talib",
+      "expression": "talib.AD(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close",
+          "volume"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 6,
+      "talib_name": "ADD",
+      "output_name": "real",
+      "display_name": "Vector Arithmetic Add",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/ADD.html",
+      "expression_lang": "talib",
+      "expression": "talib.ADD(..., output='real')",
+      "input_names": {
+        "price0": "high",
+        "price1": "low"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 7,
+      "talib_name": "ADOSC",
+      "output_name": "real",
+      "display_name": "Chaikin A/D Oscillator",
+      "group": "Volume Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/ADOSC.html",
+      "expression_lang": "talib",
+      "expression": "talib.ADOSC(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close",
+          "volume"
+        ]
+      },
+      "parameters": {
+        "fastperiod": 3,
+        "slowperiod": 10
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 8,
+      "talib_name": "ADX",
+      "output_name": "real",
+      "display_name": "Average Directional Movement Index",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/ADX.html",
+      "expression_lang": "talib",
+      "expression": "talib.ADX(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 9,
+      "talib_name": "ADXR",
+      "output_name": "real",
+      "display_name": "Average Directional Movement Index Rating",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/ADXR.html",
+      "expression_lang": "talib",
+      "expression": "talib.ADXR(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 10,
+      "talib_name": "APO",
+      "output_name": "real",
+      "display_name": "Absolute Price Oscillator",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/APO.html",
+      "expression_lang": "talib",
+      "expression": "talib.APO(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastperiod": 12,
+        "slowperiod": 26,
+        "matype": 0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 11,
+      "talib_name": "AROON",
+      "output_name": "aroondown",
+      "display_name": "Aroon",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/AROON.html",
+      "expression_lang": "talib",
+      "expression": "talib.AROON(..., output='aroondown')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 12,
+      "talib_name": "AROON",
+      "output_name": "aroonup",
+      "display_name": "Aroon",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/AROON.html",
+      "expression_lang": "talib",
+      "expression": "talib.AROON(..., output='aroonup')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 13,
+      "talib_name": "AROONOSC",
+      "output_name": "real",
+      "display_name": "Aroon Oscillator",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/AROONOSC.html",
+      "expression_lang": "talib",
+      "expression": "talib.AROONOSC(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 14,
+      "talib_name": "ASIN",
+      "output_name": "real",
+      "display_name": "Vector Trigonometric ASin",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/ASIN.html",
+      "expression_lang": "talib",
+      "expression": "talib.ASIN(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 15,
+      "talib_name": "ATAN",
+      "output_name": "real",
+      "display_name": "Vector Trigonometric ATan",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/ATAN.html",
+      "expression_lang": "talib",
+      "expression": "talib.ATAN(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 16,
+      "talib_name": "ATR",
+      "output_name": "real",
+      "display_name": "Average True Range",
+      "group": "Volatility Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/ATR.html",
+      "expression_lang": "talib",
+      "expression": "talib.ATR(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 17,
+      "talib_name": "AVGDEV",
+      "output_name": "real",
+      "display_name": "Average Deviation",
+      "group": "Price Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/AVGDEV.html",
+      "expression_lang": "talib",
+      "expression": "talib.AVGDEV(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 18,
+      "talib_name": "AVGPRICE",
+      "output_name": "real",
+      "display_name": "Average Price",
+      "group": "Price Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/AVGPRICE.html",
+      "expression_lang": "talib",
+      "expression": "talib.AVGPRICE(..., output='real')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 19,
+      "talib_name": "BBANDS",
+      "output_name": "upperband",
+      "display_name": "Bollinger Bands",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/BBANDS.html",
+      "expression_lang": "talib",
+      "expression": "talib.BBANDS(..., output='upperband')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 5,
+        "nbdevup": 2.0,
+        "nbdevdn": 2.0,
+        "matype": 0
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 20,
+      "talib_name": "BBANDS",
+      "output_name": "middleband",
+      "display_name": "Bollinger Bands",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/BBANDS.html",
+      "expression_lang": "talib",
+      "expression": "talib.BBANDS(..., output='middleband')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 5,
+        "nbdevup": 2.0,
+        "nbdevdn": 2.0,
+        "matype": 0
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 21,
+      "talib_name": "BBANDS",
+      "output_name": "lowerband",
+      "display_name": "Bollinger Bands",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/BBANDS.html",
+      "expression_lang": "talib",
+      "expression": "talib.BBANDS(..., output='lowerband')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 5,
+        "nbdevup": 2.0,
+        "nbdevdn": 2.0,
+        "matype": 0
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 22,
+      "talib_name": "BETA",
+      "output_name": "real",
+      "display_name": "Beta",
+      "group": "Statistic Functions",
+      "paper_formula_url": "https://ta-lib.org/functions/BETA.html",
+      "expression_lang": "talib",
+      "expression": "talib.BETA(..., output='real')",
+      "input_names": {
+        "price0": "high",
+        "price1": "low"
+      },
+      "parameters": {
+        "timeperiod": 5
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 23,
+      "talib_name": "BOP",
+      "output_name": "real",
+      "display_name": "Balance Of Power",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/BOP.html",
+      "expression_lang": "talib",
+      "expression": "talib.BOP(..., output='real')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 24,
+      "talib_name": "CCI",
+      "output_name": "real",
+      "display_name": "Commodity Channel Index",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/CCI.html",
+      "expression_lang": "talib",
+      "expression": "talib.CCI(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 25,
+      "talib_name": "CDL2CROWS",
+      "output_name": "integer",
+      "display_name": "Two Crows",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDL2CROWS.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDL2CROWS(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 26,
+      "talib_name": "CDL3BLACKCROWS",
+      "output_name": "integer",
+      "display_name": "Three Black Crows",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDL3BLACKCROWS.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDL3BLACKCROWS(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 27,
+      "talib_name": "CDL3INSIDE",
+      "output_name": "integer",
+      "display_name": "Three Inside Up/Down",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDL3INSIDE.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDL3INSIDE(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 28,
+      "talib_name": "CDL3LINESTRIKE",
+      "output_name": "integer",
+      "display_name": "Three-Line Strike ",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDL3LINESTRIKE.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDL3LINESTRIKE(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 29,
+      "talib_name": "CDL3OUTSIDE",
+      "output_name": "integer",
+      "display_name": "Three Outside Up/Down",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDL3OUTSIDE.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDL3OUTSIDE(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 30,
+      "talib_name": "CDL3STARSINSOUTH",
+      "output_name": "integer",
+      "display_name": "Three Stars In The South",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDL3STARSINSOUTH.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDL3STARSINSOUTH(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 31,
+      "talib_name": "CDL3WHITESOLDIERS",
+      "output_name": "integer",
+      "display_name": "Three Advancing White Soldiers",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDL3WHITESOLDIERS.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDL3WHITESOLDIERS(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 32,
+      "talib_name": "CDLABANDONEDBABY",
+      "output_name": "integer",
+      "display_name": "Abandoned Baby",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLABANDONEDBABY.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLABANDONEDBABY(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "penetration": 0.3
+      },
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 33,
+      "talib_name": "CDLADVANCEBLOCK",
+      "output_name": "integer",
+      "display_name": "Advance Block",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLADVANCEBLOCK.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLADVANCEBLOCK(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 34,
+      "talib_name": "CDLBELTHOLD",
+      "output_name": "integer",
+      "display_name": "Belt-hold",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLBELTHOLD.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLBELTHOLD(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 35,
+      "talib_name": "CDLBREAKAWAY",
+      "output_name": "integer",
+      "display_name": "Breakaway",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLBREAKAWAY.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLBREAKAWAY(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 36,
+      "talib_name": "CDLCLOSINGMARUBOZU",
+      "output_name": "integer",
+      "display_name": "Closing Marubozu",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLCLOSINGMARUBOZU.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLCLOSINGMARUBOZU(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 37,
+      "talib_name": "CDLCONCEALBABYSWALL",
+      "output_name": "integer",
+      "display_name": "Concealing Baby Swallow",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLCONCEALBABYSWALL.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLCONCEALBABYSWALL(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 38,
+      "talib_name": "CDLCOUNTERATTACK",
+      "output_name": "integer",
+      "display_name": "Counterattack",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLCOUNTERATTACK.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLCOUNTERATTACK(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 39,
+      "talib_name": "CDLDARKCLOUDCOVER",
+      "output_name": "integer",
+      "display_name": "Dark Cloud Cover",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLDARKCLOUDCOVER.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLDARKCLOUDCOVER(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "penetration": 0.5
+      },
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 40,
+      "talib_name": "CDLDOJI",
+      "output_name": "integer",
+      "display_name": "Doji",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLDOJI.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLDOJI(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 41,
+      "talib_name": "CDLDOJISTAR",
+      "output_name": "integer",
+      "display_name": "Doji Star",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLDOJISTAR.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLDOJISTAR(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 42,
+      "talib_name": "CDLDRAGONFLYDOJI",
+      "output_name": "integer",
+      "display_name": "Dragonfly Doji",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLDRAGONFLYDOJI.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLDRAGONFLYDOJI(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 43,
+      "talib_name": "CDLENGULFING",
+      "output_name": "integer",
+      "display_name": "Engulfing Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLENGULFING.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLENGULFING(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 44,
+      "talib_name": "CDLEVENINGDOJISTAR",
+      "output_name": "integer",
+      "display_name": "Evening Doji Star",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLEVENINGDOJISTAR.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLEVENINGDOJISTAR(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "penetration": 0.3
+      },
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 45,
+      "talib_name": "CDLEVENINGSTAR",
+      "output_name": "integer",
+      "display_name": "Evening Star",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLEVENINGSTAR.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLEVENINGSTAR(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "penetration": 0.3
+      },
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 46,
+      "talib_name": "CDLGAPSIDESIDEWHITE",
+      "output_name": "integer",
+      "display_name": "Up/Down-gap side-by-side white lines",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLGAPSIDESIDEWHITE.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLGAPSIDESIDEWHITE(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 47,
+      "talib_name": "CDLGRAVESTONEDOJI",
+      "output_name": "integer",
+      "display_name": "Gravestone Doji",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLGRAVESTONEDOJI.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLGRAVESTONEDOJI(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 48,
+      "talib_name": "CDLHAMMER",
+      "output_name": "integer",
+      "display_name": "Hammer",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLHAMMER.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLHAMMER(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 49,
+      "talib_name": "CDLHANGINGMAN",
+      "output_name": "integer",
+      "display_name": "Hanging Man",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLHANGINGMAN.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLHANGINGMAN(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 50,
+      "talib_name": "CDLHARAMI",
+      "output_name": "integer",
+      "display_name": "Harami Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLHARAMI.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLHARAMI(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 51,
+      "talib_name": "CDLHARAMICROSS",
+      "output_name": "integer",
+      "display_name": "Harami Cross Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLHARAMICROSS.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLHARAMICROSS(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 52,
+      "talib_name": "CDLHIGHWAVE",
+      "output_name": "integer",
+      "display_name": "High-Wave Candle",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLHIGHWAVE.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLHIGHWAVE(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 53,
+      "talib_name": "CDLHIKKAKE",
+      "output_name": "integer",
+      "display_name": "Hikkake Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLHIKKAKE.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLHIKKAKE(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 54,
+      "talib_name": "CDLHIKKAKEMOD",
+      "output_name": "integer",
+      "display_name": "Modified Hikkake Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLHIKKAKEMOD.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLHIKKAKEMOD(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 55,
+      "talib_name": "CDLHOMINGPIGEON",
+      "output_name": "integer",
+      "display_name": "Homing Pigeon",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLHOMINGPIGEON.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLHOMINGPIGEON(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 56,
+      "talib_name": "CDLIDENTICAL3CROWS",
+      "output_name": "integer",
+      "display_name": "Identical Three Crows",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLIDENTICAL3CROWS.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLIDENTICAL3CROWS(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 57,
+      "talib_name": "CDLINNECK",
+      "output_name": "integer",
+      "display_name": "In-Neck Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLINNECK.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLINNECK(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 58,
+      "talib_name": "CDLINVERTEDHAMMER",
+      "output_name": "integer",
+      "display_name": "Inverted Hammer",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLINVERTEDHAMMER.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLINVERTEDHAMMER(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 59,
+      "talib_name": "CDLKICKING",
+      "output_name": "integer",
+      "display_name": "Kicking",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLKICKING.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLKICKING(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 60,
+      "talib_name": "CDLKICKINGBYLENGTH",
+      "output_name": "integer",
+      "display_name": "Kicking - bull/bear determined by the longer marubozu",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLKICKINGBYLENGTH.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLKICKINGBYLENGTH(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 61,
+      "talib_name": "CDLLADDERBOTTOM",
+      "output_name": "integer",
+      "display_name": "Ladder Bottom",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLLADDERBOTTOM.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLLADDERBOTTOM(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 62,
+      "talib_name": "CDLLONGLEGGEDDOJI",
+      "output_name": "integer",
+      "display_name": "Long Legged Doji",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLLONGLEGGEDDOJI.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLLONGLEGGEDDOJI(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 63,
+      "talib_name": "CDLLONGLINE",
+      "output_name": "integer",
+      "display_name": "Long Line Candle",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLLONGLINE.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLLONGLINE(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 64,
+      "talib_name": "CDLMARUBOZU",
+      "output_name": "integer",
+      "display_name": "Marubozu",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLMARUBOZU.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLMARUBOZU(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 65,
+      "talib_name": "CDLMATCHINGLOW",
+      "output_name": "integer",
+      "display_name": "Matching Low",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLMATCHINGLOW.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLMATCHINGLOW(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 66,
+      "talib_name": "CDLMATHOLD",
+      "output_name": "integer",
+      "display_name": "Mat Hold",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLMATHOLD.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLMATHOLD(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "penetration": 0.5
+      },
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 67,
+      "talib_name": "CDLMORNINGDOJISTAR",
+      "output_name": "integer",
+      "display_name": "Morning Doji Star",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLMORNINGDOJISTAR.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLMORNINGDOJISTAR(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "penetration": 0.3
+      },
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 68,
+      "talib_name": "CDLMORNINGSTAR",
+      "output_name": "integer",
+      "display_name": "Morning Star",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLMORNINGSTAR.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLMORNINGSTAR(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "penetration": 0.3
+      },
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 69,
+      "talib_name": "CDLONNECK",
+      "output_name": "integer",
+      "display_name": "On-Neck Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLONNECK.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLONNECK(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 70,
+      "talib_name": "CDLPIERCING",
+      "output_name": "integer",
+      "display_name": "Piercing Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLPIERCING.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLPIERCING(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 71,
+      "talib_name": "CDLRICKSHAWMAN",
+      "output_name": "integer",
+      "display_name": "Rickshaw Man",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLRICKSHAWMAN.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLRICKSHAWMAN(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 72,
+      "talib_name": "CDLRISEFALL3METHODS",
+      "output_name": "integer",
+      "display_name": "Rising/Falling Three Methods",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLRISEFALL3METHODS.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLRISEFALL3METHODS(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 73,
+      "talib_name": "CDLSEPARATINGLINES",
+      "output_name": "integer",
+      "display_name": "Separating Lines",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLSEPARATINGLINES.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLSEPARATINGLINES(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 74,
+      "talib_name": "CDLSHOOTINGSTAR",
+      "output_name": "integer",
+      "display_name": "Shooting Star",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLSHOOTINGSTAR.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLSHOOTINGSTAR(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 75,
+      "talib_name": "CDLSHORTLINE",
+      "output_name": "integer",
+      "display_name": "Short Line Candle",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLSHORTLINE.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLSHORTLINE(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 76,
+      "talib_name": "CDLSPINNINGTOP",
+      "output_name": "integer",
+      "display_name": "Spinning Top",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLSPINNINGTOP.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLSPINNINGTOP(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 77,
+      "talib_name": "CDLSTALLEDPATTERN",
+      "output_name": "integer",
+      "display_name": "Stalled Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLSTALLEDPATTERN.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLSTALLEDPATTERN(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 78,
+      "talib_name": "CDLSTICKSANDWICH",
+      "output_name": "integer",
+      "display_name": "Stick Sandwich",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLSTICKSANDWICH.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLSTICKSANDWICH(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 79,
+      "talib_name": "CDLTAKURI",
+      "output_name": "integer",
+      "display_name": "Takuri (Dragonfly Doji with very long lower shadow)",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLTAKURI.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLTAKURI(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 80,
+      "talib_name": "CDLTASUKIGAP",
+      "output_name": "integer",
+      "display_name": "Tasuki Gap",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLTASUKIGAP.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLTASUKIGAP(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 81,
+      "talib_name": "CDLTHRUSTING",
+      "output_name": "integer",
+      "display_name": "Thrusting Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLTHRUSTING.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLTHRUSTING(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 82,
+      "talib_name": "CDLTRISTAR",
+      "output_name": "integer",
+      "display_name": "Tristar Pattern",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLTRISTAR.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLTRISTAR(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 83,
+      "talib_name": "CDLUNIQUE3RIVER",
+      "output_name": "integer",
+      "display_name": "Unique 3 River",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLUNIQUE3RIVER.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLUNIQUE3RIVER(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 84,
+      "talib_name": "CDLUPSIDEGAP2CROWS",
+      "output_name": "integer",
+      "display_name": "Upside Gap Two Crows",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLUPSIDEGAP2CROWS.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLUPSIDEGAP2CROWS(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 85,
+      "talib_name": "CDLXSIDEGAP3METHODS",
+      "output_name": "integer",
+      "display_name": "Upside/Downside Gap Three Methods",
+      "group": "Pattern Recognition",
+      "paper_formula_url": "https://ta-lib.org/functions/CDLXSIDEGAP3METHODS.html",
+      "expression_lang": "talib",
+      "expression": "talib.CDLXSIDEGAP3METHODS(..., output='integer')",
+      "input_names": {
+        "prices": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output is a candlestick"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 86,
+      "talib_name": "CEIL",
+      "output_name": "real",
+      "display_name": "Vector Ceil",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/CEIL.html",
+      "expression_lang": "talib",
+      "expression": "talib.CEIL(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 87,
+      "talib_name": "CMO",
+      "output_name": "real",
+      "display_name": "Chande Momentum Oscillator",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/CMO.html",
+      "expression_lang": "talib",
+      "expression": "talib.CMO(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 88,
+      "talib_name": "CORREL",
+      "output_name": "real",
+      "display_name": "Pearson's Correlation Coefficient (r)",
+      "group": "Statistic Functions",
+      "paper_formula_url": "https://ta-lib.org/functions/CORREL.html",
+      "expression_lang": "talib",
+      "expression": "talib.CORREL(..., output='real')",
+      "input_names": {
+        "price0": "high",
+        "price1": "low"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 89,
+      "talib_name": "COS",
+      "output_name": "real",
+      "display_name": "Vector Trigonometric Cos",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/COS.html",
+      "expression_lang": "talib",
+      "expression": "talib.COS(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 90,
+      "talib_name": "COSH",
+      "output_name": "real",
+      "display_name": "Vector Trigonometric Cosh",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/COSH.html",
+      "expression_lang": "talib",
+      "expression": "talib.COSH(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 91,
+      "talib_name": "DEMA",
+      "output_name": "real",
+      "display_name": "Double Exponential Moving Average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/DEMA.html",
+      "expression_lang": "talib",
+      "expression": "talib.DEMA(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 92,
+      "talib_name": "DIV",
+      "output_name": "real",
+      "display_name": "Vector Arithmetic Div",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/DIV.html",
+      "expression_lang": "talib",
+      "expression": "talib.DIV(..., output='real')",
+      "input_names": {
+        "price0": "high",
+        "price1": "low"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 93,
+      "talib_name": "DX",
+      "output_name": "real",
+      "display_name": "Directional Movement Index",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/DX.html",
+      "expression_lang": "talib",
+      "expression": "talib.DX(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 94,
+      "talib_name": "EMA",
+      "output_name": "real",
+      "display_name": "Exponential Moving Average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/EMA.html",
+      "expression_lang": "talib",
+      "expression": "talib.EMA(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input",
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 95,
+      "talib_name": "EXP",
+      "output_name": "real",
+      "display_name": "Vector Arithmetic Exp",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/EXP.html",
+      "expression_lang": "talib",
+      "expression": "talib.EXP(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 96,
+      "talib_name": "FLOOR",
+      "output_name": "real",
+      "display_name": "Vector Floor",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/FLOOR.html",
+      "expression_lang": "talib",
+      "expression": "talib.FLOOR(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 97,
+      "talib_name": "HT_DCPERIOD",
+      "output_name": "real",
+      "display_name": "Hilbert Transform - Dominant Cycle Period",
+      "group": "Cycle Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/HT_DCPERIOD.html",
+      "expression_lang": "talib",
+      "expression": "talib.HT_DCPERIOD(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 98,
+      "talib_name": "HT_DCPHASE",
+      "output_name": "real",
+      "display_name": "Hilbert Transform - Dominant Cycle Phase",
+      "group": "Cycle Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/HT_DCPHASE.html",
+      "expression_lang": "talib",
+      "expression": "talib.HT_DCPHASE(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 99,
+      "talib_name": "HT_PHASOR",
+      "output_name": "inphase",
+      "display_name": "Hilbert Transform - Phasor Components",
+      "group": "Cycle Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/HT_PHASOR.html",
+      "expression_lang": "talib",
+      "expression": "talib.HT_PHASOR(..., output='inphase')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 100,
+      "talib_name": "HT_PHASOR",
+      "output_name": "quadrature",
+      "display_name": "Hilbert Transform - Phasor Components",
+      "group": "Cycle Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/HT_PHASOR.html",
+      "expression_lang": "talib",
+      "expression": "talib.HT_PHASOR(..., output='quadrature')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 101,
+      "talib_name": "HT_SINE",
+      "output_name": "sine",
+      "display_name": "Hilbert Transform - SineWave",
+      "group": "Cycle Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/HT_SINE.html",
+      "expression_lang": "talib",
+      "expression": "talib.HT_SINE(..., output='sine')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 102,
+      "talib_name": "HT_SINE",
+      "output_name": "leadsine",
+      "display_name": "Hilbert Transform - SineWave",
+      "group": "Cycle Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/HT_SINE.html",
+      "expression_lang": "talib",
+      "expression": "talib.HT_SINE(..., output='leadsine')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 103,
+      "talib_name": "HT_TRENDLINE",
+      "output_name": "real",
+      "display_name": "Hilbert Transform - Instantaneous Trendline",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/HT_TRENDLINE.html",
+      "expression_lang": "talib",
+      "expression": "talib.HT_TRENDLINE(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output scale same as input",
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 104,
+      "talib_name": "HT_TRENDMODE",
+      "output_name": "integer",
+      "display_name": "Hilbert Transform - Trend vs Cycle Mode",
+      "group": "Cycle Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/HT_TRENDMODE.html",
+      "expression_lang": "talib",
+      "expression": "talib.HT_TRENDMODE(..., output='integer')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 105,
+      "talib_name": "IMI",
+      "output_name": "real",
+      "display_name": "Intraday Momentum Index",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/IMI.html",
+      "expression_lang": "talib",
+      "expression": "talib.IMI(..., output='real')",
+      "input_names": {
+        "prices": [
+          "open",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 106,
+      "talib_name": "KAMA",
+      "output_name": "real",
+      "display_name": "Kaufman Adaptive Moving Average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/KAMA.html",
+      "expression_lang": "talib",
+      "expression": "talib.KAMA(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input",
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 107,
+      "talib_name": "LINEARREG",
+      "output_name": "real",
+      "display_name": "Linear Regression",
+      "group": "Statistic Functions",
+      "paper_formula_url": "https://ta-lib.org/functions/LINEARREG.html",
+      "expression_lang": "talib",
+      "expression": "talib.LINEARREG(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 108,
+      "talib_name": "LINEARREG_ANGLE",
+      "output_name": "real",
+      "display_name": "Linear Regression Angle",
+      "group": "Statistic Functions",
+      "paper_formula_url": "https://ta-lib.org/functions/LINEARREG_ANGLE.html",
+      "expression_lang": "talib",
+      "expression": "talib.LINEARREG_ANGLE(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 109,
+      "talib_name": "LINEARREG_INTERCEPT",
+      "output_name": "real",
+      "display_name": "Linear Regression Intercept",
+      "group": "Statistic Functions",
+      "paper_formula_url": "https://ta-lib.org/functions/LINEARREG_INTERCEPT.html",
+      "expression_lang": "talib",
+      "expression": "talib.LINEARREG_INTERCEPT(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 110,
+      "talib_name": "LINEARREG_SLOPE",
+      "output_name": "real",
+      "display_name": "Linear Regression Slope",
+      "group": "Statistic Functions",
+      "paper_formula_url": "https://ta-lib.org/functions/LINEARREG_SLOPE.html",
+      "expression_lang": "talib",
+      "expression": "talib.LINEARREG_SLOPE(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 111,
+      "talib_name": "LN",
+      "output_name": "real",
+      "display_name": "Vector Log Natural",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/LN.html",
+      "expression_lang": "talib",
+      "expression": "talib.LN(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 112,
+      "talib_name": "LOG10",
+      "output_name": "real",
+      "display_name": "Vector Log10",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/LOG10.html",
+      "expression_lang": "talib",
+      "expression": "talib.LOG10(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 113,
+      "talib_name": "MA",
+      "output_name": "real",
+      "display_name": "Moving average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/MA.html",
+      "expression_lang": "talib",
+      "expression": "talib.MA(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30,
+        "matype": 0
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 114,
+      "talib_name": "MACD",
+      "output_name": "macd",
+      "display_name": "Moving Average Convergence/Divergence",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MACD.html",
+      "expression_lang": "talib",
+      "expression": "talib.MACD(..., output='macd')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastperiod": 12,
+        "slowperiod": 26,
+        "signalperiod": 9
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 115,
+      "talib_name": "MACD",
+      "output_name": "macdsignal",
+      "display_name": "Moving Average Convergence/Divergence",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MACD.html",
+      "expression_lang": "talib",
+      "expression": "talib.MACD(..., output='macdsignal')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastperiod": 12,
+        "slowperiod": 26,
+        "signalperiod": 9
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 116,
+      "talib_name": "MACD",
+      "output_name": "macdhist",
+      "display_name": "Moving Average Convergence/Divergence",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MACD.html",
+      "expression_lang": "talib",
+      "expression": "talib.MACD(..., output='macdhist')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastperiod": 12,
+        "slowperiod": 26,
+        "signalperiod": 9
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 117,
+      "talib_name": "MACDEXT",
+      "output_name": "macd",
+      "display_name": "MACD with controllable MA type",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MACDEXT.html",
+      "expression_lang": "talib",
+      "expression": "talib.MACDEXT(..., output='macd')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastperiod": 12,
+        "fastmatype": 0,
+        "slowperiod": 26,
+        "slowmatype": 0,
+        "signalperiod": 9,
+        "signalmatype": 0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 118,
+      "talib_name": "MACDEXT",
+      "output_name": "macdsignal",
+      "display_name": "MACD with controllable MA type",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MACDEXT.html",
+      "expression_lang": "talib",
+      "expression": "talib.MACDEXT(..., output='macdsignal')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastperiod": 12,
+        "fastmatype": 0,
+        "slowperiod": 26,
+        "slowmatype": 0,
+        "signalperiod": 9,
+        "signalmatype": 0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 119,
+      "talib_name": "MACDEXT",
+      "output_name": "macdhist",
+      "display_name": "MACD with controllable MA type",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MACDEXT.html",
+      "expression_lang": "talib",
+      "expression": "talib.MACDEXT(..., output='macdhist')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastperiod": 12,
+        "fastmatype": 0,
+        "slowperiod": 26,
+        "slowmatype": 0,
+        "signalperiod": 9,
+        "signalmatype": 0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 120,
+      "talib_name": "MACDFIX",
+      "output_name": "macd",
+      "display_name": "Moving Average Convergence/Divergence Fix 12/26",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MACDFIX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MACDFIX(..., output='macd')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "signalperiod": 9
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 121,
+      "talib_name": "MACDFIX",
+      "output_name": "macdsignal",
+      "display_name": "Moving Average Convergence/Divergence Fix 12/26",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MACDFIX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MACDFIX(..., output='macdsignal')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "signalperiod": 9
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 122,
+      "talib_name": "MACDFIX",
+      "output_name": "macdhist",
+      "display_name": "Moving Average Convergence/Divergence Fix 12/26",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MACDFIX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MACDFIX(..., output='macdhist')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "signalperiod": 9
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 123,
+      "talib_name": "MAMA",
+      "output_name": "mama",
+      "display_name": "MESA Adaptive Moving Average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/MAMA.html",
+      "expression_lang": "talib",
+      "expression": "talib.MAMA(..., output='mama')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastlimit": 0.5,
+        "slowlimit": 0.05
+      },
+      "function_flags": [
+        "Output scale same as input",
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 124,
+      "talib_name": "MAMA",
+      "output_name": "fama",
+      "display_name": "MESA Adaptive Moving Average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/MAMA.html",
+      "expression_lang": "talib",
+      "expression": "talib.MAMA(..., output='fama')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastlimit": 0.5,
+        "slowlimit": 0.05
+      },
+      "function_flags": [
+        "Output scale same as input",
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 125,
+      "talib_name": "MAVP",
+      "output_name": "real",
+      "display_name": "Moving average with variable period",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/MAVP.html",
+      "expression_lang": "talib",
+      "expression": "talib.MAVP(..., output='real')",
+      "input_names": {
+        "price": "close",
+        "periods": "periods"
+      },
+      "parameters": {
+        "minperiod": 2,
+        "maxperiod": 30,
+        "matype": 0
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 126,
+      "talib_name": "MAX",
+      "output_name": "real",
+      "display_name": "Highest value over a specified period",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/MAX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MAX(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 127,
+      "talib_name": "MAXINDEX",
+      "output_name": "integer",
+      "display_name": "Index of highest value over a specified period",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/MAXINDEX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MAXINDEX(..., output='integer')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 128,
+      "talib_name": "MEDPRICE",
+      "output_name": "real",
+      "display_name": "Median Price",
+      "group": "Price Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/MEDPRICE.html",
+      "expression_lang": "talib",
+      "expression": "talib.MEDPRICE(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 129,
+      "talib_name": "MFI",
+      "output_name": "real",
+      "display_name": "Money Flow Index",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MFI.html",
+      "expression_lang": "talib",
+      "expression": "talib.MFI(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close",
+          "volume"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 130,
+      "talib_name": "MIDPOINT",
+      "output_name": "real",
+      "display_name": "MidPoint over period",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/MIDPOINT.html",
+      "expression_lang": "talib",
+      "expression": "talib.MIDPOINT(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 131,
+      "talib_name": "MIDPRICE",
+      "output_name": "real",
+      "display_name": "Midpoint Price over period",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/MIDPRICE.html",
+      "expression_lang": "talib",
+      "expression": "talib.MIDPRICE(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 132,
+      "talib_name": "MIN",
+      "output_name": "real",
+      "display_name": "Lowest value over a specified period",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/MIN.html",
+      "expression_lang": "talib",
+      "expression": "talib.MIN(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 133,
+      "talib_name": "MININDEX",
+      "output_name": "integer",
+      "display_name": "Index of lowest value over a specified period",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/MININDEX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MININDEX(..., output='integer')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 134,
+      "talib_name": "MINMAX",
+      "output_name": "min",
+      "display_name": "Lowest and highest values over a specified period",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/MINMAX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MINMAX(..., output='min')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 135,
+      "talib_name": "MINMAX",
+      "output_name": "max",
+      "display_name": "Lowest and highest values over a specified period",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/MINMAX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MINMAX(..., output='max')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 136,
+      "talib_name": "MINMAXINDEX",
+      "output_name": "minidx",
+      "display_name": "Indexes of lowest and highest values over a specified period",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/MINMAXINDEX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MINMAXINDEX(..., output='minidx')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 137,
+      "talib_name": "MINMAXINDEX",
+      "output_name": "maxidx",
+      "display_name": "Indexes of lowest and highest values over a specified period",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/MINMAXINDEX.html",
+      "expression_lang": "talib",
+      "expression": "talib.MINMAXINDEX(..., output='maxidx')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 138,
+      "talib_name": "MINUS_DI",
+      "output_name": "real",
+      "display_name": "Minus Directional Indicator",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MINUS_DI.html",
+      "expression_lang": "talib",
+      "expression": "talib.MINUS_DI(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 139,
+      "talib_name": "MINUS_DM",
+      "output_name": "real",
+      "display_name": "Minus Directional Movement",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MINUS_DM.html",
+      "expression_lang": "talib",
+      "expression": "talib.MINUS_DM(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 140,
+      "talib_name": "MOM",
+      "output_name": "real",
+      "display_name": "Momentum",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/MOM.html",
+      "expression_lang": "talib",
+      "expression": "talib.MOM(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 10
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 141,
+      "talib_name": "MULT",
+      "output_name": "real",
+      "display_name": "Vector Arithmetic Mult",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/MULT.html",
+      "expression_lang": "talib",
+      "expression": "talib.MULT(..., output='real')",
+      "input_names": {
+        "price0": "high",
+        "price1": "low"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 142,
+      "talib_name": "NATR",
+      "output_name": "real",
+      "display_name": "Normalized Average True Range",
+      "group": "Volatility Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/NATR.html",
+      "expression_lang": "talib",
+      "expression": "talib.NATR(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 143,
+      "talib_name": "OBV",
+      "output_name": "real",
+      "display_name": "On Balance Volume",
+      "group": "Volume Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/OBV.html",
+      "expression_lang": "talib",
+      "expression": "talib.OBV(..., output='real')",
+      "input_names": {
+        "price": "close",
+        "prices": [
+          "volume"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 144,
+      "talib_name": "PLUS_DI",
+      "output_name": "real",
+      "display_name": "Plus Directional Indicator",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/PLUS_DI.html",
+      "expression_lang": "talib",
+      "expression": "talib.PLUS_DI(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 145,
+      "talib_name": "PLUS_DM",
+      "output_name": "real",
+      "display_name": "Plus Directional Movement",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/PLUS_DM.html",
+      "expression_lang": "talib",
+      "expression": "talib.PLUS_DM(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 146,
+      "talib_name": "PPO",
+      "output_name": "real",
+      "display_name": "Percentage Price Oscillator",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/PPO.html",
+      "expression_lang": "talib",
+      "expression": "talib.PPO(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "fastperiod": 12,
+        "slowperiod": 26,
+        "matype": 0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 147,
+      "talib_name": "ROC",
+      "output_name": "real",
+      "display_name": "Rate of change : ((price/prevPrice)-1)*100",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/ROC.html",
+      "expression_lang": "talib",
+      "expression": "talib.ROC(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 10
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 148,
+      "talib_name": "ROCP",
+      "output_name": "real",
+      "display_name": "Rate of change Percentage: (price-prevPrice)/prevPrice",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/ROCP.html",
+      "expression_lang": "talib",
+      "expression": "talib.ROCP(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 10
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 149,
+      "talib_name": "ROCR",
+      "output_name": "real",
+      "display_name": "Rate of change ratio: (price/prevPrice)",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/ROCR.html",
+      "expression_lang": "talib",
+      "expression": "talib.ROCR(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 10
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 150,
+      "talib_name": "ROCR100",
+      "output_name": "real",
+      "display_name": "Rate of change ratio 100 scale: (price/prevPrice)*100",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/ROCR100.html",
+      "expression_lang": "talib",
+      "expression": "talib.ROCR100(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 10
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 151,
+      "talib_name": "RSI",
+      "output_name": "real",
+      "display_name": "Relative Strength Index",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/RSI.html",
+      "expression_lang": "talib",
+      "expression": "talib.RSI(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 152,
+      "talib_name": "SAR",
+      "output_name": "real",
+      "display_name": "Parabolic SAR",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/SAR.html",
+      "expression_lang": "talib",
+      "expression": "talib.SAR(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low"
+        ]
+      },
+      "parameters": {
+        "acceleration": 0.02,
+        "maximum": 0.2
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 153,
+      "talib_name": "SAREXT",
+      "output_name": "real",
+      "display_name": "Parabolic SAR - Extended",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/SAREXT.html",
+      "expression_lang": "talib",
+      "expression": "talib.SAREXT(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low"
+        ]
+      },
+      "parameters": {
+        "startvalue": 0.0,
+        "offsetonreverse": 0.0,
+        "accelerationinitlong": 0.02,
+        "accelerationlong": 0.02,
+        "accelerationmaxlong": 0.2,
+        "accelerationinitshort": 0.02,
+        "accelerationshort": 0.02,
+        "accelerationmaxshort": 0.2
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 154,
+      "talib_name": "SIN",
+      "output_name": "real",
+      "display_name": "Vector Trigonometric Sin",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/SIN.html",
+      "expression_lang": "talib",
+      "expression": "talib.SIN(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 155,
+      "talib_name": "SINH",
+      "output_name": "real",
+      "display_name": "Vector Trigonometric Sinh",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/SINH.html",
+      "expression_lang": "talib",
+      "expression": "talib.SINH(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 156,
+      "talib_name": "SMA",
+      "output_name": "real",
+      "display_name": "Simple Moving Average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/SMA.html",
+      "expression_lang": "talib",
+      "expression": "talib.SMA(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 157,
+      "talib_name": "SQRT",
+      "output_name": "real",
+      "display_name": "Vector Square Root",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/SQRT.html",
+      "expression_lang": "talib",
+      "expression": "talib.SQRT(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 158,
+      "talib_name": "STDDEV",
+      "output_name": "real",
+      "display_name": "Standard Deviation",
+      "group": "Statistic Functions",
+      "paper_formula_url": "https://ta-lib.org/functions/STDDEV.html",
+      "expression_lang": "talib",
+      "expression": "talib.STDDEV(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 5,
+        "nbdev": 1.0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 159,
+      "talib_name": "STOCH",
+      "output_name": "slowk",
+      "display_name": "Stochastic",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/STOCH.html",
+      "expression_lang": "talib",
+      "expression": "talib.STOCH(..., output='slowk')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "fastk_period": 5,
+        "slowk_period": 3,
+        "slowk_matype": 0,
+        "slowd_period": 3,
+        "slowd_matype": 0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 160,
+      "talib_name": "STOCH",
+      "output_name": "slowd",
+      "display_name": "Stochastic",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/STOCH.html",
+      "expression_lang": "talib",
+      "expression": "talib.STOCH(..., output='slowd')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "fastk_period": 5,
+        "slowk_period": 3,
+        "slowk_matype": 0,
+        "slowd_period": 3,
+        "slowd_matype": 0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 161,
+      "talib_name": "STOCHF",
+      "output_name": "fastk",
+      "display_name": "Stochastic Fast",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/STOCHF.html",
+      "expression_lang": "talib",
+      "expression": "talib.STOCHF(..., output='fastk')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "fastk_period": 5,
+        "fastd_period": 3,
+        "fastd_matype": 0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 162,
+      "talib_name": "STOCHF",
+      "output_name": "fastd",
+      "display_name": "Stochastic Fast",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/STOCHF.html",
+      "expression_lang": "talib",
+      "expression": "talib.STOCHF(..., output='fastd')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "fastk_period": 5,
+        "fastd_period": 3,
+        "fastd_matype": 0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 163,
+      "talib_name": "STOCHRSI",
+      "output_name": "fastk",
+      "display_name": "Stochastic Relative Strength Index",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/STOCHRSI.html",
+      "expression_lang": "talib",
+      "expression": "talib.STOCHRSI(..., output='fastk')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14,
+        "fastk_period": 5,
+        "fastd_period": 3,
+        "fastd_matype": 0
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 164,
+      "talib_name": "STOCHRSI",
+      "output_name": "fastd",
+      "display_name": "Stochastic Relative Strength Index",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/STOCHRSI.html",
+      "expression_lang": "talib",
+      "expression": "talib.STOCHRSI(..., output='fastd')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14,
+        "fastk_period": 5,
+        "fastd_period": 3,
+        "fastd_matype": 0
+      },
+      "function_flags": [
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 165,
+      "talib_name": "SUB",
+      "output_name": "real",
+      "display_name": "Vector Arithmetic Subtraction",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/SUB.html",
+      "expression_lang": "talib",
+      "expression": "talib.SUB(..., output='real')",
+      "input_names": {
+        "price0": "high",
+        "price1": "low"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 166,
+      "talib_name": "SUM",
+      "output_name": "real",
+      "display_name": "Summation",
+      "group": "Math Operators",
+      "paper_formula_url": "https://ta-lib.org/functions/SUM.html",
+      "expression_lang": "talib",
+      "expression": "talib.SUM(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 167,
+      "talib_name": "T3",
+      "output_name": "real",
+      "display_name": "Triple Exponential Moving Average (T3)",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/T3.html",
+      "expression_lang": "talib",
+      "expression": "talib.T3(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 5,
+        "vfactor": 0.7
+      },
+      "function_flags": [
+        "Output scale same as input",
+        "Function has an unstable period"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 168,
+      "talib_name": "TAN",
+      "output_name": "real",
+      "display_name": "Vector Trigonometric Tan",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/TAN.html",
+      "expression_lang": "talib",
+      "expression": "talib.TAN(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 169,
+      "talib_name": "TANH",
+      "output_name": "real",
+      "display_name": "Vector Trigonometric Tanh",
+      "group": "Math Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/TANH.html",
+      "expression_lang": "talib",
+      "expression": "talib.TANH(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 170,
+      "talib_name": "TEMA",
+      "output_name": "real",
+      "display_name": "Triple Exponential Moving Average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/TEMA.html",
+      "expression_lang": "talib",
+      "expression": "talib.TEMA(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 171,
+      "talib_name": "TRANGE",
+      "output_name": "real",
+      "display_name": "True Range",
+      "group": "Volatility Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/TRANGE.html",
+      "expression_lang": "talib",
+      "expression": "talib.TRANGE(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 172,
+      "talib_name": "TRIMA",
+      "output_name": "real",
+      "display_name": "Triangular Moving Average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/TRIMA.html",
+      "expression_lang": "talib",
+      "expression": "talib.TRIMA(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 173,
+      "talib_name": "TRIX",
+      "output_name": "real",
+      "display_name": "1-day Rate-Of-Change (ROC) of a Triple Smooth EMA",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/TRIX.html",
+      "expression_lang": "talib",
+      "expression": "talib.TRIX(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 174,
+      "talib_name": "TSF",
+      "output_name": "real",
+      "display_name": "Time Series Forecast",
+      "group": "Statistic Functions",
+      "paper_formula_url": "https://ta-lib.org/functions/TSF.html",
+      "expression_lang": "talib",
+      "expression": "talib.TSF(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 175,
+      "talib_name": "TYPPRICE",
+      "output_name": "real",
+      "display_name": "Typical Price",
+      "group": "Price Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/TYPPRICE.html",
+      "expression_lang": "talib",
+      "expression": "talib.TYPPRICE(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 176,
+      "talib_name": "ULTOSC",
+      "output_name": "real",
+      "display_name": "Ultimate Oscillator",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/ULTOSC.html",
+      "expression_lang": "talib",
+      "expression": "talib.ULTOSC(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod1": 7,
+        "timeperiod2": 14,
+        "timeperiod3": 28
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 177,
+      "talib_name": "VAR",
+      "output_name": "real",
+      "display_name": "Variance",
+      "group": "Statistic Functions",
+      "paper_formula_url": "https://ta-lib.org/functions/VAR.html",
+      "expression_lang": "talib",
+      "expression": "talib.VAR(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 5,
+        "nbdev": 1.0
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 178,
+      "talib_name": "WCLPRICE",
+      "output_name": "real",
+      "display_name": "Weighted Close Price",
+      "group": "Price Transform",
+      "paper_formula_url": "https://ta-lib.org/functions/WCLPRICE.html",
+      "expression_lang": "talib",
+      "expression": "talib.WCLPRICE(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {},
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    },
+    {
+      "index": 179,
+      "talib_name": "WILLR",
+      "output_name": "real",
+      "display_name": "Williams' %R",
+      "group": "Momentum Indicators",
+      "paper_formula_url": "https://ta-lib.org/functions/WILLR.html",
+      "expression_lang": "talib",
+      "expression": "talib.WILLR(..., output='real')",
+      "input_names": {
+        "prices": [
+          "high",
+          "low",
+          "close"
+        ]
+      },
+      "parameters": {
+        "timeperiod": 14
+      },
+      "function_flags": [],
+      "implemented": true
+    },
+    {
+      "index": 180,
+      "talib_name": "WMA",
+      "output_name": "real",
+      "display_name": "Weighted Moving Average",
+      "group": "Overlap Studies",
+      "paper_formula_url": "https://ta-lib.org/functions/WMA.html",
+      "expression_lang": "talib",
+      "expression": "talib.WMA(..., output='real')",
+      "input_names": {
+        "price": "close"
+      },
+      "parameters": {
+        "timeperiod": 30
+      },
+      "function_flags": [
+        "Output scale same as input"
+      ],
+      "implemented": true
+    }
+  ]
+}

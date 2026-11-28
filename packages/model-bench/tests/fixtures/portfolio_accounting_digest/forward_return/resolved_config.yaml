@@ -1,0 +1,29 @@
+artifacts:
+  root_dir: artifacts
+  run_name: null
+  save_resolved_config: true
+contract:
+  comparison_group: null
+  enforce: false
+  name: null
+  schema_version: '1'
+eval:
+  backtest:
+    engine: portfolio_v1
+    execution:
+      accounting_profile: forward_return
+      entry_price: close
+      execution_backend: pandas
+  enabled: false
+experiment:
+  name: synthetic_accounting_identity
+  tags: []
+runtime:
+  config_digest: c4e2bcea1a70c16c793efb8dea22fd0a99dee949
+  contract_digest: 337e343132bb0f00f4b67d3d904d253314fa1bd1
+  device: auto
+  log_level: INFO
+  seed: 42
+  stage: pipeline
+train:
+  enabled: false

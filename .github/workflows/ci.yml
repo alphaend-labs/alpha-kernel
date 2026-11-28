@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Cancel superseded runs on the same ref to save Actions minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: Lint & test
+    runs-on: ubuntu-latest
+    permissions:
+      # Needed by the coverage-comment action to post/update the PR comment and
+      # to store the coverage baseline on its data branch.
+      contents: write
+      pull-requests: write
+    env:
+      # The repo pins the Tsinghua mirror as the default uv index (see pyproject
+      # [[tool.uv.index]]) for fast installs inside CN. GitHub-hosted runners are
+      # outside CN and the mirror 403s their downloads, so override the default
+      # index to PyPI. Note: uv.lock bakes tuna URLs, so `--frozen` would still
+      # hit the mirror; we let `uv sync` re-resolve from PyPI instead. Versions
+      # are constraint-pinned in pyproject, so the resolution stays deterministic.
+      UV_DEFAULT_INDEX: https://pypi.org/simple
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up Python
+        run: uv python install
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Ruff lint
+        run: uv run ruff check --output-format=github .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      # Structural spec check over every checked-in config. Filesystem-free by
+      # design (no --deep): the roots only have to be set, nothing is read
+      # under them. Checked-in configs carry no default root (internal #410).
+      - name: Validate configs
+        env:
+          ALPHA_KERNEL_DATA_ROOT: /data/alpha-kernel
+          ALPHA_KERNEL_FACTOR_ROOT: /data/alpha-kernel-factors
+        # configs/internal is left out of the public repository; nullglob drops its
+        # patterns there instead of passing them on as literal (missing) paths.
+        run: |
+          shopt -s nullglob
+          uv run model-bench validate \
+            packages/model-bench/configs/config.yaml \
+            packages/model-bench/configs/defaults/*.yaml \
+            packages/model-bench/configs/defaults/*/*.yaml \
+            packages/model-bench/configs/profiles/*.yaml \
+            packages/model-bench/configs/experiment/*.yaml \
+            packages/model-bench/configs/templates/*/*.yaml \
+            packages/model-bench/configs/internal/profiles/*.yaml \
+            packages/model-bench/configs/internal/experiment/*.yaml
+
+      - name: Pytest
+        run: uv run pytest -q --cov --cov-report=term-missing
+
+      - name: Coverage comment
+        # Posting the comment is informational: a GitHub API error (5xx, or a
+        # 406 once a PR diff passes 20000 lines) must not fail a green run.
+        continue-on-error: true
+        uses: py-cov-action/python-coverage-comment-action@v3
+        with:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # internal #410 / internal #427: each published member must work as a wheel on its own, with
+  # only the dependencies it declares. The job above tests the workspace from
+  # source with uv.lock; this one builds each wheel, installs it into a clean
+  # venv (resolving the declared ranges fresh) and runs that package's tests
+  # against the installed copy. One job, run in sequence, to keep Actions
+  # minutes down.
+  dco:
+    name: DCO sign-off
+    # Enforced on the public repository only; see CONTRIBUTING.md.
+    if: github.event_name == 'pull_request' && github.repository == 'alphaend-labs/alpha-kernel'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Every commit carries a Signed-off-by from its author
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: scripts/ci/check_dco.sh "$BASE" "$HEAD"
+
+  package-wheels:
+    name: Package wheels
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      UV_DEFAULT_INDEX: https://pypi.org/simple
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "packages/*/pyproject.toml"
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: factor-kernel wheel
+        run: scripts/ci/check_package_wheel.sh factor-kernel factor_kernel "" packages/factor-kernel/tests
+
+      # The catalog is the shared contract with the upstream warehouse and promises PyYAML
+      # only: check it without the connectors extra first.
+      - name: data-connector wheel (catalog, no extras)
+        run: >-
+          scripts/ci/check_package_wheel.sh data-connector data_connector ""
+          packages/data-connector/tests/test_dataset_catalog.py
+
+      - name: data-connector wheel (connectors extra)
+        run: scripts/ci/check_package_wheel.sh data-connector data_connector connectors packages/data-connector/tests

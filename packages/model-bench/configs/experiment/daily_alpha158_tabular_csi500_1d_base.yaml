@@ -1,0 +1,65 @@
+# Shared Alpha158 CSI500 settings for estimator-based baselines.
+
+extends:
+  - ./daily_alpha158_data_portfolio_v1.yaml
+
+runtime:
+  seed: 42
+  log_level: INFO
+  device: cpu
+  stage: train
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/tabular_baselines
+  run_name: null
+  save_resolved_config: true
+
+train:
+  enabled: false
+  backend: tabular
+  model:
+    name: null
+    family: tabular
+    task_type: regression
+    params: {}
+  metric:
+    names: [ic, mse, mae, rmse]
+  primary_metric: ic
+  lazy_load_dataset: true
+  tabular:
+    input_mode: last_step
+    missing_policy: native
+    target_horizons: [1d]
+    target_transform: raw_return
+    rank_bins: 10
+    date_equal_weight: false
+    n_jobs: 32
+
+eval:
+  enabled: true
+  load_feature_panel: true
+  feature_panel_path: ${data_root}/features/alpha158_csi500_portfolio_v1.parquet
+  metrics: [mse, mae, rmse, rankic, icir]
+  backtest:
+    enabled: true
+    engine: portfolio_v1
+    accounting_contract_version: 1
+    horizon: 1d
+    strategy_mode: long_only
+    layers: 10
+    layered_top_k: 1
+    construction:
+      method: topk
+      top_k: 30
+      rebalance_every_n_days: 1
+      weighting: equal
+    execution:
+      trade_delay: 1
+      entry_price: close
+      non_tradable_action: carry
+      missing_return_policy: zero
+    costs:
+      commission_bps: 3.0
+      slippage_bps: 2.0
+    account:
+      initial_cash: 1.0

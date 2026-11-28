@@ -1,0 +1,29 @@
+eval:
+  enabled: false
+  prediction_splits: [valid, test]
+  load_feature_panel: true
+  metrics: [mse, mae, rmse, rankic, icir]
+  backtest:
+    enabled: true
+    engine: portfolio_v1
+    accounting_contract_version: 1
+    horizon: 1d
+    strategy_mode: long_only
+    layers: 10
+    layered_top_k: 1
+    construction:
+      method: topk
+      top_k: 30
+      rebalance_every_n_days: 1
+      weighting: equal
+    execution:
+      trade_delay: 1
+      entry_price: close
+      non_tradable_action: carry
+      missing_return_policy: zero
+      execution_backend: pandas
+    costs:
+      commission_bps: 3.0
+      slippage_bps: 2.0
+    account:
+      initial_cash: 1.0

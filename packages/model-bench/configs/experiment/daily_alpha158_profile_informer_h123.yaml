@@ -1,0 +1,21 @@
+extends:
+  - ../profiles/daily_alpha158_csi500_2018_2024_h123.yaml
+  - ../defaults/models/informer.yaml
+
+experiment:
+  name: daily_alpha158_profile_informer_h123
+  tags: [baseline, alpha158, csi500, multi_horizon, profile]
+
+runtime:
+  device: cuda:0
+  stage: pipeline
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/profiled_alpha158
+
+train:
+  enabled: true
+
+eval:
+  enabled: true
+  feature_panel_path: ${data_root}/features/alpha158_csi500_portfolio_v1_tushare_tradability_st.parquet

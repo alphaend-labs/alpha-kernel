@@ -1,0 +1,138 @@
+extends:
+  - ../config.yaml
+
+experiment:
+  name: daily_raw_ohlcva_kronos_1d
+  tags: [baseline, raw_kline, ohlcva, kronos]
+
+runtime:
+  seed: 42
+  log_level: INFO
+  device: cuda:0
+  stage: pipeline
+
+artifacts:
+  root_dir: artifacts
+  run_name: null
+  save_resolved_config: true
+
+features:
+  input_type: raw_kline
+  raw_kline_cols: [open, low, high, close, volume, amount]
+  raw_kline_fields:
+    open: "$open"
+    low: "$low"
+    high: "$high"
+    close: "$close"
+    volume: "$volume"
+    amount: "$amount"
+
+preprocess:
+  enabled: true
+  raw_kline_enabled: false
+  fill_missing: true
+  fill_method: cross_section_median
+  winsorize: true
+  winsorize_lower: 0.01
+  winsorize_upper: 0.99
+  standardize: true
+  standardize_method: cross_section_zscore
+  eps: 1.0e-12
+
+dataset:
+  lookback: 40
+  drop_nan_window: true
+  output_name: raw_ohlcva_csi500_lookback40
+
+outputs:
+  feature_panel_path: "${data_root}/features/raw_ohlcva_csi500.parquet"
+  feature_mapping_path: "${data_root}/features/raw_ohlcva_feature_mapping.json"
+  dataset_path: "${data_root}/datasets/raw_ohlcva_csi500_lookback40.npz"
+  report_path: "${data_root}/reports/raw_ohlcva_data_check_report.txt"
+
+train:
+  enabled: true
+  backend: kronos
+  kronos:
+    mode: zero_shot
+    models_root: "${data_root}/models"
+    model_size: small
+    init_mode: pretrained
+    prediction_splits: [valid, test]
+    horizons: [1, 5, 10]
+    lookback_window: null
+    pred_len: null
+    batch_size: 32
+    sample_count: 1
+    temperature: 1.0
+    top_k: 0
+    top_p: 0.9
+    max_context: null
+    max_dates_per_split: null
+    max_instruments_per_date: null
+    verbose: false
+    show_progress: true
+    tokenizer_epochs: 3
+    predictor_epochs: 3
+    tokenizer_lr: 2.0e-4
+    predictor_lr: 2.0e-4
+    weight_decay: 1.0e-4
+    clip: 5.0
+    seed: 42
+    max_train_windows: null
+    max_val_windows: null
+  model:
+    name: kronos
+    module_path: model_bench.models.kronos
+    family: raw_kline_seq
+    build_fn: build_model
+    input_key: X
+    target_key: y
+    output_dim: 3
+    task_type: regression
+    params:
+      d_model: 128
+      n_heads: 8
+      e_layers: 3
+      d_ff: 256
+      dropout: 0.05
+      activation: gelu
+      norm_first: false
+      head_dropout: 0.0
+      pooling: last
+      codebook_size: 64
+      token_temperature: 1.0
+      price_indices: [0, 1, 2, 3]
+      volume_indices: [4, 5]
+      close_index: 3
+  loss:
+    name: ic
+    min_group_size: 2
+  metric:
+    names: [ic, mse, mae, rmse]
+  batch_size: 256
+  num_workers: 4
+  pin_memory: true
+  shuffle_train: true
+  batch_mode: by_datetime
+  max_epochs: 50
+  patience: 5
+  primary_metric: loss
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  amp: true
+  optimizer:
+    name: adam
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+  scheduler:
+    name: none
+
+eval:
+  enabled: true
+  metrics: [mse, mae, rmse, rankic, icir]
+  backtest:
+    enabled: true
+    layers: 10
+    layered_top_k: 1

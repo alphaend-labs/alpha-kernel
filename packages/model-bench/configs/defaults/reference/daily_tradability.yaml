@@ -1,0 +1,25 @@
+reference:
+  enabled: true
+  instrument_format: qlib
+  highfreq_config_path: null
+  # 可选 `dataset_store: <目录>`：改为只读 `model-bench dataset materialize` 物化的 parquet 库；
+  # 不写 = 直连下面的 ClickHouse。此键进 digest，所以不在共享默认里显式置 null，按 run 用 --set 给
+  clickhouse:
+    port: 8123
+    user_env: "CH_USERNAME"
+    password_env: "CH_PASSWORD"
+    database: "quant_ods"
+  join_daily_status: true
+  join_is_st: true
+  join_daily_bar: true
+  join_adj_factor: true
+  columns:
+    - paused
+    - has_bar
+    - is_st
+    - high_limit
+    - low_limit
+    - pre_close
+    - limit_exempt
+    - close_raw
+    - adj_factor

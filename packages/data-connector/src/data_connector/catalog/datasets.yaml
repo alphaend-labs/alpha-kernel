@@ -1,0 +1,556 @@
+# Canonical dataset catalog: the consumption contract for every dataset the
+# pipelines read, independent of which source produces it.
+#
+# This file is the shared contract between the producing side (the upstream warehouse: ingest
+# + materialization) and the consuming side (model_bench / alpha-loop).
+# Both read this same file; neither may hold a private copy of these columns.
+#
+# Conventions declared here apply to EVERY dataset and are not repeatable per
+# dataset, so a consumer never has to ask "which timezone is this one".
+catalog_version: "1.0.0"
+
+conventions:
+  # Every canonical frame is indexed by these columns, in this order.
+  index: ["datetime", "instrument"]
+  # Instrument symbols are normalized to the qlib CN form (SH600000 / SZ000001).
+  # Wind (600000.SH) and JoinQuant (600000.XSHG) forms are source-side details:
+  # connectors convert on the way out, consumers never see them.
+  symbol_format: "qlib"
+  # Persisted frames carry naive timestamps in exchange-local time. tz-aware
+  # datetimes are allowed inside computation (e.g. session boundaries) but must
+  # be stripped before writing. Run metadata (RunContext) stays UTC and is a
+  # separate axis: "when the run happened", not "when the market happened".
+  timezone: "Asia/Shanghai"
+  timezone_storage: "naive"
+
+datasets:
+  - name: reference_status
+    version: 1
+    title: "Daily tradability reference (paused / ST / limit bounds)"
+    temporal_semantics: snapshot
+    point_in_time: true
+    materialization: required
+    description: >-
+      Per-instrument daily trading status used by the tradability filters.
+      One row per listed instrument per trading day (the grid is complete: a
+      suspended day still has a row, with NULL prices). Tradable means
+      `has_bar AND NOT paused`: `paused` alone under-reports long suspensions
+      because the upstream suspension feed is not one row per day. All prices
+      are raw exchange prices; never compare them with an adjusted close.
+    columns:
+      - name: datetime
+        dtype: datetime
+        nullable: false
+        description: "Trade date at exchange-local midnight."
+      - name: instrument
+        dtype: string
+        nullable: false
+        description: "Normalized qlib symbol."
+      - name: paused
+        dtype: bool
+        nullable: false
+        description: >-
+          Full-day suspension recorded by the suspension feed. Intraday halts
+          are not paused. Combine with has_bar for tradability.
+      - name: has_bar
+        dtype: bool
+        nullable: true
+        description: >-
+          A daily bar exists for this instrument on this date. NULL where daily
+          bars are not covered (before 2008-01-02) and must be treated as
+          unknown, not as false.
+      - name: is_st
+        dtype: bool
+        nullable: false
+        description: "ST / *ST special-treatment flag (as-of the date)."
+      - name: high_limit
+        dtype: float64
+        nullable: true
+        unit: price
+        description: >-
+          Upper price limit for the session, raw exchange price. NULL on
+          suspended days and on limit_exempt days; NULL is not 0 and is not a
+          limit hit.
+      - name: low_limit
+        dtype: float64
+        nullable: true
+        unit: price
+        description: "Lower price limit for the session, raw exchange price; NULL as above."
+      - name: pre_close
+        dtype: float64
+        nullable: true
+        unit: price
+        description: "Previous close (exchange ex-rights basis) the limits derive from, raw price."
+      - name: limit_exempt
+        dtype: bool
+        nullable: false
+        description: >-
+          No price limit applies this day (STAR / registration-era ChiNext first
+          five days, BSE first day, resumption and delisting-period first days).
+          Limits are NULL on such days.
+      - name: limit_exempt_basis
+        dtype: string
+        nullable: true
+        description: >-
+          Producer lineage for limit_exempt. vendor_sentinel/listing_rule pair
+          with true; none_unchecked/none_bar_checked pair with false. causal_open
+          permits those pairs but rejects bar_breach exemptions inferred from
+          same-session bars. none_bar_checked remains a posterior audit label;
+          no basis label verifies historical publication or system reception.
+    key: [datetime, instrument]
+    sources:
+      - connector: clickhouse
+        locator: "quant_ods.instrument_daily_status_current"
+        priority: 1
+        status: available
+      - connector: parquet
+        locator: "local reference bundle"
+        priority: 2
+        status: available
+    known_coverage:
+      start: "2007-01-04"
+      note: >-
+        instrument_daily_status starts here (Tushare stk_limit). has_bar is NULL
+        before 2008-01-02 because daily bars start there. Requests before the
+        start return no rows, which surfaces downstream as an unrelated join
+        failure rather than an explicit gap — connectors must report coverage
+        instead.
+    producer: warehouse
+    consumers:
+      - "model_bench.data.reference"
+      - "model_bench.data.reference_tables"
+
+  - name: daily_bar
+    version: 1
+    title: "Daily OHLCV, raw exchange prices"
+    temporal_semantics: snapshot
+    point_in_time: true
+    materialization: required
+    description: >-
+      One row per instrument per trading day with trades; suspended days have
+      no row (use reference_status for the full grid). Prices are raw exchange
+      prices, volume in shares, amount in CNY. Adjust with adjustment_factor.
+    columns:
+      - name: datetime
+        dtype: datetime
+        nullable: false
+        description: "Trade date at exchange-local midnight."
+      - name: instrument
+        dtype: string
+        nullable: false
+        description: "Normalized qlib symbol."
+      - name: open
+        dtype: float64
+        nullable: false
+        unit: price
+        description: "Raw open."
+      - name: high
+        dtype: float64
+        nullable: false
+        unit: price
+        description: "Raw high."
+      - name: low
+        dtype: float64
+        nullable: false
+        unit: price
+        description: "Raw low."
+      - name: close
+        dtype: float64
+        nullable: false
+        unit: price
+        description: "Raw close."
+      - name: pre_close
+        dtype: float64
+        nullable: true
+        unit: price
+        description: "Previous close on the exchange ex-rights basis."
+      - name: volume
+        dtype: float64
+        nullable: false
+        unit: shares
+        description: "Traded volume in shares."
+      - name: amount
+        dtype: float64
+        nullable: false
+        unit: CNY
+        description: "Traded amount in CNY."
+    key: [datetime, instrument]
+    sources:
+      - connector: clickhouse
+        locator: "quant_ods.instrument_daily_bar_current"
+        priority: 1
+        status: available
+    known_coverage:
+      start: "2008-01-02"
+      note: >-
+        Backfilled from 2008-01-02; earlier years are not loaded yet.
+    producer: warehouse
+    consumers:
+      - "model_bench.data.reference"
+
+  - name: adjustment_factor
+    version: 1
+    title: "Backward price adjustment factor"
+    temporal_semantics: snapshot
+    point_in_time: true
+    materialization: required
+    description: >-
+      Backward (cumulative) adjustment factor, 1 at listing, stepping on
+      ex-dividend days; history is never rewritten. post-adjusted price =
+      raw × factor(t); forward-adjusted as of T = raw × factor(t) / factor(T),
+      computed at read time so no look-ahead is stored.
+    columns:
+      - name: datetime
+        dtype: datetime
+        nullable: false
+        description: "Trade date at exchange-local midnight."
+      - name: instrument
+        dtype: string
+        nullable: false
+        description: "Normalized qlib symbol."
+      - name: adj_factor
+        dtype: float64
+        nullable: false
+        unit: ratio
+        description: "Backward adjustment factor."
+    key: [datetime, instrument]
+    sources:
+      - connector: clickhouse
+        locator: "quant_ods.instrument_adj_factor_current"
+        priority: 1
+        status: available
+    known_coverage:
+      start: "2008-01-02"
+      note: >-
+        Backfilled from 2008-01-02 together with daily_bar.
+    producer: warehouse
+    consumers:
+      - "model_bench.data.reference"
+
+  - name: industry_membership
+    version: 1
+    title: "Point-in-time industry classification membership"
+    temporal_semantics: interval
+    point_in_time: true
+    materialization: required
+    description: >-
+      Which industry an instrument belonged to over a date range, per
+      classification system. Stored as intervals because membership changes
+      (reclassification, listing, taxonomy revisions); connectors expand to a
+      daily frame via as-of resolution and never back-fill from a snapshot,
+      which would be a look-ahead defect. The interval form is therefore the
+      contract, not an implementation choice. Source-agnostic: a provider that
+      returns interval records (JoinQuant get_history_industry, Tushare
+      index_member_all) and one that only exposes a current snapshot (AkShare)
+      both land here, distinguished by `derivation`.
+    columns:
+      - name: instrument
+        dtype: string
+        nullable: false
+        description: "Normalized qlib symbol."
+      - name: taxonomy
+        dtype: category
+        nullable: false
+        description: >-
+          Classification system, closed set: sw_l1 / sw_l2 / sw_l3 (SWS levels
+          1-3), jq_l1 / jq_l2 (JoinQuant), zjw (CSRC; switched to the CAPCO
+          standard on 2024-02-08). The level is part of the name, so there is
+          no separate level column.
+      - name: industry_code
+        dtype: category
+        nullable: false
+        description: >-
+          Classification code within the taxonomy (SWS 801120, CSRC C15).
+          Codes change across taxonomy revisions (SWS 2014-02-20 and
+          2021-12-11, JoinQuant 2021-12-13), so comparing codes across a
+          revision date is meaningless; per-date cross-sections are unaffected.
+      - name: industry_name
+        dtype: string
+        nullable: false
+        description: "Human-readable name for the code, denormalized for reading."
+      - name: valid_from
+        dtype: datetime
+        nullable: false
+        description: "First date the membership holds (inclusive)."
+      - name: valid_to
+        dtype: datetime
+        nullable: true
+        description: >-
+          Exclusive end; null means still current. Providers that report an
+          inclusive end date (JoinQuant end_date) are shifted by one day at
+          ingestion so the canonical half-open form holds everywhere.
+      - name: derivation
+        dtype: category
+        nullable: false
+        description: >-
+          interval_record when the provider returned the interval itself;
+          snapshot_diff when the interval was inferred by diffing consecutive
+          daily snapshots. Consumers may restrict to interval_record for
+          backtests that need provider-attested history.
+      - name: from_censored
+        dtype: bool
+        nullable: false
+        description: >-
+          True when valid_from is the first observed snapshot rather than the
+          real inclusion date (snapshot-diff sources only).
+      - name: source
+        dtype: category
+        nullable: false
+        description: "Provider that produced the row: joinquant / akshare / tushare."
+    interval:
+      start_column: valid_from
+      end_column: valid_to
+      end_inclusive: false
+    key: [taxonomy, instrument, valid_from]
+    sources:
+      - connector: clickhouse
+        locator: "quant_ods.industry_membership_current"
+        priority: 1
+        status: available
+    known_coverage:
+      start: "1984-05-09"
+      note: >-
+        Ingested taxonomies: sw_l1 / sw_l2 / sw_l3 only (Shenwan levels 1-3,
+        source tushare index_member_all, derivation interval_record; 5,897
+        instruments, intervals start at each instrument's listing date, the
+        earliest 1984-05-09). History is re-keyed to the SWS 2021 code set, so
+        one code set spans the whole range. jq_l1 / jq_l2 / zjw are declared but
+        not loaded (JoinQuant account expired). Invariants enforced at
+        ingestion: half-open intervals, no overlap and at most one open
+        interval per (taxonomy, instrument), normalized symbols, closed enums.
+    producer: warehouse
+    consumers:
+      - "model_bench.data.industry"
+      - "factor_kernel.factors.neutralization"
+
+  - name: index_membership
+    version: 1
+    title: "Point-in-time index constituent membership"
+    temporal_semantics: interval
+    point_in_time: true
+    materialization: required
+    description: "Daily-as-of constituent membership with half-open PIT intervals and source provenance."
+    columns:
+      - {name: index_code, dtype: string, nullable: false, description: "Canonical index code."}
+      - {name: instrument, dtype: string, nullable: false, description: "Normalized qlib instrument symbol."}
+      - {name: valid_from, dtype: date, nullable: false, description: "Inclusive membership start date."}
+      - {name: valid_to, dtype: date, nullable: true, description: "Exclusive membership end date; NULL means current."}
+      - {name: derivation, dtype: string, nullable: false, description: "Membership derivation method."}
+      - {name: from_censored, dtype: bool, nullable: false, description: "Whether source history left-censors the interval."}
+      - {name: source, dtype: string, nullable: false, description: "Membership source."}
+      - {name: source_batch_id, dtype: string, nullable: false, description: "Producer batch identifier."}
+      - {name: ingested_at, dtype: datetime, nullable: false, description: "Producer ingestion timestamp."}
+    interval:
+      start_column: valid_from
+      end_column: valid_to
+      end_inclusive: false
+    key: [index_code, instrument, valid_from]
+    sources:
+      - {connector: clickhouse, locator: "quant_ods.index_membership_current", priority: 1, status: available}
+    known_coverage:
+      start: "2006-01-04"
+      note: "CSI500 starts 2007-01-15."
+    producer: warehouse
+    consumers:
+      - "model_bench.data.index_membership"
+
+  - name: float_market_cap
+    version: 1
+    title: "Daily free-float market capitalization"
+    temporal_semantics: snapshot
+    point_in_time: true
+    materialization: required
+    description: >-
+      Free-float market cap per instrument per day. Second regressor of the
+      industry/size neutralization; consumers take log() themselves, the dataset
+      stays in currency units so it is reusable for size bucketing.
+    columns:
+      - name: datetime
+        dtype: datetime
+        nullable: false
+        description: "Trade date at exchange-local midnight."
+      - name: instrument
+        dtype: string
+        nullable: false
+        description: "Normalized qlib symbol."
+      - name: float_market_cap
+        dtype: float64
+        nullable: true
+        unit: currency
+        description: >-
+          Free-float market capitalization in CNY: the upstream warehouse
+          instrument_daily_basic.free_mv = free_share × close, where free_share
+          is Tushare's free-float share count (locked holdings of major
+          shareholders etc. excluded). The same table also carries circ_mv
+          (exchange circulating cap) and total_mv for consumers that want a
+          different denominator; they are exposed as the two nullable columns
+          below so a consumer picks a denominator by field name, not by table.
+      - name: circ_market_cap
+        dtype: float64
+        nullable: true
+        unit: currency
+        description: >-
+          Exchange circulating market cap in CNY (the upstream warehouse
+          instrument_daily_basic.circ_mv). Optional denominator; NULL where the
+          provider has no value.
+      - name: total_market_cap
+        dtype: float64
+        nullable: true
+        unit: currency
+        description: >-
+          Total market cap in CNY (the upstream warehouse instrument_daily_basic.total_mv).
+          Optional denominator; NULL where the provider has no value.
+    key: [datetime, instrument]
+    sources:
+      - connector: clickhouse
+        locator: "quant_ods.instrument_daily_basic_current (column free_mv)"
+        priority: 1
+        status: available
+    known_coverage:
+      start: "2008-01-02"
+      note: >-
+        Backfilled from 2008-01-02 (Tushare daily_basic itself goes back to
+        2000). Same provider and symbol universe as industry_membership
+        (Tushare, warehouse instrument master), so the two regressors line up.
+    producer: warehouse
+    consumers:
+      - "model_bench.data.market_cap"
+      - "factor_kernel.factors.neutralization"
+
+  - name: instrument_code_map
+    version: 1
+    title: "Vendor-code to warehouse instrument map (BSE 920 and other code changes)"
+    temporal_semantics: interval
+    point_in_time: true
+    materialization: required
+    description: >-
+      Historical vendor codes that refer to the same warehouse instrument after
+      an exchange code change. Consumers must not as-of by trade date for the
+      qlib CN mirror: that mirror **splits** history across the old and new
+      codes (old series ends, new series starts as a separate instrument), so
+      both vendor_code spellings must resolve to the same warehouse instrument.
+      Split dates are not unique and the gap is not fixed — do not hard-code
+      2025-10-09 as the only cut. Native 920 listings are not rewritten.
+    columns:
+      - name: instrument
+        dtype: string
+        nullable: false
+        description: >-
+          Warehouse canonical instrument, delivered in the qlib form like every
+          instrument column (the source stores the JoinQuant / MIC spelling;
+          connectors convert on the way out).
+      - name: vendor
+        dtype: category
+        nullable: false
+        description: "Vendor that issued vendor_code: tushare / joinquant / wind / myquant."
+      - name: vendor_code
+        dtype: string
+        nullable: false
+        description: "Vendor spelling in use during [valid_from, valid_to)."
+      - name: valid_from
+        dtype: datetime
+        nullable: true
+        description: >-
+          Inclusive start of this vendor_code interval. Nullable to match the upstream warehouse
+          DDL (`Nullable(Date)`); null means unknown start.
+      - name: valid_to
+        dtype: datetime
+        nullable: true
+        description: "Exclusive end; null means still current. Not used as an as-of key for qlib-mirror joins."
+      - name: source
+        dtype: category
+        nullable: false
+        description: "Why the row exists; BSE 920 remapping uses source=code_change."
+    interval:
+      start_column: valid_from
+      end_column: valid_to
+      end_inclusive: false
+    key: [vendor, vendor_code, instrument, valid_from]
+    sources:
+      - connector: clickhouse
+        locator: "quant_ods.instrument_code_map_current"
+        priority: 1
+        status: available
+    known_coverage:
+      start: "2020-07-27"
+      note: >-
+        248 BSE names remapped onto the 920 segment. Observed old-end → new-start
+        cuts are not a single date: 241 at 2025-09-30 → 2025-10-09, 6 at
+        2025-04-30 → 2025-05-06, and 1 (BJ839680 → BJ920680) with a ~3-month gap
+        (2025-09-12 → 2025-12-11). warehouse batch im-ts-20260904T1528.
+    producer: warehouse
+    consumers:
+      - "model_bench.data.instrument_codes"
+      - "model_bench.data.reference"
+      - "model_bench.data.industry"
+      - "model_bench.data.market_cap"
+
+  - name: instrument_master
+    version: 1
+    title: "Listed-security master (type, listing window)"
+    temporal_semantics: interval
+    point_in_time: true
+    materialization: required
+    description: >-
+      One row per warehouse instrument with its security type and listing
+      window. This is the independent definition of "which codes are stocks":
+      the minute-bar and tick feeds carry every traded code on the exchange
+      (ETFs, LOFs, convertible bonds, B-shares, repos, ~2,200 a day), and
+      `reference_status` must not be used to tell them apart because a status
+      row missing for a stock is a data defect, not a type. Stock-only
+      consumers take `security_type IN (Common Stock, Depositary Receipt)`
+      (the CDR 689009 trades like a share and has a status row) as of the
+      trade date. The window is half-open `[list_date, delist_date)`:
+      `delist_date` is the first day the code no longer trades (the last
+      status row sits on the day before), `list_date` is the first status day.
+    columns:
+      - name: instrument
+        dtype: string
+        nullable: false
+        description: "Normalized qlib symbol."
+      - name: name
+        dtype: string
+        nullable: false
+        description: "Current short name, denormalized for reading."
+      - name: security_type
+        dtype: category
+        nullable: false
+        description: >-
+          Closed set as the upstream warehouse ingests it from Tushare: Common Stock /
+          Depositary Receipt. Funds, bonds and repos are not in this table at
+          all — absence means "not a listed share".
+      - name: list_status
+        dtype: category
+        nullable: false
+        description: "L (listed) / D (delisted); D iff delist_date is set."
+      - name: list_date
+        dtype: datetime
+        nullable: false
+        description: "First trading day (inclusive)."
+      - name: delist_date
+        dtype: datetime
+        nullable: true
+        description: "First day without trading (exclusive end); null means still listed."
+      - name: source
+        dtype: category
+        nullable: false
+        description: "Provider that produced the row: tushare."
+    interval:
+      start_column: list_date
+      end_column: delist_date
+      end_inclusive: false
+    key: [instrument, list_date]
+    sources:
+      - connector: clickhouse
+        locator: "quant_ods.instrument_master_current"
+        priority: 1
+        status: available
+    known_coverage:
+      start: "1990-12-01"
+      note: >-
+        5,903 instruments (5,564 listed, 338 delisted, 1 CDR) as of the upstream warehouse
+        batch im-ts-20260917T1246; one row per instrument, list_date never
+        null. Reconciled against reference_status on 2025-05-06 / 2025-05-30:
+        the two sets differ by nothing but the CDR.
+    producer: warehouse
+    consumers: []

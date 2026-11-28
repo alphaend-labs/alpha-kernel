@@ -1,0 +1,86 @@
+# AlphaLoop alpha150 rolling RankIC-weighted factor-combination experiment.
+
+experiment:
+  name: alpha150_rolling_rankic_portfolio
+
+data:
+  # Weight estimation starts before the portfolio period, so the first 2022
+  # signal already has a complete 252-trading-day history.
+  estimation_start_date: "2018-01-01"
+  start_date: "2022-01-01"
+  end_date: "2025-12-26"
+  execution_end_date: "2025-12-31"
+
+factor_combination:
+  method: rolling_rankic
+  normalization: qlib_cs_rank
+  missing_policy: neutral
+  min_available_components: 1
+  min_active_components: 10
+  composite_id: alpha150_rolling_rankic
+  composite_name: Alpha150RollingRankIC
+  weight_estimation:
+    target_col: label_1d
+    rolling_window: 252
+    min_periods: 126
+    # label_1d(t) = close(t+2) / close(t+1) - 1 for trade_delay=1.
+    # It is not fully known until t+2, so weights on t may use at most IC(t-2).
+    label_availability_lag: 2
+    min_cross_section_observations: 30
+    weight_clip: null
+
+backtest:
+  horizon: 1d
+  strategy_mode: long_only
+  construction:
+    method: qlib_topk_drop
+    top_k: 50
+    drop_n: 5
+    rebalance_every_n_days: 1
+    weighting: equal
+    buffer: 0
+    min_trade_threshold: 0.0
+    drop_st: false
+    risk_degree: 0.95
+    signal_stability:
+      enabled: false
+      penalty_strength: 0.0
+    signal_diagnostics:
+      enabled: true
+  execution:
+    trade_delay: 1
+    entry_price: open
+    non_tradable_action: carry
+    fill_model: full
+    max_fill_ratio: 1.0
+    missing_return_policy: zero
+    trade_unit: 100.0
+    limit_trade_mode: all_trades
+  costs:
+    commission_bps: 0.0
+    slippage_bps: 0.0
+    buy_cost_bps: 5.0
+    sell_cost_bps: 15.0
+    min_cost: 5.0
+  benchmark:
+    provider_uri: ${data_root}/qlib_data/cn_data
+    region: cn
+    instrument: SH000300
+  account:
+    initial_cash: 100000000.0
+
+metrics:
+  portfolio:
+    - benchmark_annualized_return
+    - top_annualized_return
+    - top_annualized_volatility
+    - top_sharpe
+    - top_max_drawdown
+    - top_annualized_excess_return
+    - top_tracking_error
+    - top_information_ratio
+    - top_win_rate
+    - top_turnover
+
+artifacts:
+  root_dir: ${data_root}/factors/runs/factor_combination

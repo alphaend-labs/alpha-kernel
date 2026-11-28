@@ -1,0 +1,17 @@
+# Build Alpha360 factor panel for CSI300 from the factor library.
+
+extends:
+  - ../config.yaml
+  - factor_library_public.yaml
+
+data:
+  market: csi300
+
+factor_panel:
+  factor_set: alpha360
+  rename_style: auto
+  # auto -> alpha360_001..360
+
+outputs:
+  feature_panel_path: ${data_root}/features/alpha360_csi300.parquet
+  feature_mapping_path: ${data_root}/features/alpha360_feature_mapping_csi300.json

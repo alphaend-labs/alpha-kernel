@@ -1,0 +1,12 @@
+# CSI500 daily Alpha158 pipeline (mirror of daily_csi300.yaml).
+extends:
+  - ../config.yaml
+
+data:
+  market: "csi500"
+
+dataset:
+  output_name: "alpha158_csi500_lookback40"
+
+outputs:
+  auto_paths: true

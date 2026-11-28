@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alphaend-labs.github.io/schemas/stage_summary.schema.json",
+  "title": "model-bench Stage Summary Manifest",
+  "description": "Manifests written to <run_dir>/manifests/ by each pipeline stage. Stage-specific payload keys are intentionally open; only the identifying fields are constrained. See specs/SPEC-0004-stage-contracts.md.",
+  "type": "object",
+  "required": [
+    "artifact_spec"
+  ],
+  "properties": {
+    "artifact_spec": {
+      "const": "stage_summary/v1"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "data",
+        "train",
+        "eval"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "skipped"
+      ]
+    }
+  },
+  "dependentRequired": {
+    "stage": [
+      "status"
+    ]
+  },
+  "additionalProperties": true
+}

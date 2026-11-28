@@ -1,0 +1,39 @@
+version: 2
+updates:
+  # Python dependencies managed by uv (uv.lock / pyproject.toml).
+  - package-ecosystem: uv
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    # Only raise a pyproject lower bound when a fix actually requires it, instead
+    # of gratuitously bumping every floor (e.g. torch>=2.11 -> >=2.13).
+    versioning-strategy: increase-if-necessary
+    groups:
+      python-deps:
+        patterns:
+          - "*"
+    ignore:
+      # The protobuf cap is precautionary, not a transitive requirement: pyqlib
+      # does not depend on protobuf at all and mlflow-skinny accepts
+      # protobuf<7. Nothing here imports protobuf directly either, so a major
+      # protobuf break would only surface at runtime inside qlib or mlflow,
+      # which the unit-test CI does not exercise. Raise the cap by hand after
+      # checking those two, rather than on a Dependabot PR.
+      - dependency-name: "protobuf"
+        update-types:
+          - "version-update:semver-major"
+      # torch bumps change training/backtest numerics and can't be validated by
+      # the unit-test CI; upgrade it by hand.
+      - dependency-name: "torch"
+
+  # GitHub Actions used in workflows. One grouped PR instead of one per action.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"

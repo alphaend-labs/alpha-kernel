@@ -1,0 +1,90 @@
+# AlphaLoop alpha150 leakage-safe sparse linear factor-combination experiment.
+
+experiment:
+  name: alpha150_lasso_portfolio
+
+data:
+  matrix_start_date: "2016-01-01"
+  start_date: "2022-01-01"
+  end_date: "2025-12-26"
+  execution_end_date: "2025-12-31"
+
+factor_combination:
+  method: lasso
+  normalization: qlib_cs_rank
+  missing_policy: neutral
+  min_available_components: 1
+  composite_id: alpha150_lasso
+  composite_name: Alpha150Lasso
+  training:
+    target_col: label_1d
+    target_transform: qlib_cs_rank
+    validation_start: "2020-01-01"
+    validation_end: "2021-12-31"
+    # label_1d(t) is fully observable at t+2 with trade_delay=1 and horizon=1d.
+    purge_dates: 2
+    n_splits: 4
+    min_train_dates: 504
+    alpha_min_ratio: 0.0001
+    n_alphas: 60
+    min_factor_coverage: 0.05
+    min_factor_std: 0.000001
+    min_rankic_observations: 30
+    max_iter: 10000
+    tolerance: 0.000001
+
+backtest:
+  horizon: 1d
+  strategy_mode: long_only
+  construction:
+    method: qlib_topk_drop
+    top_k: 50
+    drop_n: 5
+    rebalance_every_n_days: 1
+    weighting: equal
+    buffer: 0
+    min_trade_threshold: 0.0
+    drop_st: false
+    risk_degree: 0.95
+    signal_stability:
+      enabled: false
+      penalty_strength: 0.0
+    signal_diagnostics:
+      enabled: true
+  execution:
+    trade_delay: 1
+    entry_price: open
+    non_tradable_action: carry
+    fill_model: full
+    max_fill_ratio: 1.0
+    missing_return_policy: zero
+    trade_unit: 100.0
+    limit_trade_mode: all_trades
+  costs:
+    commission_bps: 0.0
+    slippage_bps: 0.0
+    buy_cost_bps: 5.0
+    sell_cost_bps: 15.0
+    min_cost: 5.0
+  benchmark:
+    provider_uri: ${data_root}/qlib_data/cn_data
+    region: cn
+    instrument: SH000300
+  account:
+    initial_cash: 100000000.0
+
+metrics:
+  portfolio:
+    - benchmark_annualized_return
+    - top_annualized_return
+    - top_annualized_volatility
+    - top_sharpe
+    - top_max_drawdown
+    - top_annualized_excess_return
+    - top_tracking_error
+    - top_information_ratio
+    - top_win_rate
+    - top_turnover
+
+artifacts:
+  root_dir: ${data_root}/factors/runs/factor_combination

@@ -1,0 +1,85 @@
+extends:
+  - ./daily_alpha158_tabular_csi500_1d_base.yaml
+
+experiment:
+  name: daily_alpha158_lightgbm_alphaloop_csi500_1d
+  tags: [baseline, alpha158, lightgbm_alphaloop, tabular, portfolio_v1]
+
+# AlphaLoop owns the feature/label preprocessing for this compatibility model:
+# Fillna(0) -> ProcessInf -> CSRankNorm. Do not inherit benchmark defaults.
+preprocess:
+  enabled: false
+  fill_missing: false
+  winsorize: false
+  standardize: false
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/lightgbm_alphaloop
+
+# Keep AlphaLoop-compatible artifacts separate from the shared benchmark panel.
+# This run intentionally retains feature-missing windows for its own transformer.
+outputs:
+  feature_panel_path: ${data_root}/features/alpha158_csi500_alphaloop_preprocess_v1.parquet
+  feature_mapping_path: ${data_root}/features/alpha158_feature_mapping_alphaloop_preprocess_v1.json
+  dataset_path: ${data_root}/datasets/alpha158_csi500_lookback40_alphaloop_preprocess_keep_nan_features_v1.npz
+  report_path: ${data_root}/reports/alpha158_data_check_alphaloop_preprocess_v1.txt
+
+dataset:
+  # AlphaLoop drops invalid labels but keeps feature-missing windows for its
+  # explicit Fillna/ProcessInf feature pipeline.
+  drop_nan_window: true
+  drop_nan_features: false
+  drop_nan_labels: true
+
+train:
+  enabled: true
+  model:
+    name: lightgbm_alphaloop
+    family: tabular
+    task_type: regression
+    params:
+      loss: mse
+      learning_rate: 0.1
+      max_depth: 8
+      num_leaves: 210
+      colsample_bytree: 0.8879
+      subsample: 0.8789
+      lambda_l1: 205.6999
+      lambda_l2: 580.9768
+      num_threads: 20
+      seed: 42
+      random_state: 42
+      early_stopping_round: 50
+      num_boost_round: 500
+      min_child_samples: 100
+      feature_fraction_bynode: 0.8
+      verbosity: -1
+  tabular:
+    input_mode: last_step
+    missing_policy: native
+    feature_preprocess:
+      fillna:
+        enabled: true
+        value: 0.0
+      process_inf:
+        enabled: true
+        # AlphaLoop's current runner replaces infinities with zero.
+        method: constant
+        fallback_value: 0.0
+      cross_section_rank:
+        enabled: true
+        scale: 1.0
+    # AlphaLoop's current runner emits rank(pct=True) - 0.5 without Qlib's 3.46 scale.
+    target_transform: centered_cross_section_rank
+    target_rank_scale: 1.0
+
+eval:
+  feature_panel_path: ${data_root}/features/alpha158_csi500_alphaloop_preprocess_v1.parquet
+  metrics:
+    error: []
+    factor:
+      - rankic_mean
+      - rankic_std
+      - rankic_ir
+      - rankic_positive_ratio
+      - cumulative_rankic_final

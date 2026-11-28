@@ -1,0 +1,87 @@
+# Template: a flat cross-section dataset rebuilt from your own cached feature panel.
+#
+# Copy this file (and the matching templates/experiment/ file) and fill in:
+#   - data.source_feature_panel_path / data.source_feature_mapping_path: the
+#     kernel_feature_panel.parquet and kernel_feature_mapping.json of one of your factor
+#     library runs, under ${factor_root} (ALPHA_KERNEL_FACTOR_ROOT) or any absolute path;
+#   - data.source_feature_panel_sha256 / data.source_feature_mapping_sha256: the sha256 of
+#     those two files (`sha256sum <file>`);
+#   - dataset.output_name and the four outputs.* paths: replace <your-set> with a name for
+#     your factor set, so datasets built from different runs never share a file.
+# The zeros below are placeholders. The data stage checks the files' bytes against the
+# pinned digests and fails on a mismatch, so a template left as is cannot read anything.
+# The paths stay out of contract_digest because the content is pinned (SPEC-0001).
+extends:
+  - ../../defaults/runtime.yaml
+  - ../../defaults/paths/shared_stockbenchmark.yaml
+  - ../../defaults/factors/alpha158.yaml
+  - ../../defaults/evaluation/portfolio_v1.yaml
+
+contract:
+  name: alphaloop_compatible_flat_csi300_1d
+  schema_version: "1"
+  enforce: true
+  comparison_group: alphaloop_compatible_flat_csi300_1d
+  # Keep all data and preprocessing fields locked. The two cache sources are pinned by content
+  # (data.source_feature_*_sha256), so their paths are only locations and may differ per machine.
+  locked_paths: null
+
+data:
+  provider_uri: ${data_root}/qlib_data/cn_data
+  market: csi300
+  freq: day
+  start_time: 2016-01-01
+  end_time: 2025-12-26
+  region: cn
+  rebuild_from_feature_panel_cache: true
+  source_feature_panel_path: ${factor_root}/runs/<your-run>/kernel_feature_panel.parquet
+  source_feature_mapping_path: ${factor_root}/runs/<your-run>/kernel_feature_mapping.json
+  source_feature_panel_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+  source_feature_mapping_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+
+features:
+  input_type: alpha158
+  feature_prefix: factor_
+
+preprocess:
+  enabled: false
+  fill_missing: false
+  winsorize: false
+  standardize: false
+
+labels:
+  close_col: close
+  label_cols: [label_1d]
+  horizons: [1]
+  trade_delay: 1
+  alphaloop_expression: Ref($close, -2) / Ref($close, -1) - 1
+
+trading_filter:
+  enabled: false
+
+reference:
+  enabled: false
+
+dataset:
+  profile: alphaloop_compatible
+  layout: single_asset
+  lookback: 1
+  drop_nan_window: true
+  drop_nan_features: false
+  drop_nan_labels: true
+  output_name: alphaloop_compatible_flat_csi300_<your-set>
+
+split:
+  method: time
+  train_start: 2016-01-01
+  train_end: 2020-12-31
+  valid_start: 2021-01-01
+  valid_end: 2021-12-31
+  test_start: 2022-01-01
+  test_end: 2025-12-26
+
+outputs:
+  feature_panel_path: ${data_root}/features/alphaloop_compatible_flat_csi300_<your-set>.parquet
+  feature_mapping_path: ${data_root}/features/alphaloop_compatible_flat_csi300_<your-set>_mapping.json
+  dataset_path: ${data_root}/datasets/alphaloop_compatible_flat_csi300_<your-set>.npz
+  report_path: ${data_root}/reports/alphaloop_compatible_flat_csi300_<your-set>_data_check.txt

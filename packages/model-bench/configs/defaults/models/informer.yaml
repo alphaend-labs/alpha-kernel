@@ -1,0 +1,18 @@
+extends:
+  - sequence_regression.yaml
+
+train:
+  model:
+    name: informer
+    module_path: model_bench.models.informer
+    params:
+      d_model: 128
+      n_heads: 8
+      e_layers: 3
+      d_layers: 1
+      d_ff: 256
+      dropout: 0.05
+      activation: gelu
+      factor: 5
+      distil: true
+      label_len: null

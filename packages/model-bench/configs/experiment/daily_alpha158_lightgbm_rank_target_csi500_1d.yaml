@@ -1,0 +1,27 @@
+extends:
+  - ./daily_alpha158_lightgbm_csi500_1d.yaml
+
+experiment:
+  name: daily_alpha158_lightgbm_rank_target_csi500_1d
+  tags: [baseline, alpha158, lightgbm, rank_target, tabular, portfolio_v1]
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/lightgbm_rank_target
+
+train:
+  metric:
+    names: [ic]
+  primary_metric: ic
+  tabular:
+    target_transform: cross_section_rank
+    date_equal_weight: true
+
+eval:
+  metrics:
+    error: []
+    factor:
+      - rankic_mean
+      - rankic_std
+      - rankic_ir
+      - rankic_positive_ratio
+      - cumulative_rankic_final

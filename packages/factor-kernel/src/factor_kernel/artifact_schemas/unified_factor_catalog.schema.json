@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alphaend-labs.github.io/schemas/unified_factor_catalog.schema.json",
+  "title": "AlphaEnd Unified Public Factor Catalog",
+  "type": "object",
+  "required": ["schema_version", "catalog_id", "library_root", "canonical_formula_language", "canonical_parameter_order", "missing_value_policies", "factor_count", "source_record_count", "sources", "validation", "formula_deduplication_summary", "static_executability_summary", "factors", "generated_at"],
+  "properties": {
+    "schema_version": {"const": "2.0.0"},
+    "catalog_id": {"const": "alphaend.public_factors"},
+    "library_root": {"type": "string", "minLength": 1},
+    "canonical_formula_language": {"const": "alphaend_formula/v1"},
+    "canonical_parameter_order": {
+      "type": "object",
+      "required": ["unary", "time_series", "pair_time_series", "conditional", "talib"]
+    },
+    "missing_value_policies": {
+      "type": "object",
+      "required": ["canonical_daily_v1"],
+      "properties": {
+        "canonical_daily_v1": {
+          "type": "object",
+          "required": ["input_missing", "arithmetic_missing", "division_by_zero", "non_finite_output", "rolling_min_periods", "cross_sectional_missing", "condition_missing", "panel_alignment", "final_missing"]
+        }
+      }
+    },
+    "factor_count": {"type": "integer", "minimum": 1},
+    "source_record_count": {"type": "integer", "minimum": 1},
+    "sources": {"type": "array", "minItems": 5},
+    "validation": {"type": "object"},
+    "formula_deduplication_summary": {"$ref": "#/$defs/formula_deduplication_summary"},
+    "static_executability_summary": {
+      "type": "object",
+      "required": ["checker_version", "classification_labels", "counts", "by_source", "field_capabilities", "operator_signatures"],
+      "properties": {
+        "checker_version": {"const": "1.0.0"},
+        "counts": {
+          "type": "object",
+          "required": ["direct_executable", "syntax_rewrite_required", "custom_implementation_required", "unparseable"],
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "by_source": {"type": "object"},
+        "field_capabilities": {"type": "object"},
+        "operator_signatures": {"type": "object"}
+      }
+    },
+    "factors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/factor"}},
+    "generated_at": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "factor": {
+      "type": "object",
+      "required": ["factor_id", "factor_name", "source", "source_key", "source_factor_name", "bundle_id", "formula", "formula_language", "canonical_formula", "canonical_formula_language", "canonical_operators", "canonical_fields", "canonicalization_status", "canonicalization_issues", "canonical_formula_hash", "missing_value_policy", "input_fields", "time_windows", "frequency", "output", "availability", "formula_hash", "static_executability", "formula_deduplication", "source_metadata"],
+      "properties": {
+        "factor_id": {"type": "string", "minLength": 1},
+        "factor_name": {"type": "string", "minLength": 1},
+        "source": {"enum": ["Alpha158", "Alpha360", "WorldQuant Alpha101", "国泰君安 Alpha191", "TA-Lib"]},
+        "source_key": {"enum": ["alpha158", "alpha360", "wq101", "gtja191", "talib"]},
+        "formula": {"type": "string", "minLength": 1},
+        "formula_language": {"enum": ["qlib_expression", "worldquant_formula", "gtja_formula", "talib_call"]},
+        "implementation_expression": {"type": ["string", "null"]},
+        "canonical_formula": {"type": "string", "minLength": 1},
+        "canonical_formula_language": {"const": "alphaend_formula/v1"},
+        "canonical_operators": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}},
+        "canonical_fields": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z_][a-z0-9_]*$"}},
+        "canonicalization_status": {"enum": ["normalized", "review_required"]},
+        "canonicalization_issues": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "canonical_formula_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "missing_value_policy": {"const": "canonical_daily_v1"},
+        "static_executability": {"$ref": "#/$defs/static_executability"},
+        "formula_deduplication": {"$ref": "#/$defs/formula_deduplication"},
+        "input_fields": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "time_windows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["parameter", "value", "unit"],
+            "properties": {
+              "parameter": {"type": "string", "minLength": 1},
+              "value": {"type": "number", "exclusiveMinimum": 0},
+              "unit": {"const": "trading_days"}
+            }
+          }
+        },
+        "frequency": {"const": "daily"},
+        "output": {
+          "type": "object",
+          "required": ["column", "source_column", "selector", "is_multi_output", "sibling_outputs"],
+          "properties": {
+            "column": {"type": "string", "minLength": 1},
+            "source_column": {"type": "string", "minLength": 1},
+            "selector": {"type": "string", "minLength": 1},
+            "is_multi_output": {"type": "boolean"},
+            "sibling_outputs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+          }
+        }
+      }
+    },
+    "source_mapping": {
+      "type": "object",
+      "required": ["factor_id", "factor_name", "source", "source_key", "source_factor_name", "source_index", "bundle_id", "output_column", "source_column", "selector", "is_primary"],
+      "properties": {
+        "factor_id": {"type": "string", "minLength": 1},
+        "factor_name": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "source_key": {"enum": ["alpha158", "alpha360", "wq101", "gtja191", "talib"]},
+        "source_factor_name": {"type": "string", "minLength": 1},
+        "source_index": {"type": ["integer", "null"]},
+        "bundle_id": {"type": "string", "minLength": 1},
+        "output_column": {"type": "string", "minLength": 1},
+        "source_column": {"type": "string", "minLength": 1},
+        "selector": {"type": "string", "minLength": 1},
+        "is_primary": {"type": "boolean"}
+      }
+    },
+    "formula_deduplication": {
+      "type": "object",
+      "required": ["method", "group_hash", "primary_factor_id", "source_record_count", "is_duplicate_group", "source_mappings"],
+      "properties": {
+        "method": {"const": "exact_canonical_formula_hash"},
+        "group_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "primary_factor_id": {"type": "string", "minLength": 1},
+        "source_record_count": {"type": "integer", "minimum": 1},
+        "is_duplicate_group": {"type": "boolean"},
+        "source_mappings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source_mapping"}}
+      }
+    },
+    "formula_deduplication_summary": {
+      "type": "object",
+      "required": ["method", "comparison_basis", "primary_source_priority", "source_record_count", "unique_formula_count", "duplicate_group_count", "removed_duplicate_count", "duplicate_groups"],
+      "properties": {
+        "method": {"const": "exact_canonical_formula_hash"},
+        "comparison_basis": {"const": "alphaend_formula/v1 exact normalized expression"},
+        "primary_source_priority": {
+          "const": ["alpha158", "alpha360", "wq101", "gtja191", "talib"]
+        },
+        "source_record_count": {"type": "integer", "minimum": 1},
+        "unique_formula_count": {"type": "integer", "minimum": 1},
+        "duplicate_group_count": {"type": "integer", "minimum": 0},
+        "removed_duplicate_count": {"type": "integer", "minimum": 0},
+        "duplicate_groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["group_hash", "canonical_formula", "primary_factor_id", "merged_factor_ids", "source_mappings"],
+            "properties": {
+              "group_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "canonical_formula": {"type": "string", "minLength": 1},
+              "primary_factor_id": {"type": "string", "minLength": 1},
+              "merged_factor_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+              "source_mappings": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/source_mapping"}}
+            }
+          }
+        }
+      }
+    },
+    "static_executability": {
+      "type": "object",
+      "required": ["classification", "classification_label", "expression_language", "checks", "fields", "operators", "issues"],
+      "properties": {
+        "classification": {"enum": ["direct_executable", "syntax_rewrite_required", "custom_implementation_required", "unparseable"]},
+        "classification_label": {"enum": ["直接可执行", "需要语法改写", "需要自定义实现", "无法明确解析"]},
+        "expression_language": {"const": "alphaend_formula/v1"},
+        "checks": {
+          "type": "object",
+          "required": ["structure_valid", "fields_valid", "operators_supported", "parameters_valid", "variables_valid", "output_valid"],
+          "additionalProperties": {"type": "boolean"}
+        },
+        "fields": {
+          "type": "object",
+          "required": ["referenced", "unknown", "external", "not_declared_in_metadata"]
+        },
+        "operators": {
+          "type": "object",
+          "required": ["referenced", "unknown", "rewrite", "custom"]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "severity"],
+            "properties": {
+              "code": {"type": "string", "minLength": 1},
+              "severity": {"enum": ["error", "custom", "rewrite", "info"]}
+            }
+          }
+        }
+      }
+    }
+  }
+}

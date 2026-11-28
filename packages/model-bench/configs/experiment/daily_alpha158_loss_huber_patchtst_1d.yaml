@@ -1,0 +1,11 @@
+extends:
+  - ./daily_alpha158_patchtst_1d.yaml
+
+experiment:
+  name: daily_alpha158_loss_huber_patchtst_1d
+
+train:
+  loss:
+    name: huber
+    delta: 1.0
+  primary_metric: loss

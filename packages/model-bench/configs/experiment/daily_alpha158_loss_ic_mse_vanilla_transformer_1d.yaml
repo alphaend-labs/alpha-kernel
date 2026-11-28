@@ -1,0 +1,13 @@
+extends:
+  - ./daily_alpha158_vanilla_transformer_1d.yaml
+
+experiment:
+  name: daily_alpha158_loss_ic_mse_vanilla_transformer_1d
+
+train:
+  loss:
+    name: ic_mse
+    ic_weight: 1.0
+    mse_weight: 1.0
+    min_group_size: 2
+  primary_metric: loss

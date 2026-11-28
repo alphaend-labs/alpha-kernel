@@ -1,0 +1,12 @@
+# CSI300 daily Alpha158 pipeline (extends base config).
+extends:
+  - ../config.yaml
+
+data:
+  market: "csi300"
+
+dataset:
+  output_name: "alpha158_csi300_lookback40"
+
+outputs:
+  auto_paths: true

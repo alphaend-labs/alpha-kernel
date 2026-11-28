@@ -1,0 +1,7 @@
+# Runtime operator metadata lives exclusively in Python.
+# Consumers must import DEFAULT_OPERATOR_REGISTRY; this file intentionally contains
+# no mirrored operator entries.
+registry_version: "2.0.0"
+source_of_truth: factor_kernel.factors.expr.operators.DEFAULT_OPERATOR_REGISTRY
+materialization: runtime_only
+operators: []

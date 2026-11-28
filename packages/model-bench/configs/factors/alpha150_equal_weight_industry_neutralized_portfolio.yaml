@@ -1,0 +1,22 @@
+# 行业中性化（只用申万一级）：暴露面板由 scripts/build_neutralization_exposure_panel.py 从上游数据仓库
+# quant_ods.industry_membership_current 按交易日 as-of 展开生成；市值暴露待上游数据仓库提供市值数据后再加。
+extends:
+  - ./alpha150_equal_weight_portfolio.yaml
+
+experiment:
+  name: alpha150_equal_weight_industry_neutralized_portfolio
+
+factor_combination:
+  composite_id: alpha150_equal_weight_industry_neutralized
+  composite_name: Alpha150EqualWeightIndustryNeutralized
+  neutralization:
+    enabled: true
+    exposures:
+      - name: industry
+        column: industry
+        kind: categorical
+        transform: identity
+    min_observations: 30
+    min_residual_dof: 10
+    missing_exposure_policy: drop
+    insufficient_policy: raise

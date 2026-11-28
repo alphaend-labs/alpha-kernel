@@ -1,0 +1,304 @@
+# Full reference config for the portfolio_v1 evaluation/backtest stack.
+#
+# Recommended usage:
+# 1. Copy the needed block into an experiment config under `eval:`
+# 2. Keep the structured `metrics` dict form for clarity
+# 3. Treat this file as a reference template, not as a runnable experiment file
+
+eval:
+  # Master switch for the evaluation stage.
+  # - true: run evaluation
+  # - false: skip evaluation
+  enabled: true
+
+  # Optional: point to an existing run directory and let evaluation discover
+  # prediction files from that run.
+  # - null: do not use run-dir discovery
+  # - "/abs/path/to/run_dir": evaluate an existing run
+  input_run_dir: null
+
+  # Optional: explicitly provide prediction parquet paths by split.
+  # Common keys are `valid` and `test`.
+  # If both `input_run_dir` and `prediction_paths` are given, collaborators
+  # should keep the source of truth clear to avoid confusion.
+  prediction_paths: {}
+  # Example:
+  # prediction_paths:
+  #   valid: /abs/path/to/valid_predictions.parquet
+  #   test: /abs/path/to/test_predictions.parquet
+
+  # Which prediction splits should be evaluated.
+  # Must be a non-empty list.
+  prediction_splits: [valid, test]
+
+  # Whether to load the feature panel during evaluation.
+  # For `portfolio_v1`, this must be true because the backtest needs execution
+  # fields such as open/close/volume/limit flags.
+  load_feature_panel: true
+
+  # Path to the feature panel used as execution panel during evaluation.
+  # Required when `load_feature_panel=true`, unless it can be inherited from
+  # `outputs.feature_panel_path`.
+  feature_panel_path: /abs/path/to/feature_panel.parquet
+
+  # Optional horizon filter applied before metrics/backtest.
+  # - null: evaluate all horizons present in predictions
+  # - [1d]: evaluate only 1d rows
+  # - [1d, 5d]: evaluate multiple horizons
+  horizons: null
+
+  # Recommended structured metric config.
+  # Supported error metrics:
+  #   - mse
+  #   - mae
+  #   - rmse
+  # Supported factor metrics:
+  #   - rankic_mean
+  #   - rankic_std
+  #   - rankic_ir
+  #   - rankic_positive_ratio
+  #   - cumulative_rankic_final
+  # Supported portfolio_v1 backtest metrics:
+  #   - benchmark_annualized_return
+  #   - top_annualized_return
+  #   - top_annualized_volatility
+  #   - top_sharpe
+  #   - top_max_drawdown
+  #   - top_annualized_excess_return
+  #   - top_tracking_error
+  #   - top_information_ratio
+  #   - top_win_rate
+  #   - top_turnover
+  #   - spread_annualized_return
+  #   - spread_annualized_volatility
+  #   - spread_sharpe
+  #   - spread_max_drawdown
+  #   - spread_win_rate
+  metrics:
+    error: [mse, mae, rmse]
+    factor:
+      - rankic_mean
+      - rankic_std
+      - rankic_ir
+      - rankic_positive_ratio
+      - cumulative_rankic_final
+    backtest:
+      - benchmark_annualized_return
+      - top_annualized_return
+      - top_annualized_volatility
+      - top_sharpe
+      - top_max_drawdown
+      - top_annualized_excess_return
+      - top_tracking_error
+      - top_information_ratio
+      - top_win_rate
+      - top_turnover
+      - spread_annualized_return
+      - spread_annualized_volatility
+      - spread_sharpe
+      - spread_max_drawdown
+      - spread_win_rate
+
+  backtest:
+    # Master switch for backtesting.
+    enabled: true
+
+    # Backtest engine selection.
+    # - layered: lightweight layered return aggregation
+    # - portfolio_v1: holdings-based realistic-ish backtest
+    engine: portfolio_v1
+    accounting_contract_version: 1
+
+    # Number of layers for layered diagnostics.
+    # - Required by the layered engine
+    # - When engine=portfolio_v1, this is still used for the layered diagnostic
+    #   plot, not for actual holdings construction
+    layers: 10
+
+    # Layered diagnostic top-k setting.
+    # - For engine=layered: number of top layers included in the top portfolio
+    # - For engine=portfolio_v1: not used for holdings construction
+    #   (use `construction.top_k` instead)
+    # - Legacy alias `top_k` is still accepted during migration
+    layered_top_k: 1
+
+    # Prediction horizon to backtest.
+    # Current portfolio_v1 implementation only supports `1d`.
+    horizon: 1d
+
+    # Layered engine switch. Kept for compatibility.
+    # - For engine=portfolio_v1, this field is effectively ignored.
+    long_only: true
+
+    # Strategy mode for the holdings engine.
+    # Current portfolio_v1 implementation only supports `long_only`.
+    strategy_mode: long_only
+
+    construction:
+      # Construction policy.
+      # - topk: each rebalance directly holds the current top K names
+      # - topk_drop: each rebalance replaces only part of the current holdings
+      # - stable: apply both a holding buffer and a replacement cap
+      # - qlib_topk_drop: replicate Qlib TopkDropoutStrategy's selection/eviction order
+      method: topk
+
+      # Whether to compute and persist signal diagnostic metrics such as rank
+      # score overlap correlation and churn.
+      # - interface.py (e2e research pipeline): defaults to true.
+      # - backtest_api (batch production API): its separate request field defaults to false.
+      signal_diagnostics:
+        enabled: false
+
+      # Number of stocks to hold in the portfolio.
+      # Must be a positive integer.
+      top_k: 30
+
+      # Used by `topk_drop` and `stable`.
+      # Meaning: at each rebalance, replace up to `drop_n` current holdings with
+      # higher-ranked non-held names.
+      # Constraints:
+      # - positive integer
+      # - must be <= construction.top_k
+      drop_n: 5
+
+      # Rebalance frequency measured in signal days.
+      # - 1: rebalance every signal day
+      # - 2: rebalance every 2 signal days
+      # - N: rebalance every N signal days
+      # Must be a positive integer.
+      rebalance_every_n_days: 1
+
+      # Weighting scheme for target weights.
+      # Current portfolio_v1 implementation only supports `equal`.
+      weighting: equal
+
+      # Only used when `method=stable`.
+      # Existing positions whose rank is still within `top_k + buffer` are
+      # protected from forced exit.
+      buffer: 3
+
+      # Minimum rebalance threshold on absolute weight change.
+      # Orders with `|delta_weight| < min_trade_threshold` are suppressed.
+      min_trade_threshold: 0.001
+
+      # Tie-break policy for ranking when factor scores are equal.
+      # Supported values:
+      # - instrument_asc: sort tied instruments in ascending order (deterministic across environments, recommended)
+      # - none: preserve initial slice order without explicit tie-break
+      tie_break: instrument_asc
+
+      # Fraction of post-sell cash that buy orders may spend on each rebalance, in [0, 1].
+      # Qlib commonly uses 0.95.
+      risk_degree: 1.0
+
+      # Drop ST instruments before selection. Requires `is_st_flag` in the execution panel.
+      drop_st: false
+
+      # Signal-level hysteresis that suppresses rank churn (and therefore turnover).
+      # Newcomers must beat incumbents by a margin to enter TopK. This is distinct
+      # from holding-level controls such as `stable` / `topk_drop`.
+      signal_stability:
+        enabled: false
+        # Non-negative. Only used when enabled.
+        penalty_strength: 0.0
+
+    execution:
+      # Implementation of close mark-to-market (pandas or numpy).
+      # The backend is excluded from contract_digest and profile locks.
+      execution_backend: pandas
+
+      # Delay from signal date to execution date, measured in trading days.
+      # - 0: trade on the same trading date
+      # - 1: trade on the next trading day
+      # Must be a non-negative integer.
+      trade_delay: 1
+
+      # Entry price used for simulated execution and the associated 1d forward return.
+      # Supported values:
+      # - open
+      # - close
+      entry_price: close
+
+      # Behavior when an order cannot be executed because of suspension / limit.
+      # - carry (default): skip the blocked order and carry the existing position
+      # - rebalance_carry: cancel the whole rebalance if any order that day is blocked
+      non_tradable_action: carry
+
+      # Which trades a price limit blocks.
+      # - directional (default): limit-up blocks buys, limit-down blocks sells
+      # - all_trades: a limit day blocks both buys and sells
+      limit_trade_mode: directional
+
+      # Fill model for executable orders.
+      # - full: fill the full requested notional
+      # - partial: fill only a fraction of the requested notional
+      fill_model: full
+
+      # Only used when `fill_model=partial`.
+      # Example: 0.5 means at most 50% of each order is filled.
+      max_fill_ratio: 1.0
+
+      # Lot size for share rounding. null disables rounding; A-shares commonly use 100.
+      trade_unit: null
+
+      # What to do when a held instrument has no mark-to-market price/return.
+      # - raise (default): fail with example instruments
+      # - zero: treat as a zero return; check the missing count in diagnostic_metrics
+      missing_return_policy: raise
+
+      # Market impact model (see docs/guides/portfolio_impact_capacity.md).
+      # - disabled (default)
+      # - sqrt: ADV-based square-root impact
+      impact_model: disabled
+      # Non-negative. Only used when impact_model=sqrt.
+      impact_coefficient: 0.0
+      # Positive. 0.5 is the square-root law.
+      impact_exponent: 0.5
+      # ADV lookback in trading days (>= 1). With impact enabled, the execution panel
+      # must contain enough history before the first execution date.
+      adv_window: 20
+      # Cap on impact cost in bps. null means uncapped.
+      impact_max_bps: null
+
+    costs:
+      # Commission in basis points.
+      # Example:
+      # - 3.0 means 3 bps = 0.03%
+      commission_bps: 3.0
+
+      # Slippage in basis points.
+      # Example:
+      # - 2.0 means 2 bps = 0.02%
+      slippage_bps: 2.0
+
+      # Optional side-specific cost in bps. When set, that side uses this rate instead
+      # of commission_bps + slippage_bps; an unset side keeps the symmetric rate.
+      # Useful for Qlib-style asymmetric costs, e.g. buy 5 / sell 15 bps.
+      buy_cost_bps: null
+      sell_cost_bps: null
+
+      # Minimum cost per fill, in the same currency scale as account.initial_cash.
+      # A CNY 5 minimum is meaningless with the normalized initial_cash of 1.0.
+      min_cost: 0.0
+
+    account:
+      # Initial NAV / cash for the backtest account.
+      # This acts as a notional scale and is typically left at 1.0.
+      initial_cash: 1.0
+
+  plots:
+    # Master switch for figure generation in evaluation.
+    enabled: true
+
+    # Save cumulative RankIC curve.
+    save_rankic_curve: true
+
+    # Save layered / portfolio mixed diagnostic plot.
+    # Under portfolio_v1 this figure includes:
+    # - net/gross/baseline curves
+    # - relative return curve
+    # - layered return curves
+    save_layered_backtest: true
+
+    # Save error metric plots when available.
+    save_error_plot: true

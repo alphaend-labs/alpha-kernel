@@ -1,0 +1,14 @@
+data:
+  provider_uri: "${data_root}/qlib_data/cn_data"
+  market: csi500
+  freq: day
+  start_time: "2016-01-01"
+  end_time: "2025-12-31"
+  region: cn
+  rebuild_from_feature_panel_cache: true
+  source_feature_panel_path: null
+  source_feature_mapping_path: null
+  debug_small_sample: false
+  debug_start_time: "2024-01-01"
+  debug_end_time: "2024-06-30"
+  debug_max_instruments: 50

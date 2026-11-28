@@ -1,0 +1,24 @@
+extends:
+  - ./alpha150_equal_weight_portfolio.yaml
+
+experiment:
+  name: alpha150_equal_weight_neutralized_portfolio
+
+factor_combination:
+  composite_id: alpha150_equal_weight_neutralized
+  composite_name: Alpha150EqualWeightNeutralized
+  neutralization:
+    enabled: true
+    exposures:
+      - name: industry
+        column: industry
+        kind: categorical
+        transform: identity
+      - name: size
+        column: market_cap
+        kind: continuous
+        transform: log
+    min_observations: 30
+    min_residual_dof: 10
+    missing_exposure_policy: drop
+    insufficient_policy: raise

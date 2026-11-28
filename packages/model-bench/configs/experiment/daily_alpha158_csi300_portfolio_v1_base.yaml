@@ -1,0 +1,42 @@
+# Shared CSI300 portfolio_v1 data paths for training/eval experiments.
+# Pair with a CSI500 baseline config via ``extends`` and override experiment metadata.
+
+data:
+  market: "csi300"
+
+dataset:
+  lookback: 40
+  drop_nan_window: true
+  output_name: "alpha158_csi300_lookback40_portfolio_v1"
+
+outputs:
+  feature_panel_path: "${data_root}/features/alpha158_csi300_portfolio_v1.parquet"
+  feature_mapping_path: "${data_root}/features/alpha158_feature_mapping_csi300.json"
+  dataset_path: "${data_root}/datasets/alpha158_csi300_lookback40_portfolio_v1.npz"
+  report_path: "${data_root}/reports/alpha158_data_check_report_csi300.txt"
+
+eval:
+  load_feature_panel: true
+  feature_panel_path: "${data_root}/features/alpha158_csi300_portfolio_v1.parquet"
+  backtest:
+    enabled: true
+    engine: portfolio_v1
+    accounting_contract_version: 1
+    horizon: 1d
+    strategy_mode: long_only
+    layers: 10
+    layered_top_k: 1
+    construction:
+      method: topk
+      top_k: 30
+      rebalance_every_n_days: 1
+      weighting: equal
+    execution:
+      trade_delay: 1
+      entry_price: close
+      non_tradable_action: carry
+    costs:
+      commission_bps: 3.0
+      slippage_bps: 2.0
+    account:
+      initial_cash: 1.0

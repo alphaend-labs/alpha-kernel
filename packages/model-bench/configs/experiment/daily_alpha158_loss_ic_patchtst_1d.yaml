@@ -1,0 +1,11 @@
+extends:
+  - ./daily_alpha158_patchtst_1d.yaml
+
+experiment:
+  name: daily_alpha158_loss_ic_patchtst_1d
+
+train:
+  loss:
+    name: ic
+    min_group_size: 2
+  primary_metric: loss

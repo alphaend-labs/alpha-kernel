@@ -1,0 +1,17 @@
+# Build Alpha158 factor panel for CSI300 from the factor library.
+
+extends:
+  - ../config.yaml
+  - factor_library_public.yaml
+
+data:
+  market: csi300
+
+factor_panel:
+  factor_set: alpha158
+  rename_style: auto
+  # auto -> alpha_001..158 (compatible with experiment A)
+
+outputs:
+  feature_panel_path: ${data_root}/features/alpha158_csi300.parquet
+  feature_mapping_path: ${data_root}/features/alpha158_feature_mapping_csi300.json

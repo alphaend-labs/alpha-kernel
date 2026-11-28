@@ -1,0 +1,13 @@
+extends:
+  - ./daily_alpha158_loss_ic_mse_patchtst_1d.yaml
+
+experiment:
+  name: daily_alpha158_loss_ic_mse_ic1p0_mse0p01_patchtst_1d
+
+train:
+  loss:
+    name: ic_mse
+    ic_weight: 1.0
+    mse_weight: 0.01
+    min_group_size: 2
+  primary_metric: loss

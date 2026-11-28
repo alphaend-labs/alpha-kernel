@@ -1,0 +1,15 @@
+trading_filter:
+  enabled: true
+  flag_source: reference
+  drop_st: true
+  drop_suspended: true
+  drop_new_listing: true
+  min_listed_days: 60
+  drop_limit_up_down: true
+  limit_epsilon: 1.0e-6
+  strict_field_check: false
+  st_field_candidates: ["$is_st", "$st"]
+  suspended_field_candidates: ["$paused", "$suspend", "$is_paused"]
+  volume_field_candidates: ["$volume", "$vol"]
+  up_limit_field_candidates: ["$up_limit", "$limit_up"]
+  down_limit_field_candidates: ["$down_limit", "$limit_down"]

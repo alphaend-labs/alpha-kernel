@@ -1,0 +1,32 @@
+train:
+  enabled: false
+  backend: pytorch
+  batch_size: 256
+  num_workers: 4
+  prefetch_factor: 2
+  persistent_workers: false
+  pin_memory: true
+  shuffle_train: true
+  lazy_load_dataset: false
+  progress_log_interval: 0
+  batch_mode: by_datetime
+  max_epochs: 50
+  patience: 5
+  primary_metric: loss
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  amp: true
+  optimizer:
+    name: adam
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+  scheduler:
+    name: none
+    t_max: null
+    eta_min: 0.0
+  loss:
+    name: ic
+    min_group_size: 2
+  metric:
+    names: [ic, mse, mae, rmse]

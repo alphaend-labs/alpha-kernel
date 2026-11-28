@@ -1,0 +1,45 @@
+name: Bug report
+description: Something behaves differently from its documentation or contract.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bugs must be reproducible without private data: use synthetic data (a small
+        pandas frame is usually enough) or the public Qlib CN data used by the
+        factor-kernel quickstart. See CONTRIBUTING.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: A self-contained script or config that reproduces the problem with synthetic or public data.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output or wrong result
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Package versions (or commit), Python and OS.
+      placeholder: factor-kernel 0.1.0, Python 3.11, Ubuntu 24.04
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Reproducibility
+      options:
+        - label: The reproduction above uses only synthetic or public data.
+          required: true

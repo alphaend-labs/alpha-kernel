@@ -1,0 +1,30 @@
+extends:
+  - ../defaults/runtime.yaml
+  - ../defaults/paths/shared_stockbenchmark.yaml
+  - ../defaults/data/daily_csi500.yaml
+  - ../defaults/factors/alpha158.yaml
+  - ../defaults/labels/multi_horizon_1_5_10.yaml
+  - ../defaults/dataset/window40_single_asset.yaml
+  - ../defaults/splits/train2018_2024_valid2025h1_test2025h2.yaml
+  - ../defaults/filters/tradable_strict.yaml
+  - ../defaults/reference/daily_tradability.yaml
+  - ../defaults/preprocess/panel_standardize.yaml
+  - ../defaults/training/window_seq.yaml
+  - ../defaults/evaluation/portfolio_v1.yaml
+
+contract:
+  name: daily_alpha158_csi500_2018_2024_h123
+  schema_version: "1"
+  enforce: true
+  comparison_group: alpha158_csi500_2018_2024_h123
+  # null uses the standard semantic contract boundary.
+  locked_paths: null
+
+dataset:
+  output_name: alpha158_csi500_lookback40_train2018_2024_valid2025h1_test2025h2
+
+outputs:
+  feature_panel_path: ${data_root}/features/alpha158_csi500_portfolio_v1_tushare_tradability_st.parquet
+  feature_mapping_path: ${data_root}/features/alpha158_feature_mapping_portfolio_v1.json
+  dataset_path: ${data_root}/datasets/alpha158_csi500_lookback40_train2018_2024_valid2025h1_test2025h2.npz
+  report_path: ${data_root}/reports/alpha158_data_check_train2018_2024_valid2025h1_test2025h2.txt

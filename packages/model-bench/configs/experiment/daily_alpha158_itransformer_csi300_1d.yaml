@@ -1,0 +1,12 @@
+extends:
+  - ./daily_alpha158_itransformer_1d.yaml
+  - ./daily_alpha158_csi300_portfolio_v1_base.yaml
+
+experiment:
+  name: daily_alpha158_itransformer_csi300_1d
+  tags: [baseline, alpha158, itransformer, csi300, portfolio_v1]
+
+artifacts:
+  root_dir: ${data_root}/checkpoints
+  run_name: null
+  save_resolved_config: true

@@ -1,0 +1,48 @@
+extends:
+  - ./daily_alpha158_tabular_csi500_1d_base.yaml
+
+experiment:
+  name: daily_alpha158_lightgbm_lambdarank_csi500_1d
+  tags: [baseline, alpha158, lightgbm, lambdarank, tabular, portfolio_v1]
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/lightgbm_lambdarank
+
+train:
+  enabled: true
+  model:
+    name: lightgbm_ranker
+    task_type: ranking
+    params:
+      objective: lambdarank
+      metric: ndcg
+      n_estimators: 500
+      learning_rate: 0.05
+      num_leaves: 63
+      max_depth: -1
+      min_child_samples: 20
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_alpha: 0.0
+      reg_lambda: 1.0
+      lambdarank_truncation_level: 33
+      lambdarank_norm: true
+      label_gain: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      verbosity: -1
+  metric:
+    names: [ic]
+  primary_metric: ic
+  tabular:
+    target_transform: relevance_bucket
+    rank_bins: 10
+    date_equal_weight: false
+
+eval:
+  metrics:
+    error: []
+    factor:
+      - rankic_mean
+      - rankic_std
+      - rankic_ir
+      - rankic_positive_ratio
+      - cumulative_rankic_final

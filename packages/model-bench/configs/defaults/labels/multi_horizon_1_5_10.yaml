@@ -1,0 +1,5 @@
+labels:
+  close_col: close
+  horizons: [1, 5, 10]
+  label_cols: [label_1d, label_5d, label_10d]
+  trade_delay: 1

@@ -1,0 +1,499 @@
+[
+  {
+    "market": "sh1",
+    "code": "600519",
+    "date": "20200821",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sh1/dayk/600519?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200821&begin=-2&end=-1&period=day",
+    "sha256": "13d0a496eedd171f92348ac7b9448a7bbc7ae7383629240d8b8d2b5954294d10",
+    "response": {
+      "code": "600519",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200821,
+          1673.0,
+          1698.0,
+          1671.0,
+          1676.0,
+          2508241
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sh1",
+    "code": "600519",
+    "date": "20200824",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sh1/dayk/600519?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200824&begin=-2&end=-1&period=day",
+    "sha256": "7fc2a36252e37ac93ce141e4ff30f9f8ec6f2dddee9975c3c768daf608a97752",
+    "response": {
+      "code": "600519",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200824,
+          1700.0,
+          1708.0,
+          1691.01,
+          1696.35,
+          3093344
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "000001",
+    "date": "20250530",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/000001?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250530&begin=-2&end=-1&period=day",
+    "sha256": "41170bbec994f4f047b87db2ddcf82110787b5334a510ef3028b1f7d75686b5a",
+    "response": {
+      "code": "000001",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250530,
+          11.47,
+          11.58,
+          11.44,
+          11.56,
+          113084931
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "000001",
+    "date": "20250603",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/000001?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250603&begin=-2&end=-1&period=day",
+    "sha256": "61ba0d40dfd4d22898ad1062d14ff19d9b4fd394dd5bf8a956a28f8a21d8d07a",
+    "response": {
+      "code": "000001",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250603,
+          11.54,
+          11.91,
+          11.53,
+          11.81,
+          219247966
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300750",
+    "date": "20200820",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300750?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200820&begin=-2&end=-1&period=day",
+    "sha256": "c3b50bf8357d441c67ee75ac7e59a4aba1c8a390b484420d08edfb06b85ee4ea",
+    "response": {
+      "code": "300750",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200820,
+          187.0,
+          191.0,
+          185.0,
+          188.42,
+          13020138
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300750",
+    "date": "20200821",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300750?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200821&begin=-2&end=-1&period=day",
+    "sha256": "54255c3595e90d69c0ff7e4b8c44c766b1cfaf3128c3dd5ac8b8017342dd9cff",
+    "response": {
+      "code": "300750",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200821,
+          191.36,
+          193.94,
+          190.0,
+          192.23,
+          14655272
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300750",
+    "date": "20200824",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300750?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200824&begin=-2&end=-1&period=day",
+    "sha256": "01fe9057df4c7eff7efc61db88ff36a0f7aaff303d3d5ee7954006902953f826",
+    "response": {
+      "code": "300750",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200824,
+          194.2,
+          208.0,
+          192.24,
+          202.01,
+          25806984
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sh1",
+    "code": "688981",
+    "date": "20200722",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sh1/dayk/688981?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200722&begin=-2&end=-1&period=day",
+    "sha256": "08243d3d317075f5d7d3d7ceaa8ab65ceeca810d8359e9acbb4e8f43d8eb12a8",
+    "response": {
+      "code": "688981",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200722,
+          77.8,
+          81.78,
+          77.2,
+          79.57,
+          133942790
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sh1",
+    "code": "688981",
+    "date": "20200723",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sh1/dayk/688981?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200723&begin=-2&end=-1&period=day",
+    "sha256": "203ca0666c95fb860f57df4ef6a6593734d80d28dcd0cc0fc658ba5bd925376c",
+    "response": {
+      "code": "688981",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200723,
+          78.01,
+          79.72,
+          75.85,
+          78.78,
+          122936978
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300869",
+    "date": "20200828",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300869?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200828&begin=-2&end=-1&period=day",
+    "sha256": "ad7f0048118e419216ec8f99b140f13412ed927a38a9ef50c50c9232466e8bb6",
+    "response": {
+      "code": "300869",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200828,
+          103.8,
+          111.0,
+          90.7,
+          90.8,
+          16505622
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300869",
+    "date": "20200831",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300869?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200831&begin=-2&end=-1&period=day",
+    "sha256": "c2ddd72f4beb4c6b63161ad89d96fc7f335ae2c3223f5a79b5aaa797ac2937aa",
+    "response": {
+      "code": "300869",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200831,
+          89.0,
+          91.91,
+          86.02,
+          88.02,
+          11028272
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sh1",
+    "code": "603377",
+    "date": "20250430",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sh1/dayk/603377?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250430&begin=-2&end=-1&period=day",
+    "sha256": "e8414ca99faebfa084a52679ef5360193dd200516eef4c00ec0470f15ba46ef3",
+    "response": {
+      "code": "603377",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250430,
+          2.81,
+          2.99,
+          2.81,
+          2.96,
+          5079363
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sh1",
+    "code": "603377",
+    "date": "20250506",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sh1/dayk/603377?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250506&begin=-2&end=-1&period=day",
+    "sha256": "1bf46cc189bdb1876237fd8b6edb9da71df4097aee2fc324f7cfa1e88b986fed",
+    "response": {
+      "code": "603377",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250506,
+          3.06,
+          3.06,
+          2.95,
+          2.96,
+          4284860
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300096",
+    "date": "20250530",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300096?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250530&begin=-2&end=-1&period=day",
+    "sha256": "cb2a4abe9f9b411bb913025ef61c7c1707374cee723d83ec885865f63a176266",
+    "response": {
+      "code": "300096",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250530,
+          4.23,
+          4.25,
+          4.16,
+          4.18,
+          7060900
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300096",
+    "date": "20250603",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300096?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250603&begin=-2&end=-1&period=day",
+    "sha256": "bc97f243d0ecce8f1631d5b555d4156938d8d4a1a07fbb787992fb03b20a5f07",
+    "response": {
+      "code": "300096",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250603,
+          4.17,
+          4.2,
+          4.14,
+          4.16,
+          4259400
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300159",
+    "date": "20250530",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300159?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250530&begin=-2&end=-1&period=day",
+    "sha256": "7740d3d3771306493bb52713b18d182e29aeb58c5a8e529b8ddf742240179e4f",
+    "response": {
+      "code": "300159",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250530,
+          2.26,
+          2.27,
+          2.11,
+          2.16,
+          61082796
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300159",
+    "date": "20250603",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300159?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250603&begin=-2&end=-1&period=day",
+    "sha256": "e405b835c0e0a1d10ba3b1c03eaf4b3ca598e49b38ad77c589bf6fe8645aafab",
+    "response": {
+      "code": "300159",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250603,
+          2.16,
+          2.28,
+          2.13,
+          2.27,
+          56753995
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300750",
+    "date": "20250421",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300750?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250421&begin=-2&end=-1&period=day",
+    "sha256": "4ed642dfb3f55af86d7f393f305c3d5af7301917fe37f81801590de02488db13",
+    "response": {
+      "code": "300750",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250421,
+          225.46,
+          235.0,
+          224.18,
+          231.36,
+          22008191
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300750",
+    "date": "20250422",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300750?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250422&begin=-2&end=-1&period=day",
+    "sha256": "8129e4c29ec325e12cba2883149f14885368b9911954df7d49f570511a6e7f0c",
+    "response": {
+      "code": "300750",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20250422,
+          230.0,
+          231.16,
+          227.2,
+          230.69,
+          16935423
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sh1",
+    "code": "688981",
+    "date": "20200716",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sh1/dayk/688981?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200716&begin=-2&end=-1&period=day",
+    "sha256": "d41f30e538ab836e7823d0d6d7234de4ac9366e394af731d0ee45b28ff1474a5",
+    "response": {
+      "code": "688981",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200716,
+          95.0,
+          95.0,
+          80.0,
+          82.92,
+          552103902
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "300869",
+    "date": "20200824",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/300869?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20200824&begin=-2&end=-1&period=day",
+    "sha256": "77b8c0c5d1ce9012b0779fe3f13446533a95d257a3a94ce3e82809e0a881f641",
+    "response": {
+      "code": "300869",
+      "total": 1,
+      "begin": 0,
+      "end": 1,
+      "kline": [
+        [
+          20200824,
+          55.0,
+          308.0,
+          50.08,
+          118.0,
+          26440565
+        ]
+      ]
+    }
+  },
+  {
+    "market": "sz1",
+    "code": "002128",
+    "date": "20250506",
+    "url": "https://yunhq.sse.com.cn:32042/v1/sz1/dayk/002128?select=date%2Copen%2Chigh%2Clow%2Cclose%2Cvolume&date=20250506&begin=-2&end=-1&period=day",
+    "sha256": "fb253720a5c24d3add39483c601597a4bf591194d11c9c3e0326e1513de0f9f7",
+    "response": {
+      "code": "002128",
+      "total": 0,
+      "begin": 0,
+      "end": 0,
+      "kline": []
+    }
+  }
+]

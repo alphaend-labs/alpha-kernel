@@ -1,0 +1,139 @@
+paths:
+  shared_data_root: "${data_root}"
+  raw_dir: "${data_root}/raw"
+  processed_dir: "${data_root}/processed"
+  feature_dir: "${data_root}/features"
+  dataset_dir: "${data_root}/datasets"
+  report_dir: "${data_root}/reports"
+  output_dir: "${data_root}/outputs"
+
+data:
+  provider_uri: "${data_root}/qlib_data/cn_data"
+  market: "csi500"
+  freq: "day"
+  start_time: "2015-01-01"
+  end_time: "2025-12-31"
+  region: "cn"
+  rebuild_from_feature_panel_cache: false
+  source_feature_panel_path: null
+  source_feature_mapping_path: null
+  debug_small_sample: false
+  debug_start_time: "2024-01-01"
+  debug_end_time: "2024-06-30"
+  debug_max_instruments: 50
+
+features:
+  # input_type controls what goes into dataset.npz X:
+  # - alpha158: factor features alpha_001...alpha_158
+  # - raw_kline: original K-line channels for raw_kline_seq models
+  input_type: alpha158
+  factor_set: "alpha158"
+  include_close: true
+  feature_prefix: "alpha_"
+  raw_kline_cols: ["open", "low", "high", "close", "volume", "amount"]
+  raw_kline_fields:
+    open: "$open"
+    low: "$low"
+    high: "$high"
+    close: "$close"
+    volume: "$volume"
+    amount: "$amount"
+
+preprocess:
+  enabled: true
+  raw_kline_enabled: false
+  fill_missing: true
+  fill_method: "cross_section_median"
+  winsorize: true
+  winsorize_lower: 0.01
+  winsorize_upper: 0.99
+  standardize: true
+  standardize_method: "cross_section_zscore"
+  eps: 1.0e-12
+
+labels:
+  close_col: "close"
+  horizons: [1, 5, 10]
+  label_cols: ["label_1d", "label_5d", "label_10d"]
+  trade_delay: 1
+
+trading_filter:
+  enabled: true
+  flag_source: "reference"
+  drop_st: true
+  drop_suspended: true
+  drop_new_listing: true
+  min_listed_days: 60
+  drop_limit_up_down: true
+  limit_epsilon: 1.0e-6
+  strict_field_check: false
+  st_field_candidates: ["$is_st", "$st"]
+  suspended_field_candidates: ["$paused", "$suspend", "$is_paused"]
+  volume_field_candidates: ["$volume", "$vol"]
+  up_limit_field_candidates: ["$up_limit", "$limit_up"]
+  down_limit_field_candidates: ["$down_limit", "$limit_down"]
+
+reference:
+  enabled: true
+  instrument_format: "qlib"
+  highfreq_config_path: null
+  # 参考数据一律经 data_connector.get_dataset() 读取。不写 dataset_store = 直连下面的 ClickHouse；
+  # `--set reference.dataset_store=<目录>` = 只读 `model-bench dataset materialize` 物化的 parquet 库
+  # （可复现回测走这条；该键进 digest，不在共享配置里显式置 null）
+  clickhouse:
+    port: 8123
+    # 凭据不进仓库：用户名 / 密码放仓库根 .env（模板 .env.example），键名 CH_USERNAME / CH_PASSWORD，与上游数据仓库一致
+    user_env: "CH_USERNAME"
+    password_env: "CH_PASSWORD"
+    database: "quant_ods"
+  # 上游数据仓库表：instrument_daily_status_current / instrument_daily_bar_current / instrument_adj_factor_current
+  # 北交所 920 换码：join 前经 instrument_code_map_current（source=code_change）解析，输出仍用 qlib 镜像码
+  # 解析后遗留的 43/83/87 旧码必须为 0（require_legacy_bse_resolved，默认 true；
+  # reference / industry / market_cap 共用 reference.require_legacy_bse_resolved）
+  # require_legacy_bse_resolved: true
+  # 可交易 = has_bar AND NOT paused；open_raw/close_raw 与涨跌停价都是原始价；limit_exempt 日涨跌停价为 NULL。
+  # causal_open 模式需显式将 open_raw 加入 reference.columns；默认保持 legacy_close 兼容行为。
+  # fail-closed：参考表在窗口内零行 / 面板匹配率低于 min_match_ratio 直接报错（没有参考数据的行会被当成可交易）
+  # allow_empty_tables: false
+  # min_match_ratio: 1.0
+  join_daily_status: true
+  join_is_st: true
+  join_daily_bar: true      # close_raw：封板判定用原始收盘价
+  join_adj_factor: true     # 后复权因子 adj_factor（前复权按参考日现算：raw × f(t) / f(T)）
+  columns:
+    - "paused"
+    - "has_bar"
+    - "is_st"
+    - "high_limit"
+    - "low_limit"
+    - "pre_close"
+    - "limit_exempt"
+    - "close_raw"
+    - "adj_factor"
+
+dataset:
+  # layout controls the tensor structure saved in outputs.dataset_path:
+  # - single_asset: X [N, lookback, F], y [N, K]
+  # - cross_section: X [D, S, lookback, F], y [D, S, K], valid_mask [D, S]
+  layout: single_asset
+  lookback: 40
+  drop_nan_window: true
+  output_name: "alpha158_csi500_lookback40"
+  cross_section:
+    max_stocks: null
+    pad_value: 0.0
+
+split:
+  method: "time"
+  train_start: "2018-01-01"
+  train_end: "2022-12-31"
+  valid_start: "2023-01-01"
+  valid_end: "2023-12-31"
+  test_start: "2024-01-01"
+  test_end: "2025-12-31"
+
+outputs:
+  feature_panel_path: "${data_root}/features/alpha158_csi500.parquet"
+  feature_mapping_path: "${data_root}/features/alpha158_feature_mapping.json"
+  dataset_path: "${data_root}/datasets/alpha158_csi500_lookback40.npz"
+  report_path: "${data_root}/reports/data_check_report.txt"

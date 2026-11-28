@@ -1,0 +1,27 @@
+extends:
+  - ./daily_alpha158_tabular_csi500_1d_base.yaml
+
+experiment:
+  name: daily_alpha158_xgboost_csi500_1d
+  tags: [baseline, alpha158, xgboost, tabular, portfolio_v1]
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/xgboost
+
+train:
+  enabled: true
+  model:
+    name: xgboost
+    params:
+      objective: reg:squarederror
+      n_estimators: 500
+      learning_rate: 0.05
+      max_depth: 6
+      min_child_weight: 5
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_alpha: 0.0
+      reg_lambda: 1.0
+      tree_method: hist
+  tabular:
+    missing_policy: native

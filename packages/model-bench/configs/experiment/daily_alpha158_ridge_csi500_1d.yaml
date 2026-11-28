@@ -1,0 +1,22 @@
+extends:
+  - ./daily_alpha158_tabular_csi500_1d_base.yaml
+
+experiment:
+  name: daily_alpha158_ridge_csi500_1d
+  tags: [baseline, alpha158, ridge, tabular, portfolio_v1]
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/ridge
+
+train:
+  enabled: true
+  model:
+    name: ridge
+    params:
+      alpha: 1.0
+      solver: lsqr
+      tol: 1.0e-4
+      max_iter: 1000
+  tabular:
+    missing_policy: median
+    n_jobs: 1

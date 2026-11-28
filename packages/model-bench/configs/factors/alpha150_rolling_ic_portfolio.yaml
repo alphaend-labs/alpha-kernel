@@ -1,0 +1,11 @@
+# AlphaLoop alpha150 rolling Pearson IC-weighted factor-combination experiment.
+extends:
+  - ./alpha150_rolling_rankic_portfolio.yaml
+
+experiment:
+  name: alpha150_rolling_ic_portfolio
+
+factor_combination:
+  method: rolling_ic
+  composite_id: alpha150_rolling_ic
+  composite_name: Alpha150RollingIC

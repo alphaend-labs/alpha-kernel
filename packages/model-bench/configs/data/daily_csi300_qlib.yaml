@@ -1,0 +1,10 @@
+# CSI300 from Qlib only — no JoinQuant reference / ClickHouse required.
+# Output layout matches CSI500 base (not portfolio_v1).
+extends:
+  - daily_csi300.yaml
+
+trading_filter:
+  flag_source: qlib
+
+reference:
+  enabled: false

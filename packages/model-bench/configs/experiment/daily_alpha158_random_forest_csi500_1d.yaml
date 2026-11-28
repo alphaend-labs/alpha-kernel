@@ -1,0 +1,21 @@
+extends:
+  - ./daily_alpha158_tabular_csi500_1d_base.yaml
+
+experiment:
+  name: daily_alpha158_random_forest_csi500_1d
+  tags: [baseline, alpha158, random_forest, tabular, portfolio_v1]
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/random_forest
+
+train:
+  enabled: true
+  model:
+    name: random_forest
+    params:
+      n_estimators: 300
+      max_depth: 12
+      min_samples_leaf: 20
+      max_features: 0.8
+  tabular:
+    missing_policy: median

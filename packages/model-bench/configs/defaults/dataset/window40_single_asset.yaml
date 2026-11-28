@@ -1,0 +1,7 @@
+dataset:
+  layout: single_asset
+  lookback: 40
+  drop_nan_window: true
+  cross_section:
+    max_stocks: null
+    pad_value: 0.0

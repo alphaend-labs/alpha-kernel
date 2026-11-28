@@ -1,0 +1,10 @@
+extends:
+  - ./daily_alpha158_fedformer_1d.yaml
+
+experiment:
+  name: daily_alpha158_loss_mae_fedformer_1d
+
+train:
+  loss:
+    name: mae
+  primary_metric: mae

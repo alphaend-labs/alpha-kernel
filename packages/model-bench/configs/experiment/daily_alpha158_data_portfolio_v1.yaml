@@ -1,0 +1,34 @@
+extends:
+  - ../config.yaml
+
+experiment:
+  name: daily_alpha158_data_portfolio_v1
+  tags: [alpha158, data, portfolio_v1]
+
+runtime:
+  seed: 42
+  log_level: INFO
+  device: cpu
+  stage: data
+
+artifacts:
+  root_dir: ${data_root}/checkpoints
+  run_name: null
+  save_resolved_config: true
+
+dataset:
+  lookback: 40
+  drop_nan_window: true
+  output_name: alpha158_csi500_lookback40_portfolio_v1
+
+outputs:
+  feature_panel_path: "${data_root}/features/alpha158_csi500_portfolio_v1.parquet"
+  feature_mapping_path: "${data_root}/features/alpha158_feature_mapping_portfolio_v1.json"
+  dataset_path: "${data_root}/datasets/alpha158_csi500_lookback40_portfolio_v1.npz"
+  report_path: "${data_root}/reports/alpha158_data_check_report_portfolio_v1.txt"
+
+train:
+  enabled: false
+
+eval:
+  enabled: false

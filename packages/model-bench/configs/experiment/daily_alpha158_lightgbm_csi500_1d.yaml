@@ -1,0 +1,28 @@
+extends:
+  - ./daily_alpha158_tabular_csi500_1d_base.yaml
+
+experiment:
+  name: daily_alpha158_lightgbm_csi500_1d
+  tags: [baseline, alpha158, lightgbm, tabular, portfolio_v1]
+
+artifacts:
+  root_dir: ${data_root}/checkpoints/lightgbm
+
+train:
+  enabled: true
+  model:
+    name: lightgbm
+    params:
+      objective: regression
+      n_estimators: 500
+      learning_rate: 0.05
+      num_leaves: 63
+      max_depth: -1
+      min_child_samples: 20
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_alpha: 0.0
+      reg_lambda: 1.0
+      verbosity: -1
+  tabular:
+    missing_policy: native

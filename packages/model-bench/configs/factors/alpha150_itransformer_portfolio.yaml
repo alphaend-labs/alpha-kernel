@@ -1,0 +1,153 @@
+# AlphaLoop Alpha150 leakage-safe iTransformer nonlinear combination baseline.
+
+experiment:
+  name: alpha150_itransformer_portfolio
+  tags: [alpha150, factor_combination, itransformer, portfolio_v1]
+
+runtime:
+  seed: 42
+  log_level: INFO
+  device: cuda:0
+  stage: train
+
+data:
+  matrix_start_date: "2016-01-01"
+  execution_end_date: "2025-12-31"
+
+dataset:
+  layout: single_asset
+  lookback: 40
+  drop_nan_window: true
+  split:
+    train_start: "2016-01-01"
+    train_end: "2019-12-31"
+    valid_start: "2020-01-01"
+    valid_end: "2021-12-31"
+    test_start: "2022-01-01"
+    test_end: "2025-12-26"
+
+outputs:
+  dataset_path: ${data_root}/factors/datasets/alpha150_itransformer/alpha150_csi300_lookback40_neutral.npz
+
+factor_combination:
+  method: itransformer
+  normalization: qlib_cs_rank
+  missing_policy: neutral
+  min_available_components: 1
+  composite_id: alpha150_itransformer
+  composite_name: Alpha150ITransformer
+  training:
+    target_col: label_1d
+    target_transform: qlib_cs_rank
+    purge_dates: 2
+    min_factor_coverage: 0.05
+
+train:
+  enabled: true
+  backend: pytorch
+  model:
+    name: alpha150_itransformer
+    module_path: model_bench.models.itransformer
+    family: window_seq
+    build_fn: build_model
+    input_key: X
+    target_key: y
+    output_dim: 1
+    task_type: regression
+    params:
+      d_model: 128
+      n_heads: 8
+      e_layers: 3
+      d_ff: 256
+      dropout: 0.1
+      activation: gelu
+      norm_first: false
+      head_dropout: 0.0
+  loss:
+    name: ic_mse
+    ic_weight: 1.0
+    mse_weight: 0.1
+    min_group_size: 30
+  metric:
+    names: [ic, mse, mae, rmse]
+  # With by_datetime the sampler emits one complete daily cross-section per batch.
+  batch_size: 256
+  batch_mode: by_datetime
+  num_workers: 4
+  prefetch_factor: 2
+  persistent_workers: true
+  pin_memory: true
+  shuffle_train: true
+  lazy_load_dataset: true
+  progress_log_interval: 100
+  max_epochs: 50
+  patience: 7
+  primary_metric: loss
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  amp: true
+  optimizer:
+    name: adam
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+  scheduler:
+    name: none
+
+backtest:
+  horizon: 1d
+  strategy_mode: long_only
+  construction:
+    method: qlib_topk_drop
+    top_k: 50
+    drop_n: 5
+    rebalance_every_n_days: 1
+    weighting: equal
+    buffer: 0
+    min_trade_threshold: 0.0
+    drop_st: false
+    risk_degree: 0.95
+    signal_stability:
+      enabled: false
+      penalty_strength: 0.0
+    signal_diagnostics:
+      enabled: true
+  execution:
+    trade_delay: 1
+    entry_price: open
+    non_tradable_action: carry
+    fill_model: full
+    max_fill_ratio: 1.0
+    missing_return_policy: zero
+    trade_unit: 100.0
+    limit_trade_mode: all_trades
+  costs:
+    commission_bps: 0.0
+    slippage_bps: 0.0
+    buy_cost_bps: 5.0
+    sell_cost_bps: 15.0
+    min_cost: 5.0
+  benchmark:
+    provider_uri: ${data_root}/qlib_data/cn_data
+    region: cn
+    instrument: SH000300
+  account:
+    initial_cash: 100000000.0
+
+metrics:
+  portfolio:
+    - benchmark_annualized_return
+    - top_annualized_return
+    - top_annualized_volatility
+    - top_sharpe
+    - top_max_drawdown
+    - top_annualized_excess_return
+    - top_tracking_error
+    - top_information_ratio
+    - top_win_rate
+    - top_turnover
+
+artifacts:
+  root_dir: ${data_root}/factors/runs/factor_combination
+  run_name: null
+  save_resolved_config: true

@@ -1,0 +1,16 @@
+extends:
+  - sequence_regression.yaml
+
+train:
+  model:
+    name: fedformer_small
+    module_path: model_bench.models.fedformer
+    params:
+      d_model: 128
+      e_layers: 3
+      d_ff: 256
+      dropout: 0.05
+      activation: gelu
+      moving_avg: 25
+      max_modes: 16
+      head_dropout: 0.0

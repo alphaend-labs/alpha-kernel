@@ -1,0 +1,8 @@
+paths:
+  shared_data_root: "${data_root}"
+  raw_dir: "${data_root}/raw"
+  processed_dir: "${data_root}/processed"
+  feature_dir: "${data_root}/features"
+  dataset_dir: "${data_root}/datasets"
+  report_dir: "${data_root}/reports"
+  output_dir: "${data_root}/outputs"

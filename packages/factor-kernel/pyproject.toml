@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=84.1.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "factor-kernel"
+version = "0.1.0"
+description = "Shared factor computation, evaluation and backtest kernel (operators, qlib data access, layered/portfolio backtests)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "src/factor_kernel/data/factor_sources/LICENSE-DolphinDBModules", "src/factor_kernel/data/factor_sources/THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.11.5,<3.13"
+dependencies = [
+    "jsonschema>=4.20",
+    "matplotlib>=3.11.1",
+    "numpy>=1.26",
+    # pandas 3 turns on copy-on-write: arrays taken from a frame become
+    # read-only, and the in-place numeric paths (neutralization, the matrix
+    # materializers, causal_open) fail with "output array is read-only".
+    # The per-package wheel CI job installs from this list, so it catches a
+    # bound that is wider than what the kernel supports.
+    "pandas>=2.3,<3",
+    "pyarrow>=23.0.1",
+    "pyqlib>=0.9.7",
+    "protobuf>=5.29.6,<6",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+# Only required by factor_kernel.factors.sparse_linear (Lasso) and
+# tree_boosting (XGBoost) combination strategies; both modules import these
+# lazily with a clear ImportError, so consumers that never call them (e.g.
+# AlphaLoop's git-subdirectory dependency on this package) are not forced to
+# install ~125MB of xgboost + scikit-learn. model_bench depends on
+# factor-kernel[combination] since its alpha150 lasso/xgboost runners use it.
+combination = [
+    "scikit-learn>=1.6,<2",
+    "xgboost>=3.0,<4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"factor_kernel.registry" = ["*.yaml"]
+"factor_kernel.artifact_schemas" = ["*.json"]
+"factor_kernel.data" = ["factor_sources/*"]

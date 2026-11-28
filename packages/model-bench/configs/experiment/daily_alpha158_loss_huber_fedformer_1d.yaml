@@ -1,0 +1,10 @@
+extends:
+  - ./daily_alpha158_fedformer_1d.yaml
+
+experiment:
+  name: daily_alpha158_loss_huber_fedformer_1d
+
+train:
+  loss:
+    name: huber
+  primary_metric: loss

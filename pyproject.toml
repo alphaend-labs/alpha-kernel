@@ -1,0 +1,84 @@
+# Virtual uv workspace root (internal #435): no [project] here. `uv sync` installs every
+# member under packages/, including the `model-bench` console script.
+# This file holds only what spans the workspace: the dev tools and the
+# pytest / coverage / ruff settings.
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.6.2",
+    "pytest>=9.1.1",
+    "pytest-cov>=6.0",
+    "ruff>=0.16.2",
+]
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "packages/model-bench/tests",
+    "packages/factor-kernel/tests",
+    "packages/data-connector/tests",
+]
+# All three sources, not just model-bench's: an editable install baked into a shared
+# virtualenv points `factor_kernel`/`data_connector` at whichever checkout ran
+# `uv sync`. Without these entries a worktree run would silently test that
+# checkout's kernel against this worktree's `model_bench`.
+pythonpath = [
+    "packages/factor-kernel/src",
+    "packages/data-connector/src",
+    "packages/model-bench/src",
+]
+markers = [
+    # Ties a test to a contract in specs/. Every `status: active` spec must be
+    # claimed by at least one marked test; enforced by packages/model-bench/tests/test_spec_registry.py.
+    "spec(spec_id): the specs/ contract this test verifies, e.g. spec('SPEC-0001')",
+]
+
+[tool.coverage.run]
+# relative_files is required by the coverage-comment CI action so that paths
+# recorded on the runner match the repo layout.
+relative_files = true
+source = ["model_bench", "factor_kernel"]
+omit = [
+    "*/models/*/vendor/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = [
+    "packages/model-bench/src",
+    "packages/model-bench/tests",
+    "packages/factor-kernel/src",
+    "packages/factor-kernel/tests",
+    "packages/data-connector/src",
+    "packages/data-connector/tests",
+]
+exclude = [
+    "packages/model-bench/src/model_bench/models/patchtst/vendor",
+    "packages/model-bench/src/model_bench/models/kronos/vendor",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "B",
+    "UP",
+]
+ignore = [
+    "E501",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["model_bench", "factor_kernel", "data_connector"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
