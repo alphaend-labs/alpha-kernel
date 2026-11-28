@@ -75,7 +75,8 @@ git commit -s -m "Your message"
 The line certifies that you wrote the change, or otherwise have the right to submit
 it under this project's license. To sign commits you already made, run
 `git rebase --signoff main` and force-push the branch. CI checks every commit of a
-pull request for the sign-off.
+pull request for the sign-off, using the check as it is on the base branch;
+Dependabot's pull requests are exempt.
 
 ## License
 

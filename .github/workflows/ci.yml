@@ -86,23 +86,6 @@ jobs:
   # venv (resolving the declared ranges fresh) and runs that package's tests
   # against the installed copy. One job, run in sequence, to keep Actions
   # minutes down.
-  dco:
-    name: DCO sign-off
-    # Enforced on the public repository only; see CONTRIBUTING.md.
-    if: github.event_name == 'pull_request' && github.repository == 'alphaend-labs/alpha-kernel'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
-
-      - name: Every commit carries a Signed-off-by from its author
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: scripts/ci/check_dco.sh "$BASE" "$HEAD"
-
   package-wheels:
     name: Package wheels
     runs-on: ubuntu-latest

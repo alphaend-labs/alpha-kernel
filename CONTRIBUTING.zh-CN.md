@@ -49,7 +49,7 @@ uv run ruff check . && uv run ruff format --check .
 git commit -s -m "Your message"
 ```
 
-这一行表示改动是你写的，或者你有权按本项目的许可证提交它。给已经做好的提交补签，运行 `git rebase --signoff main` 后强推分支。CI 会检查 pull request 里的每个提交是否都已签署。
+这一行表示改动是你写的，或者你有权按本项目的许可证提交它。给已经做好的提交补签，运行 `git rebase --signoff main` 后强推分支。CI 会按目标分支上的检查规则，检查 pull request 里的每个提交是否都已签署；Dependabot 的 pull request 除外。
 
 ## 许可证
 

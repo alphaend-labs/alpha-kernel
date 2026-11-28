@@ -1,0 +1,42 @@
+name: DCO
+
+# pull_request_target runs this workflow and scripts/ci/check_dco.sh as they
+# are on the base branch, so a pull request cannot change the check that judges
+# it. The pull request's commits are only fetched and read with git log; nothing
+# from them is checked out or run. See CONTRIBUTING.md.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dco-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: DCO sign-off
+    # Dependabot cannot sign off. GitHub sets the pull request's author, so a
+    # contributor cannot claim this exemption.
+    if: >-
+      github.repository == 'alphaend-labs/alpha-kernel'
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+
+      - name: Fetch the pull request's commits
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "+refs/pull/${PR}/head:refs/remotes/pull/head"
+
+      - name: Every commit carries a Signed-off-by from its author
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: scripts/ci/check_dco.sh "$BASE" "$HEAD"
