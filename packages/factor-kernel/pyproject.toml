@@ -19,7 +19,7 @@ dependencies = [
     # materializers, causal_open) fail with "output array is read-only".
     # The per-package wheel CI job installs from this list, so it catches a
     # bound that is wider than what the kernel supports.
-    "pandas>=2.3,<3",
+    "pandas>=3.1.1,<4",
     "pyarrow>=23.0.1",
     "pyqlib>=0.9.7",
     "protobuf>=5.29.6,<6",

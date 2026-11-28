@@ -20,7 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 # get_dataset() and the connectors shape pandas frames and stamp parquet files.
 connectors = [
-    "pandas>=2.3",
+    "pandas>=3.1.1",
     "pyarrow>=15",
 ]
 clickhouse = [
