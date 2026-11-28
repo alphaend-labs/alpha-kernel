@@ -7,16 +7,16 @@ Only ``factor_kernel.api`` is imported from the kernel (guarded by
     echo "9a1e920e23151949cf08b93fa84341bf39f05d6dfa1fb6c085bd62a22482d878  qlib_bin.tar.gz" | sha256sum -c -
     mkdir -p ~/.qlib/qlib_data/cn_data
     tar -zxf qlib_bin.tar.gz -C ~/.qlib/qlib_data/cn_data --strip-components=1
-    python packages/factor-kernel/examples/quickstart.py --provider-uri ~/.qlib/qlib_data/cn_data
+    uv run python packages/factor-kernel/examples/quickstart.py --provider-uri ~/.qlib/qlib_data/cn_data
 
 The data is the community-maintained Qlib CN mirror (chenditc/investment_data),
 pinned to the 2026-11-22 release and its sha256 so the run is reproducible; the
 mirror is rebuilt daily and keeps every dated release. ``releases/latest``
 gives fresher data, but then the numbers move with it. The default window is
 CSI300, 2023-01 to 2025-12.
-The official Qlib CN dataset (``python -m qlib.run.get_data qlib_data ...``)
-stops on 2020-09-25; with it pass e.g. ``--start 2018-01-01 --train-end
-2019-06-30 --end 2020-06-30``.
+The official Qlib CN dataset (``uv run python -m qlib.run.get_data qlib_data
+...``) stops on 2020-09-25; with it pass e.g. ``--start 2018-01-01
+--train-end 2019-06-30 --end 2020-06-30``.
 
 Steps:
 

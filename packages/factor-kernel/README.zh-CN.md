@@ -40,10 +40,10 @@ wget https://github.com/chenditc/investment_data/releases/download/2026-11-22/ql
 echo "9a1e920e23151949cf08b93fa84341bf39f05d6dfa1fb6c085bd62a22482d878  qlib_bin.tar.gz" | sha256sum -c -
 mkdir -p ~/.qlib/qlib_data/cn_data
 tar -zxf qlib_bin.tar.gz -C ~/.qlib/qlib_data/cn_data --strip-components=1
-python packages/factor-kernel/examples/quickstart.py --provider-uri ~/.qlib/qlib_data/cn_data
+uv run python packages/factor-kernel/examples/quickstart.py --provider-uri ~/.qlib/qlib_data/cn_data
 ```
 
-数据用的是社区维护的 Qlib CN 镜像（[chenditc/investment_data](https://github.com/chenditc/investment_data)）。镜像每天重建，但每个日期的 release 都保留着；这里固定到 2026-11-22 这个 release，并用 GitHub 给出的 sha256 校验，这样同样的命令能复现同样的结果。把地址换成 `releases/latest/download/qlib_bin.tar.gz` 可以拿到最新数据，结果会随之变化。默认区间是 CSI300 2023-01 至 2025-12，训练段到 2024 年底。macOS 没有 `sha256sum` 时用 `shasum -a 256 -c -`。官方 Qlib CN 数据（`python -m qlib.run.get_data qlib_data ...`）只到 2020-09-25，用它时要传更早的区间，例如 `--start 2018-01-01 --train-end 2019-06-30 --end 2020-06-30`。
+数据用的是社区维护的 Qlib CN 镜像（[chenditc/investment_data](https://github.com/chenditc/investment_data)）。镜像每天重建，但每个日期的 release 都保留着；这里固定到 2026-11-22 这个 release，并用 GitHub 给出的 sha256 校验，这样同样的命令能复现同样的结果。把地址换成 `releases/latest/download/qlib_bin.tar.gz` 可以拿到最新数据，结果会随之变化。默认区间是 CSI300 2023-01 至 2025-12，训练段到 2024 年底。macOS 没有 `sha256sum` 时用 `shasum -a 256 -c -`。官方 Qlib CN 数据（`uv run python -m qlib.run.get_data qlib_data ...`）只到 2020-09-25，用它时要传更早的区间，例如 `--start 2018-01-01 --train-end 2019-06-30 --end 2020-06-30`。
 
 这个例子演示的是数据怎么流过 kernel，不是一个能赚钱的策略：只有五个价量因子加一个线性组合。
 
