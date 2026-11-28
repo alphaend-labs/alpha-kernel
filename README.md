@@ -55,12 +55,16 @@ uv sync --extra highfreq
 
 ## Quick Start
 
+The [factor-kernel quickstart](packages/factor-kernel/README.md) is the entry point that runs on public data alone. The `model-bench` commands below also need point-in-time reference data (trading status, ST flags, raw prices and adjustment factors) on top of a Qlib data directory: either the upstream warehouse's ClickHouse tables (`CH_HOST` / `CH_USERNAME` / `CH_PASSWORD` in `.env`, see `.env.example`, and `uv sync --extra highfreq`), or a parquet store materialized from them with `model-bench dataset materialize` and selected with `--set reference.dataset_store=...` (see [the data guide](docs/guides/data_usage.md)). The Qlib-only path (`packages/model-bench/configs/data/daily_csi300_qlib.yaml`, `trading_filter.flag_source=qlib`) does not run on public data yet (#2).
+
 Unified config-driven entrypoint. Configs write machine-specific locations as `${data_root}/...` and ship no default root, so set one first (or pass `--set paths.data_root=...`; see SPEC-0001):
 
 ```bash
 export ALPHA_KERNEL_DATA_ROOT=/path/to/your/data   # qlib_data/, features/, datasets/, ... live under it
 uv run model-bench --config packages/model-bench/configs/experiment/daily_alpha158_patchtst_1d.yaml --stage pipeline
 ```
+
+This experiment leaves `train.enabled` and `eval.enabled` off, so `pipeline` runs only the data stage until you turn them on with `--set`. Its training is set up for a CUDA GPU (`runtime.device=cuda:5`, AMP on); pass `--set runtime.device=...` (`cuda:0`, `mps`, `cpu`) for your machine.
 
 New comparable experiments should compose a profile and model default:
 
@@ -70,6 +74,8 @@ uv run model-bench \
   --stage pipeline
 ```
 
+This one trains and evaluates, on a CUDA GPU by default (`runtime.device=cuda:0`, AMP on). Its `portfolio_v1` evaluation reads the feature panel written by the data stage.
+
 The profile fixes data, labels, splits and evaluation semantics; the experiment selects the model and runtime settings. See [`packages/model-bench/configs/README.md`](packages/model-bench/configs/README.md) for the locking rules.
 
 Data-only pipeline is still available:
@@ -78,11 +84,15 @@ Data-only pipeline is still available:
 uv run python -m model_bench.data.dataset --config packages/model-bench/configs/config.yaml
 ```
 
+It needs no GPU, but reads the same reference data.
+
 For the current holdings-based `portfolio_v1` backtest flow, a dedicated data config is also available:
 
 ```bash
 uv run model-bench --config packages/model-bench/configs/experiment/daily_alpha158_data_portfolio_v1.yaml --stage data
 ```
+
+It runs on CPU and reads the same reference data.
 
 ## Layout
 

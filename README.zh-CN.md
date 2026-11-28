@@ -55,12 +55,16 @@ uv sync --extra highfreq
 
 ## 快速开始
 
+只靠公开数据就能跑通的入口是 [factor-kernel quickstart](packages/factor-kernel/README.zh-CN.md)。下面的 `model-bench` 命令除了 Qlib 数据目录，还需要时点参考数据（交易状态、ST 标记、原始价格和复权因子）：要么读上游数据仓库的 ClickHouse 表（在 `.env` 里写 `CH_HOST` / `CH_USERNAME` / `CH_PASSWORD`，见 `.env.example`，并执行 `uv sync --extra highfreq`），要么读用 `model-bench dataset materialize` 从这些表物化出来的 parquet 库，用 `--set reference.dataset_store=...` 指定（见[数据指南](docs/guides/data_usage.zh-CN.md)）。只用 Qlib 的路径（`packages/model-bench/configs/data/daily_csi300_qlib.yaml`，`trading_filter.flag_source=qlib`）目前还不能在公开数据上跑通（ISSUE_TBD）。
+
 统一的配置驱动入口。配置里与机器相关的位置写成 `${data_root}/...`，不带默认根目录，所以先设置一个（或者传 `--set paths.data_root=...`，见 SPEC-0001）：
 
 ```bash
 export ALPHA_KERNEL_DATA_ROOT=/path/to/your/data   # qlib_data/, features/, datasets/, ... live under it
 uv run model-bench --config packages/model-bench/configs/experiment/daily_alpha158_patchtst_1d.yaml --stage pipeline
 ```
+
+这个实验没有打开 `train.enabled` 和 `eval.enabled`，所以在用 `--set` 打开之前，`pipeline` 只跑数据阶段。它的训练按 CUDA GPU 配置（`runtime.device=cuda:5`，开 AMP），在自己的机器上用 `--set runtime.device=...`（`cuda:0`、`mps`、`cpu`）改掉。
 
 新的可对比实验应当由一个 profile 和一个模型默认配置组合而成：
 
@@ -70,6 +74,8 @@ uv run model-bench \
   --stage pipeline
 ```
 
+这个实验会训练并评测，默认用 CUDA GPU（`runtime.device=cuda:0`，开 AMP）。它的 `portfolio_v1` 评测读数据阶段写出的特征面板。
+
 profile 固定数据、标签、切分和评测语义；experiment 选择模型和运行时设置。锁定规则见 [`packages/model-bench/configs/README.zh-CN.md`](packages/model-bench/configs/README.zh-CN.md)。
 
 仍可以只跑数据流程：
@@ -78,11 +84,15 @@ profile 固定数据、标签、切分和评测语义；experiment 选择模型�
 uv run python -m model_bench.data.dataset --config packages/model-bench/configs/config.yaml
 ```
 
+它不需要 GPU，但同样要读参考数据。
+
 当前基于持仓的 `portfolio_v1` 回测流程也有一份专用的数据配置：
 
 ```bash
 uv run model-bench --config packages/model-bench/configs/experiment/daily_alpha158_data_portfolio_v1.yaml --stage data
 ```
+
+它在 CPU 上运行，同样要读参考数据。
 
 ## 目录结构
 
