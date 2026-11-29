@@ -78,10 +78,10 @@ uv run model-bench \
 
 profile 固定数据、标签、切分和评测语义；experiment 选择模型和运行时设置。锁定规则见 [`packages/model-bench/configs/README.zh-CN.md`](packages/model-bench/configs/README.zh-CN.md)。
 
-仍可以只跑数据流程：
+只跑基础配置的数据阶段：
 
 ```bash
-uv run python -m model_bench.data.dataset --config packages/model-bench/configs/config.yaml
+uv run model-bench --config packages/model-bench/configs/config.yaml --stage data
 ```
 
 它不需要 GPU，但同样要读参考数据。

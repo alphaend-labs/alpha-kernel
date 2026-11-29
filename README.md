@@ -78,10 +78,10 @@ This one trains and evaluates, on a CUDA GPU by default (`runtime.device=cuda:0`
 
 The profile fixes data, labels, splits and evaluation semantics; the experiment selects the model and runtime settings. See [`packages/model-bench/configs/README.md`](packages/model-bench/configs/README.md) for the locking rules.
 
-Data-only pipeline is still available:
+To run only the data stage of the base config:
 
 ```bash
-uv run python -m model_bench.data.dataset --config packages/model-bench/configs/config.yaml
+uv run model-bench --config packages/model-bench/configs/config.yaml --stage data
 ```
 
 It needs no GPU, but reads the same reference data.
