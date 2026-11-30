@@ -26,6 +26,13 @@ updates:
       # torch bumps change training/backtest numerics and can't be validated by
       # the unit-test CI; upgrade it by hand.
       - dependency-name: "torch"
+      # pandas 3 changes string dtypes and copy semantics, and the code is not
+      # ported yet (every member caps pandas<3). The migration is its own piece
+      # of work, not a Dependabot bump; pandas 2 minor and patch releases still
+      # come through.
+      - dependency-name: "pandas"
+        update-types:
+          - "version-update:semver-major"
 
   # GitHub Actions used in workflows. One grouped PR instead of one per action.
   - package-ecosystem: github-actions
