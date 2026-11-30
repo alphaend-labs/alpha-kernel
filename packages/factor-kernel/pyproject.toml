@@ -20,7 +20,7 @@ dependencies = [
     # The per-package wheel CI job installs from this list, so it catches a
     # bound that is wider than what the kernel supports.
     "pandas>=2.3,<3",
-    "pyarrow>=23.0.1",
+    "pyarrow>=26.0.1",
     "pyqlib>=0.9.7",
     "protobuf>=5.29.6,<6",
     "PyYAML>=6.0",

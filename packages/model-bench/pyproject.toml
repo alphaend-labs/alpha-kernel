@@ -30,7 +30,7 @@ dependencies = [
 
 [project.optional-dependencies]
 highfreq = [
-    "clickhouse-connect>=1.7.0",
+    "clickhouse-connect>=1.13.0",
 ]
 
 [project.scripts]

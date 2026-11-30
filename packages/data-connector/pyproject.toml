@@ -21,7 +21,7 @@ dependencies = [
 # get_dataset() and the connectors shape pandas frames and stamp parquet files.
 connectors = [
     "pandas>=2.3,<3",
-    "pyarrow>=15",
+    "pyarrow>=26.0.1",
 ]
 clickhouse = [
     "data-connector[connectors]",
