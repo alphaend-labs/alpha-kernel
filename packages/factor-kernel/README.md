@@ -40,10 +40,10 @@ wget https://github.com/chenditc/investment_data/releases/download/2026-11-22/ql
 echo "9a1e920e23151949cf08b93fa84341bf39f05d6dfa1fb6c085bd62a22482d878  qlib_bin.tar.gz" | sha256sum -c -
 mkdir -p ~/.qlib/qlib_data/cn_data
 tar -zxf qlib_bin.tar.gz -C ~/.qlib/qlib_data/cn_data --strip-components=1
-python packages/factor-kernel/examples/quickstart.py --provider-uri ~/.qlib/qlib_data/cn_data
+uv run python packages/factor-kernel/examples/quickstart.py --provider-uri ~/.qlib/qlib_data/cn_data
 ```
 
-The data is the community-maintained Qlib CN mirror ([chenditc/investment_data](https://github.com/chenditc/investment_data)). The mirror is rebuilt daily, but every dated release is kept; the command pins the 2026-11-22 release and checks it against the sha256 GitHub publishes, so the same command reproduces the same result. Replace the URL with `releases/latest/download/qlib_bin.tar.gz` to get the latest data; the results change with it. The default window is CSI300 from 2023-01 to 2025-12, with training up to the end of 2024. On macOS without `sha256sum`, use `shasum -a 256 -c -`. The official Qlib CN data (`python -m qlib.run.get_data qlib_data ...`) ends on 2020-09-25; with it, pass an earlier window, for example `--start 2018-01-01 --train-end 2019-06-30 --end 2020-06-30`.
+The data is the community-maintained Qlib CN mirror ([chenditc/investment_data](https://github.com/chenditc/investment_data)). The mirror is rebuilt daily, but every dated release is kept; the command pins the 2026-11-22 release and checks it against the sha256 GitHub publishes, so the same command reproduces the same result. Replace the URL with `releases/latest/download/qlib_bin.tar.gz` to get the latest data; the results change with it. The default window is CSI300 from 2023-01 to 2025-12, with training up to the end of 2024. On macOS without `sha256sum`, use `shasum -a 256 -c -`. The official Qlib CN data (`uv run python -m qlib.run.get_data qlib_data ...`) ends on 2020-09-25; with it, pass an earlier window, for example `--start 2018-01-01 --train-end 2019-06-30 --end 2020-06-30`.
 
 The example shows how data flows through the kernel; it is not a profitable strategy: just five price-volume factors and a linear combination.
 
