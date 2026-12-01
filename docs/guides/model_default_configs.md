@@ -29,3 +29,19 @@ The default layers cover the models used by the existing daily comparisons:
 Historical experiment files remain unchanged. New experiments should extend a
 semantic data/profile layer and one model layer, then override only deliberate
 experiment metadata or runtime settings.
+
+## PatchTST compressed head
+
+Extend the PatchTST model layer and add this override to use the A3 architecture
+from the four-seed ablation. The head applies a shared linear projection and GELU
+to reduce each feature's patch representation to eight values, then feeds their
+concatenation to the existing MLP. The `revin` switch is independent of the head.
+`compressed_mlp` uses a different head checkpoint layout from `mlp` and `linear`.
+
+```yaml
+train:
+  model:
+    params:
+      revin: false
+      projection_type: compressed_mlp
+```

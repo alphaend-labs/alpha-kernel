@@ -58,9 +58,23 @@ class PatchTSTStockHeadModel(nn.Module):
 
         if self.projection_type == "linear":
             self.head = nn.Linear(self.latent_dim, self.output_dim)
-        elif self.projection_type == "mlp":
+        elif self.projection_type in {"mlp", "compressed_mlp"}:
+            input_dim = self.latent_dim
+            layers: list[nn.Module] = []
+            if self.projection_type == "compressed_mlp":
+                width = 8
+                layers.extend(
+                    [
+                        nn.Unflatten(-1, (self.encoder.n_vars, self.encoder.head_nf)),
+                        nn.Linear(self.encoder.head_nf, width),
+                        nn.GELU(),
+                        nn.Flatten(1),
+                    ]
+                )
+                input_dim = self.encoder.n_vars * width
             self.head = nn.Sequential(
-                nn.Linear(self.latent_dim, int(projection_hidden_dim)),
+                *layers,
+                nn.Linear(input_dim, int(projection_hidden_dim)),
                 nn.GELU(),
                 nn.Dropout(float(projection_dropout)),
                 nn.Linear(int(projection_hidden_dim), self.output_dim),
@@ -68,7 +82,7 @@ class PatchTSTStockHeadModel(nn.Module):
         else:
             raise ValueError(
                 "Unsupported PatchTST projection_type: "
-                f"{projection_type!r}. Expected 'linear' or 'mlp'."
+                f"{projection_type!r}. Expected 'linear', 'mlp', or 'compressed_mlp'."
             )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

@@ -23,3 +23,17 @@
 - `multi_task_baseline.yaml`
 
 历史实验文件保持不变。新实验应当继承一个语义数据 / profile 层和一个模型层，然后只覆盖有意设置的实验元数据或运行时设置。
+
+## PatchTST 压缩预测头
+
+继承 PatchTST 模型层并添加下列覆盖项，即可使用四种子消融实验中的 A3 结构。预测头通过共享线性层和 GELU
+将每列特征的 patch 表示压缩为 8 个值，再拼接后送入原有 MLP。`revin` 开关独立于预测头。
+`compressed_mlp` 的预测头检查点结构与 `mlp`、`linear` 不同。
+
+```yaml
+train:
+  model:
+    params:
+      revin: false
+      projection_type: compressed_mlp
+```
