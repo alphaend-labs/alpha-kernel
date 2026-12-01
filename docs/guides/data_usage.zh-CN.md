@@ -254,9 +254,9 @@ python -m model_bench.data.data_check --config packages/model-bench/configs/conf
 
 流水线会尝试从 Qlib 读取过滤字段并执行：
 - `drop_st`：剔除 ST 样本
-- `drop_suspended`：剔除停牌样本（优先用停牌字段，缺失时回退 volume=0）
+- `drop_suspended`：剔除停牌样本（优先用停牌字段，缺失时回退为成交量为 0 或缺失）
 - `drop_new_listing`：剔除上市不足 `min_listed_days` 的样本
-- `drop_limit_up_down`：剔除涨跌停样本（基于 `up_limit/down_limit` 与 close 比较）
+- `drop_limit_up_down`：剔除涨跌停样本。涨跌停字段按原始（不复权）交易所价格读，和 reference 路径同一口径。Qlib 的 `$close` 是复权价，所以先除以复权因子（`factor_field_candidates`，默认 `$factor`），再把两边都四舍五入到分，然后按 `limit_epsilon` 比较，因为 Qlib 以 float32 存价格。有涨跌停字段却没有复权因子字段时直接报错。
 
 若你的 Qlib 字段名与默认候选不一致，请在 `*_field_candidates` 中补充；将
 `strict_field_check=true` 可强制缺字段时报错。

@@ -283,28 +283,51 @@ def _load_tradability_flags_from_qlib(
 
     up_col = up_limit_field.lstrip("$") if up_limit_field else None
     down_col = down_limit_field.lstrip("$") if down_limit_field else None
+    factor_field = None
+    limit_close_source = None
     if up_col and down_col and up_col in raw.columns and down_col in raw.columns:
-        close_col = "close"
-        if close_col not in raw.columns:
-            close_raw = d_api.features(
+        # Limit prices are raw exchange prices, as on the reference path. Qlib's $close is
+        # adjusted (raw * $factor), so un-adjust it before comparing; never compare the
+        # adjusted close with the limits directly.
+        factor_field = _pick_available_field(
+            d_api=d_api,
+            instruments=instruments,
+            start_time=start_time,
+            end_time=end_time,
+            freq=freq,
+            candidates=config.get("factor_field_candidates", ["$factor"]),
+        )
+        if not factor_field:
+            raise ValueError(
+                "Limit-up/down test needs a raw-price close: qlib's $close is adjusted, and no "
+                "adjustment factor field was found (trading_filter.factor_field_candidates). "
+                "Limit prices must not be compared with the adjusted close."
+            )
+        price = _normalize_qlib_frame(
+            d_api.features(
                 instruments=instruments,
-                fields=["$close"],
+                fields=["$close", factor_field],
                 start_time=start_time,
                 end_time=end_time,
                 freq=freq,
             )
-            close_raw = _normalize_qlib_frame(close_raw)
-            close_col_name = [col for col in close_raw.columns if "close" in col.lower()][0]
-            close_raw = close_raw.rename(columns={close_col_name: "close"})
-            raw = raw.merge(
-                close_raw[["datetime", "instrument", "close"]],
-                how="left",
-                on=["datetime", "instrument"],
-                validate="one_to_one",
-            )
-        close = raw["close"].astype(float)
-        up_limit = raw[up_col].astype(float)
-        down_limit = raw[down_col].astype(float)
+        ).rename(columns={"$close": "_close_adj", factor_field: "_factor"})
+        raw = raw.merge(
+            price[["datetime", "instrument", "_close_adj", "_factor"]],
+            how="left",
+            on=["datetime", "instrument"],
+            validate="one_to_one",
+        )
+        factor = raw["_factor"].astype(float)
+        # Qlib stores every field as float32, so close / factor lands up to ~1e-4 off the cent
+        # (about 28% of rows miss by more than the default 1e-6 epsilon), and a float32 limit
+        # such as 57.31 reads back as 57.310001. A-share prices move in 0.01 steps, so round
+        # both sides to the cent before comparing.
+        close = (raw["_close_adj"].astype(float) / factor.where(factor > 0)).round(2)
+        limit_close_source = f"qlib.$close/{factor_field}, rounded to 0.01"
+        up_limit = raw[up_col].astype(float).round(2)
+        down_limit = raw[down_col].astype(float).round(2)
+        # NaN limits or factors never flag: comparisons with NaN are False.
         flags["is_limit_up_flag"] = np.abs(close - up_limit) <= eps
         flags["is_limit_down_flag"] = np.abs(close - down_limit) <= eps
         flags["is_limit_up_down_flag"] = flags["is_limit_up_flag"] | flags["is_limit_down_flag"]
@@ -316,6 +339,8 @@ def _load_tradability_flags_from_qlib(
         "volume_field": volume_field,
         "up_limit_field": up_limit_field,
         "down_limit_field": down_limit_field,
+        "factor_field": factor_field,
+        "limit_close_source": limit_close_source,
     }
     return flags, field_stats
 

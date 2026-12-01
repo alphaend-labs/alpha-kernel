@@ -254,9 +254,9 @@ With `trading_filter.enabled=true`, the pipeline picks the source of the filter 
 
 The pipeline tries to read the filter fields from Qlib and applies:
 - `drop_st`: drop ST samples
-- `drop_suspended`: drop suspended samples (prefers the suspension field, falling back to volume=0 when it is missing)
+- `drop_suspended`: drop suspended samples (prefers the suspension field, falling back to zero or missing volume when it is missing)
 - `drop_new_listing`: drop samples listed fewer than `min_listed_days` days
-- `drop_limit_up_down`: drop limit up/down samples (comparing `up_limit/down_limit` with close)
+- `drop_limit_up_down`: drop limit up/down samples. The limit fields are read as raw (unadjusted) exchange prices, the same basis as the reference path. Qlib's `$close` is adjusted, so it is divided by the adjustment factor (`factor_field_candidates`, default `$factor`) first, and both sides are rounded to the cent before the `limit_epsilon` comparison, because Qlib stores prices as float32. Limit fields without a factor field raise.
 
 If your Qlib field names differ from the default candidates, add them to `*_field_candidates`; set
 `strict_field_check=true` to fail when a field is missing.

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -31,19 +34,24 @@ class _FakeQlibD:
 
 
 _DATES = pd.to_datetime(["2024-06-25", "2024-06-26", "2024-06-27", "2024-06-28"])
+_KEY = ("2024-06-26", "SH600000")
 
 
-def _source(volume_by_key: dict[tuple[str, str], float] | None = None) -> pd.DataFrame:
-    """Qlib data for two instruments on every date; volume 1.0 unless overridden."""
-    overrides = volume_by_key or {}
+def _source(
+    defaults: dict[str, float] | None = None,
+    overrides: dict[tuple[str, str], dict[str, float]] | None = None,
+) -> pd.DataFrame:
+    """Qlib data for two instruments on every date, stored as float32 like qlib's .bin files."""
+    base = {"$close": 10.0, "$volume": 1.0, **(defaults or {})}
     rows = []
     for dt in _DATES:
         for instrument in ["SH600000", "SH600026"]:
-            volume = overrides.get((str(dt.date()), instrument), 1.0)
-            rows.append(
-                {"instrument": instrument, "datetime": dt, "$close": 10.0, "$volume": volume}
-            )
-    return pd.DataFrame(rows)
+            values = {**base, **(overrides or {}).get((str(dt.date()), instrument), {})}
+            rows.append({"instrument": instrument, "datetime": dt, **values})
+    frame = pd.DataFrame(rows)
+    fields = [col for col in frame.columns if col.startswith("$")]
+    frame[fields] = frame[fields].astype(np.float32)
+    return frame
 
 
 def _panel() -> pd.DataFrame:
@@ -53,7 +61,7 @@ def _panel() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-_FILTER = {
+_FILTER: dict[str, Any] = {
     "enabled": True,
     "flag_source": "qlib",
     "drop_st": False,
@@ -61,10 +69,17 @@ _FILTER = {
     "drop_new_listing": False,
     "drop_limit_up_down": False,
 }
+_LIMIT_FILTER = {**_FILTER, "drop_suspended": False, "drop_limit_up_down": True}
 
 
 def _use_fake_qlib(monkeypatch: pytest.MonkeyPatch, source: pd.DataFrame) -> None:
     monkeypatch.setattr("qlib.data.D", _FakeQlibD(source))
+
+
+def _kept(filtered: pd.DataFrame) -> set[tuple[str, str]]:
+    return set(
+        zip(filtered["datetime"].dt.strftime("%Y-%m-%d"), filtered["instrument"], strict=True)
+    )
 
 
 def test_qlib_flags_outside_the_panel_are_dropped(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -94,17 +109,74 @@ def test_qlib_flags_missing_for_a_panel_row_still_fail(monkeypatch: pytest.Monke
         apply_trading_filters(_panel(), data_config={"freq": "day"}, filter_config=_FILTER)
 
 
-def test_qlib_zero_volume_marks_the_row_suspended(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Qlib names its columns ``$volume``; the flag must still be read from them."""
-    _use_fake_qlib(monkeypatch, _source({("2024-06-26", "SH600000"): 0.0}))
+@pytest.mark.parametrize("volume", [0.0, np.nan], ids=["zero", "nan"])
+def test_qlib_no_volume_marks_the_row_suspended(
+    monkeypatch: pytest.MonkeyPatch, volume: float
+) -> None:
+    """Qlib names its columns ``$volume``; the flag must still be read from them. The public
+    release stores a suspended day as a NaN row, other mirrors as zero volume."""
+    _use_fake_qlib(monkeypatch, _source(overrides={_KEY: {"$volume": volume}}))
 
     filtered, stats = apply_trading_filters(
         _panel(), data_config={"freq": "day"}, filter_config=_FILTER
     )
 
     assert stats["reason_counts"]["drop_suspended"] == 1
-    kept = set(
-        zip(filtered["datetime"].dt.strftime("%Y-%m-%d"), filtered["instrument"], strict=True)
-    )
-    assert ("2024-06-26", "SH600000") not in kept
+    assert _KEY not in _kept(filtered)
     assert stats["rows_after"] == 4
+
+
+def _limit_source(close_adj: float, factor: float) -> pd.DataFrame:
+    """Raw limits 11.0 / 9.0 everywhere; other rows sit at a raw close of 10.0."""
+    return _source(
+        defaults={
+            "$close": 10.0 * factor,
+            "$factor": factor,
+            "$up_limit": 11.0,
+            "$down_limit": 9.0,
+        },
+        overrides={_KEY: {"$close": close_adj}},
+    )
+
+
+def test_qlib_limit_test_compares_raw_close_with_raw_limits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """$close is adjusted (raw * $factor) and the limits are raw prices: an adjusted close
+    of 1.1 with factor 0.1 is a raw 11.0, which is the upper limit."""
+    _use_fake_qlib(monkeypatch, _limit_source(close_adj=1.1, factor=0.1))
+
+    filtered, stats = apply_trading_filters(
+        _panel(), data_config={"freq": "day"}, filter_config=_LIMIT_FILTER
+    )
+
+    assert stats["reason_counts"]["drop_limit_up_down"] == 1
+    assert _KEY not in _kept(filtered)
+    assert stats["field_stats"]["factor_field"] == "$factor"
+
+
+def test_qlib_limit_test_absorbs_float32_rounding(monkeypatch: pytest.MonkeyPatch) -> None:
+    """float32 storage leaves close / factor off the cent by more than the 1e-6 epsilon."""
+    factor, raw_close = 3.2711, 57.31
+    off_by = abs(float(np.float32(raw_close * factor)) / float(np.float32(factor)) - raw_close)
+    assert off_by > 1e-6  # the case this test is for
+    source = _limit_source(close_adj=raw_close * factor, factor=factor)
+    at_key = (source["instrument"] == _KEY[1]) & (source["datetime"] == pd.Timestamp(_KEY[0]))
+    source.loc[at_key, "$up_limit"] = np.float32(raw_close)
+    _use_fake_qlib(monkeypatch, source)
+
+    filtered, stats = apply_trading_filters(
+        _panel(), data_config={"freq": "day"}, filter_config=_LIMIT_FILTER
+    )
+
+    assert stats["reason_counts"]["drop_limit_up_down"] == 1
+    assert _KEY not in _kept(filtered)
+
+
+def test_qlib_limit_test_without_factor_refuses(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without an adjustment factor there is no raw close to compare the limits with."""
+    source = _limit_source(close_adj=1.1, factor=0.1).drop(columns=["$factor"])
+    _use_fake_qlib(monkeypatch, source)
+
+    with pytest.raises(ValueError, match="raw-price close"):
+        apply_trading_filters(_panel(), data_config={"freq": "day"}, filter_config=_LIMIT_FILTER)
