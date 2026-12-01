@@ -27,8 +27,9 @@
 ## PatchTST 压缩预测头
 
 继承 PatchTST 模型层并添加下列覆盖项，即可使用四种子消融实验中的 A3 结构。预测头通过共享线性层和 GELU
-将每列特征的 patch 表示压缩为 8 个值，再拼接后送入原有 MLP。`revin` 开关独立于预测头。
-`compressed_mlp` 的预测头检查点结构与 `mlp`、`linear` 不同。
+将每列特征的 patch 表示压缩为 `projection_compression_dim` 个值，再拼接后送入原有 MLP。
+宽度必须为正整数，默认值 8 与 A3 实验一致，仅对 `compressed_mlp` 生效。`revin` 开关独立于预测头。
+加载压缩预测头的检查点时，请使用训练时的宽度。
 
 ```yaml
 train:
@@ -36,4 +37,5 @@ train:
     params:
       revin: false
       projection_type: compressed_mlp
+      projection_compression_dim: 8
 ```

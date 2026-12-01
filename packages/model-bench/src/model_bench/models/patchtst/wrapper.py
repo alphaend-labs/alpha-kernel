@@ -36,6 +36,7 @@ PATCHTST_DEFAULTS: dict[str, Any] = {
     "projection_type": "mlp",
     "projection_hidden_dim": 128,
     "projection_dropout": 0.0,
+    "projection_compression_dim": 8,
 }
 
 
@@ -49,6 +50,7 @@ class PatchTSTStockHeadModel(nn.Module):
         projection_type: str = "mlp",
         projection_hidden_dim: int = 128,
         projection_dropout: float = 0.0,
+        projection_compression_dim: int = 8,
     ) -> None:
         super().__init__()
         self.encoder = encoder
@@ -62,7 +64,11 @@ class PatchTSTStockHeadModel(nn.Module):
             input_dim = self.latent_dim
             layers: list[nn.Module] = []
             if self.projection_type == "compressed_mlp":
-                width = 8
+                width = projection_compression_dim
+                if isinstance(width, bool) or not isinstance(width, int) or width <= 0:
+                    raise ValueError(
+                        "PatchTST projection_compression_dim must be a positive integer."
+                    )
                 layers.extend(
                     [
                         nn.Unflatten(-1, (self.encoder.n_vars, self.encoder.head_nf)),
@@ -162,4 +168,5 @@ def build_model(model_config: dict[str, Any]) -> nn.Module:
         projection_type=projection_type,
         projection_hidden_dim=projection_hidden_dim,
         projection_dropout=projection_dropout,
+        projection_compression_dim=params["projection_compression_dim"],
     )
