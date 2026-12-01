@@ -1,4 +1,4 @@
-"""Calculate inclusive trading-session age from listing metadata."""
+"""Calculate inclusive trading-session age when listing history is observable."""
 
 from __future__ import annotations
 
@@ -87,8 +87,13 @@ def load_listing_age(
         raise ValueError(
             "New-listing filter found panel dates outside the provider trading calendar."
         )
-    listing_positions = calendar.searchsorted(pd.DatetimeIndex(listing_dates), side="left")
+    listing_dates = pd.DatetimeIndex(listing_dates)
+    listing_positions = calendar.searchsorted(listing_dates, side="left")
     ages = panel_positions - listing_positions + 1
     if (ages <= 0).any():
         raise ValueError(f"New-listing filter found panel rows before listing in {listing_source}.")
-    return ages, listing_source
+    left_censored = listing_dates < calendar[0]
+    if source == "qlib":
+        # Qlib also uses the first available session for pre-calendar listings.
+        left_censored |= listing_dates == calendar[0]
+    return np.where(left_censored, np.nan, ages), listing_source

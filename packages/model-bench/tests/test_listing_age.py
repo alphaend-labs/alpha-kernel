@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -33,6 +34,28 @@ def test_reference_uses_instrument_master_and_daily_calendar(tmp_path, monkeypat
     (tmp_path / "instruments/all.txt").write_text("SH600026\t2024-06-28\t2024-07-02\n")
     with pytest.raises(ValueError, match="Missing listing dates"):
         listing_age.load_listing_age(panel, {"provider_uri": str(tmp_path)}, "qlib", config)
+
+
+def test_reference_listing_before_calendar_has_unknown_age(tmp_path, monkeypatch):
+    (tmp_path / "calendars").mkdir()
+    (tmp_path / "calendars/day.txt").write_text("2024-07-01\n2024-07-02\n")
+    panel = pd.DataFrame(
+        {
+            "instrument": ["SH600000", "SH600026"],
+            "datetime": pd.Timestamp("2024-07-01"),
+        }
+    )
+    dates = pd.DataFrame(
+        {
+            "instrument": ["SH600000", "SH600026"],
+            "list_date": ["2000-01-01", "2024-07-01"],
+        }
+    )
+    monkeypatch.setattr(listing_age, "load_dataset", lambda *args, **kwargs: dates)
+
+    ages, _ = listing_age.load_listing_age(panel, {"provider_uri": str(tmp_path)}, "reference", {})
+    assert np.isnan(ages[0])
+    assert ages[1] == 1
 
 
 @pytest.mark.spec("SPEC-0001")

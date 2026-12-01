@@ -282,3 +282,23 @@ def test_qlib_listing_age_is_independent_of_membership_and_panel_start(monkeypat
     assert stats["field_stats"]["listing_age"]["source"] == "qlib_all_instruments"
     later, _ = apply_trading_filters(panel.loc[panel["datetime"] >= _DATES[2]], config, filters)
     assert _kept(later) == expected
+
+
+def test_qlib_first_calendar_session_listing_is_left_censored(monkeypatch, tmp_path):
+    _use_fake_qlib(monkeypatch, _source())
+    (tmp_path / "calendars").mkdir()
+    (tmp_path / "calendars/day.txt").write_text("2024-06-25\n2024-06-26\n2024-06-27\n2024-06-28\n")
+    (tmp_path / "instruments").mkdir()
+    (tmp_path / "instruments/all.txt").write_text(
+        "SH600000\t2024-06-25\t2024-06-28\nSH600026\t2024-06-28\t2024-06-28\n"
+    )
+    filtered, stats = apply_trading_filters(
+        _panel(),
+        {"provider_uri": str(tmp_path)},
+        {**_FILTER, "drop_new_listing": True, "min_listed_days": 3},
+    )
+
+    assert _kept(filtered) == {(str(day.date()), "SH600000") for day in _DATES}
+    assert stats["reason_counts"]["drop_new_listing"] == 1
+    assert stats["field_stats"]["listing_age"]["left_censored_policy"] == "keep"
+    assert stats["field_stats"]["listing_age"]["left_censored_rows"] == 4

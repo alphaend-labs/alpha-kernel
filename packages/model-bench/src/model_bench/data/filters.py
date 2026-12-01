@@ -92,8 +92,14 @@ def apply_trading_filters(
         listed_days, listing_source = load_listing_age(
             merged, data_config, field_stats["flag_source"], pipeline_config
         )
-        new_listing_mask = listed_days < min_days
-        field_stats["listing_age"] = {"basis": LISTING_AGE_BASIS, "source": listing_source}
+        known_age = np.isfinite(listed_days)
+        new_listing_mask = known_age & (listed_days < min_days)
+        field_stats["listing_age"] = {
+            "basis": LISTING_AGE_BASIS,
+            "source": listing_source,
+            "left_censored_policy": "keep",
+            "left_censored_rows": int((~known_age).sum()),
+        }
         remove_mask |= new_listing_mask
         reason_counts["drop_new_listing"] = int(new_listing_mask.sum())
 
