@@ -111,6 +111,9 @@ def apply_trading_filters(
     return filtered, stats
 
 
+_UNUSABLE_FACTOR_COL = "_limit_factor_unusable"
+
+
 def _resolve_tradability_flags(
     *,
     work_df: pd.DataFrame,
@@ -135,7 +138,31 @@ def _resolve_tradability_flags(
             config=filter_config,
             d_api=D,
         )
+        # The query spans every panel instrument over the panel's whole date range, so an
+        # instrument that is in the index for only part of the window comes back with flags
+        # for dates the panel does not hold. Keep only the panel's keys; a panel row without
+        # a flag still fails the coverage check in apply_trading_filters.
+        panel_keys = work_df[["datetime", "instrument"]].drop_duplicates()
+        rows_from_source = len(flags_df)
+        flags_df = flags_df.merge(panel_keys, how="inner", on=["datetime", "instrument"])
         field_stats["flag_source"] = "qlib"
+        field_stats["flag_rows_outside_panel"] = int(rows_from_source - len(flags_df))
+        if _UNUSABLE_FACTOR_COL in flags_df.columns:
+            unusable = flags_df[_UNUSABLE_FACTOR_COL].astype(bool)
+            if bool(unusable.any()):
+                sample = (
+                    flags_df.loc[unusable, ["datetime", "instrument"]]
+                    .astype(str)
+                    .head(10)
+                    .to_dict(orient="records")
+                )
+                raise ValueError(
+                    f"{field_stats['factor_field']} is NaN, zero or infinite on "
+                    f"{int(unusable.sum())} panel rows whose close and at least one limit price "
+                    f"are present (sample={sample}). Without a usable factor the limit-up/down test cannot "
+                    "un-adjust the close, and the row would pass as not at a limit."
+                )
+            flags_df = flags_df.drop(columns=[_UNUSABLE_FACTOR_COL])
         return flags_df, field_stats
 
     if source == "reference":
@@ -246,7 +273,9 @@ def _load_tradability_flags_from_qlib(
     for source in raw.columns:
         if source in {"datetime", "instrument"}:
             continue
-        normalized = source.split("__")[-1]
+        # qlib names each column by its field expression ("$volume"); the lookups below
+        # use the bare name, so without the strip every flag silently stays False.
+        normalized = source.split("__")[-1].lstrip("$")
         rename_map[source] = normalized
     raw = raw.rename(columns=rename_map)
 
@@ -273,28 +302,63 @@ def _load_tradability_flags_from_qlib(
 
     up_col = up_limit_field.lstrip("$") if up_limit_field else None
     down_col = down_limit_field.lstrip("$") if down_limit_field else None
-    if up_col and down_col and up_col in raw.columns and down_col in raw.columns:
-        close_col = "close"
-        if close_col not in raw.columns:
-            close_raw = d_api.features(
+    factor_field = None
+    limit_close_source = None
+    limit_fields_present = bool(
+        up_col and down_col and up_col in raw.columns and down_col in raw.columns
+    )
+    # Only a run that filters on limits needs the raw close: with drop_limit_up_down off, the
+    # limit flags are never read, so a source without a factor field must still work.
+    if limit_fields_present and bool(config.get("drop_limit_up_down", True)):
+        # Limit prices are raw exchange prices, as on the reference path. Qlib's $close is
+        # adjusted (raw * $factor), so un-adjust it before comparing; never compare the
+        # adjusted close with the limits directly.
+        factor_field = _pick_available_field(
+            d_api=d_api,
+            instruments=instruments,
+            start_time=start_time,
+            end_time=end_time,
+            freq=freq,
+            candidates=config.get("factor_field_candidates", ["$factor"]),
+        )
+        if not factor_field:
+            raise ValueError(
+                "Limit-up/down test needs a raw-price close: qlib's $close is adjusted, and no "
+                "adjustment factor field was found (trading_filter.factor_field_candidates). "
+                "Limit prices must not be compared with the adjusted close."
+            )
+        price = _normalize_qlib_frame(
+            d_api.features(
                 instruments=instruments,
-                fields=["$close"],
+                fields=["$close", factor_field],
                 start_time=start_time,
                 end_time=end_time,
                 freq=freq,
             )
-            close_raw = _normalize_qlib_frame(close_raw)
-            close_col_name = [col for col in close_raw.columns if "close" in col.lower()][0]
-            close_raw = close_raw.rename(columns={close_col_name: "close"})
-            raw = raw.merge(
-                close_raw[["datetime", "instrument", "close"]],
-                how="left",
-                on=["datetime", "instrument"],
-                validate="one_to_one",
-            )
-        close = raw["close"].astype(float)
-        up_limit = raw[up_col].astype(float)
-        down_limit = raw[down_col].astype(float)
+        ).rename(columns={"$close": "_close_adj", factor_field: "_factor"})
+        raw = raw.merge(
+            price[["datetime", "instrument", "_close_adj", "_factor"]],
+            how="left",
+            on=["datetime", "instrument"],
+            validate="one_to_one",
+        )
+        factor = raw["_factor"].astype(float)
+        close_adj = raw["_close_adj"].astype(float)
+        up_limit = raw[up_col].astype(float).round(2)
+        down_limit = raw[down_col].astype(float).round(2)
+        # A row whose close can be compared with a limit but whose factor cannot un-adjust the
+        # close would otherwise pass as "not at a limit" without a trace. The upper and lower
+        # tests run independently, so one finite limit is enough. Mark such rows here; the
+        # caller refuses them once the flags are restricted to the panel's keys.
+        comparable = np.isfinite(close_adj) & (np.isfinite(up_limit) | np.isfinite(down_limit))
+        flags[_UNUSABLE_FACTOR_COL] = comparable & ~(np.isfinite(factor) & (factor > 0))
+        # Qlib stores every field as float32, so close / factor lands up to ~1e-4 off the cent
+        # (about 28% of rows miss by more than the default 1e-6 epsilon), and a float32 limit
+        # such as 57.31 reads back as 57.310001. A-share prices move in 0.01 steps, so round
+        # both sides to the cent before comparing.
+        close = (close_adj / factor.where(factor > 0)).round(2)
+        limit_close_source = f"qlib.$close/{factor_field}, rounded to 0.01"
+        # A NaN close or limit (suspended or limit-exempt days) never flags.
         flags["is_limit_up_flag"] = np.abs(close - up_limit) <= eps
         flags["is_limit_down_flag"] = np.abs(close - down_limit) <= eps
         flags["is_limit_up_down_flag"] = flags["is_limit_up_flag"] | flags["is_limit_down_flag"]
@@ -306,6 +370,8 @@ def _load_tradability_flags_from_qlib(
         "volume_field": volume_field,
         "up_limit_field": up_limit_field,
         "down_limit_field": down_limit_field,
+        "factor_field": factor_field,
+        "limit_close_source": limit_close_source,
     }
     return flags, field_stats
 

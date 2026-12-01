@@ -55,7 +55,7 @@ uv sync --extra highfreq
 
 ## 快速开始
 
-只靠公开数据就能跑通的入口是 [factor-kernel quickstart](packages/factor-kernel/README.zh-CN.md)。下面的 `model-bench` 命令除了 Qlib 数据目录，还需要时点参考数据（交易状态、ST 标记、原始价格和复权因子）：要么读上游数据仓库的 ClickHouse 表（在 `.env` 里写 `CH_HOST` / `CH_USERNAME` / `CH_PASSWORD`，见 `.env.example`，并执行 `uv sync --extra highfreq`），要么读用 `model-bench dataset materialize` 从这些表物化出来的 parquet 库，用 `--set reference.dataset_store=...` 指定（见[数据指南](docs/guides/data_usage.zh-CN.md)）。只用 Qlib 的路径（`packages/model-bench/configs/data/daily_csi300_qlib.yaml`，`trading_filter.flag_source=qlib`）目前还不能在公开数据上跑通（见 [issue 2](https://github.com/alphaend-labs/alpha-kernel/issues/2)）。
+只靠公开数据就能跑通的入口是 [factor-kernel quickstart](packages/factor-kernel/README.zh-CN.md)。下面的 `model-bench` 命令除了 Qlib 数据目录，还需要时点参考数据（交易状态、ST 标记、原始价格和复权因子）：要么读上游数据仓库的 ClickHouse 表（在 `.env` 里写 `CH_HOST` / `CH_USERNAME` / `CH_PASSWORD`，见 `.env.example`，并执行 `uv sync --extra highfreq`），要么读用 `model-bench dataset materialize` 从这些表物化出来的 parquet 库，用 `--set reference.dataset_store=...` 指定（见[数据指南](docs/guides/data_usage.zh-CN.md)）。只用 Qlib 的数据路径（`packages/model-bench/configs/data/daily_csi300_qlib.yaml`，`trading_filter.flag_source=qlib`）两者都不需要，在公开的 Qlib 数据目录上就能跑；公开数据没有 ST 和涨跌停字段，所以在公开数据上这条路径只过滤停牌日（无成交量）和新股。
 
 统一的配置驱动入口。配置里与机器相关的位置写成 `${data_root}/...`，不带默认根目录，所以先设置一个（或者传 `--set paths.data_root=...`，见 SPEC-0001）：
 
