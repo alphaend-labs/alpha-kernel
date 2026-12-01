@@ -180,3 +180,52 @@ def test_qlib_limit_test_without_factor_refuses(monkeypatch: pytest.MonkeyPatch)
 
     with pytest.raises(ValueError, match="raw-price close"):
         apply_trading_filters(_panel(), data_config={"freq": "day"}, filter_config=_LIMIT_FILTER)
+
+
+def test_qlib_limit_fields_without_factor_are_fine_when_limits_are_not_filtered(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With drop_limit_up_down off the limit flags are never read, so a source with limit
+    fields but no factor field must run as it did before the price-basis fix."""
+    source = _limit_source(close_adj=1.1, factor=0.1).drop(columns=["$factor"])
+    _use_fake_qlib(monkeypatch, source)
+
+    filtered, stats = apply_trading_filters(
+        _panel(), data_config={"freq": "day"}, filter_config=_FILTER
+    )
+
+    assert stats["rows_after"] == 5
+    assert stats["field_stats"]["factor_field"] is None
+    assert len(filtered) == 5
+
+
+@pytest.mark.parametrize("bad_factor", [np.nan, 0.0, np.inf], ids=["nan", "zero", "inf"])
+def test_qlib_limit_test_refuses_an_unusable_factor_on_a_panel_row(
+    monkeypatch: pytest.MonkeyPatch, bad_factor: float
+) -> None:
+    """A row whose close and limits are present but whose factor cannot un-adjust the close
+    must not pass as "not at a limit"."""
+    source = _limit_source(close_adj=1.0, factor=0.1)
+    at_key = (source["instrument"] == _KEY[1]) & (source["datetime"] == pd.Timestamp(_KEY[0]))
+    source.loc[at_key, "$factor"] = np.float32(bad_factor)
+    _use_fake_qlib(monkeypatch, source)
+
+    with pytest.raises(ValueError, match="NaN, zero or infinite on 1 panel rows"):
+        apply_trading_filters(_panel(), data_config={"freq": "day"}, filter_config=_LIMIT_FILTER)
+
+
+def test_qlib_unusable_factor_outside_the_panel_is_ignored(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A bad factor on a date the panel does not hold for that instrument is never used."""
+    source = _limit_source(close_adj=1.0, factor=0.1)
+    outside = (source["instrument"] == "SH600026") & (source["datetime"] == _DATES[0])
+    source.loc[outside, "$factor"] = np.float32(np.nan)
+    _use_fake_qlib(monkeypatch, source)
+
+    filtered, stats = apply_trading_filters(
+        _panel(), data_config={"freq": "day"}, filter_config=_LIMIT_FILTER
+    )
+
+    assert stats["rows_after"] == 5
+    assert "_limit_factor_unusable" not in filtered.columns
