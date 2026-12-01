@@ -22,7 +22,7 @@
 
 **model-bench 适配策略：**
 
-- 将 F 个因子视为 "variates"（多变量），T 个时间步通过 patch embedding 转为 N 个 patch token
+- 将 F 个因子视为 "variates"（多变量），T 个时间步通过 patch embedding 转为 N 个 patch token，并叠加可学习的因子嵌入（`variate_embedding`）与时间 patch 位置编码（`patch_pos_embedding`）
 - Integrated Attention 沿每个因子的 patch 维度（N）独立执行：`[B*F, N, D]` 时序注意力
 - Patch Downsample 渐进减少 patch 数量，使每个 patch 聚合更长期的上下文
 - Cointegrated Attention 沿因子维度（F）执行：`[B*N', F, D]` 跨因子注意力，不做去趋势
@@ -34,11 +34,11 @@
 
 | 原论文组件 | 本实现 | 说明 |
 |------|:--:|------|
-| Patch Embedding（非重叠分块） | ✅ | unfold + Linear(patch_len, d_model) |
+| Patch Embedding（非重叠分块 + 位置/因子嵌入） | ✅ | unfold + Linear(patch_len, d_model) + `variate_embedding` + `patch_pos_embedding` |
 | Moving-Average Detrend（移动平均去趋势） | ✅ | 冻结权重 Conv1d，对称 padding，保序列长度 |
 | Integrated Attention（Q/K 去趋势，V 原始） | ✅ | 逐因子独立执行，标准 MHA |
 | IA + FFN Block（Pre-Norm 残差） | ✅ | LayerNorm → IA → Dropout → +residual → LayerNorm → FFN → Dropout → +residual |
-| Patch Downsampling（MLP 分组降采样） | ✅ | 相邻 patch 分组 → 展平 → Linear → LayerNorm |
+| Patch Downsampling（线性重采样降采样） | ✅ | 沿 patch 维 Linear(input_n, target_n) + 残差通道投影 → LayerNorm |
 | Cointegrated Attention（跨因子，无去趋势） | ✅ | 逐时间位置执行，标准 MHA |
 | CA + FFN Block（Pre-Norm 残差） | ✅ | LayerNorm → CA → Dropout → +residual → LayerNorm → FFN → Dropout → +residual |
 | 多层 TimeBridge Block（IA→DS→CA） | ✅ | 可配置 e_layers，渐进降采样 |
@@ -48,7 +48,7 @@
 **偏离说明：**
 
 1. **输出格式 `[B, K]`** — 原论文输出 `[B, C, O]`（每变量独立预测），model-bench 需要统一的多因子预测向量。通过可学习的注意力池化（Attention Pooling）聚合 F 个因子和 N' 个 patch 的信息，再经 MLP Head 输出，让模型自适应决定各因子/时间位置的权重
-2. **Patch 数较少** — model-bench 默认 lookback=40，patch_len=4 产生 10 个 patch。原论文在更长序列上实验，patch 数更多。对于 40 步的日频数据，较小的 patch_len（如 4）更合适
+2. **Patch 数较少与嵌入区分** — model-bench 默认 lookback=40，patch_len=4 产生 10 个 patch；在 `PatchDownsample` 中采用沿 patch 维的线性重采样（`Linear(input_n, target_n)`，无整除限制）以保留如 `10 -> 5 -> 2` 的渐进降采样层次，并在 `patch_embed` 后叠加 `variate_embedding` 与 `patch_pos_embedding` 区分不同因子通道与时间块位置
 
 ---
 
@@ -87,11 +87,13 @@
 │  [B, F, N, patch_len]    │  N = T / patch_len
 └────────────┬─────────────┘
              ▼
-┌──────────────────────────┐
-│  Patch Embedding         │
-│  Linear(patch_len, D)    │
-│  [B, F, N, D]            │
-└────────────┬─────────────┘
+┌───────────────────────────────────────┐
+│  Patch Embedding + Embeddings         │
+│  Linear(patch_len, D)                 │
+│  + variate_embedding [1, F, 1, D]     │
+│  + patch_pos_embedding [1, 1, N, D]   │
+│  [B, F, N, D]                         │
+└──────────────────┬────────────────────┘
              ▼
 ┌──────────────────────────┐
 │  Reshape: [B*F, N, D]    │  合并 B 和 F 维度，逐因子独立处理
@@ -112,8 +114,8 @@
 │                           ▼                                      │
 │  ┌─────────────────────────────────────────────────────────────┐ │
 │  │  2. Patch Downsampling                                      │ │
-│  │     [B*F, N, D] → group adjacent → [B*F, N', group*D]      │ │
-│  │     Linear(group*D, D) → [B*F, N', D]                       │ │
+│  │     [B*F, N, D] → Linear(N, N') along patch axis → base     │ │
+│  │     LayerNorm(base + Dropout(Linear(D, D)(base)))           │ │
 │  └────────────────────────┬────────────────────────────────────┘ │
 │                           ▼                                      │
 │  ┌─────────────────────────────────────────────────────────────┐ │
@@ -228,17 +230,16 @@ Conv1d(kernel=ma_kernel_size, padding=(kernel//2), padding_mode='replicate', gro
 
 ### 4. PatchDownsample — Patch 降采样
 
-通过分组 MLP 减少 patch 数量，使每个下游 patch 聚合更长期的上下文信息。
+通过沿 patch 维度的线性重采样与残差通道投影减少 patch 数量，使每个下游 patch 聚合更长期的上下文信息。
 
 ```
-x [B*F, N, D] → reshape [B*F, N', group_size, D]
-              → flatten [B*F, N', group_size*D]
-              → Linear(group_size*D, D)
-              → LayerNorm + residual
+x [B*F, N, D] → transpose → [B*F, D, N]
+              → patch_proj: Linear(N, N') → transpose → base [B*F, N', D]
+              → LayerNorm(base + Dropout(channel_proj(base)))
 ```
 
-- `group_size = N / N'`，相邻 patch 分为一组
-- 要求 `N` 能被 `N'` 整除
+- 直接在时间 patch 维做 `N → N'` 线性映射，不要求 `N` 被 `N'` 整除（如 `10 → 5 → 2`）
+- `channel_proj` + 残差连接增强降采样后的特征通道映射与表征变换能力
 
 | 参数 | 类型 | 说明 |
 |------|------|------|
@@ -279,7 +280,7 @@ IABlock(IntegratedAttention + FFN) → PatchDownsample → CABlock(CointegratedA
 
 封装完整的 TimeBridge pipeline。
 
-**有效层数自适应：** `e_layers` 是请求的 Block 数量，实际构建的 Block 数取决于 patch 能否继续降采样。当 patch 数已降至 1 或无法再整除降采样时，自动停止添加 Block。可通过模型属性 `_effective_layers` 查看实际构建的层数。
+**有效层数自适应：** `e_layers` 是请求的 Block 数量，实际构建的 Block 数取决于 patch 能否继续降采样。每层按 `downsample_ratio` 缩小 patch 数；当 patch 数已降至 1 时自动停止添加 Block。可通过模型属性 `_effective_layers` 查看实际构建的层数。
 
 **完整参数：**
 
@@ -303,10 +304,11 @@ IABlock(IntegratedAttention + FFN) → PatchDownsample → CABlock(CointegratedA
 ## 前向传播流程
 
 ```
-1. Patch Embedding:
+1. Patch Embedding & Embeddings:
    x [B, T, F] → transpose → [B, F, T]
    → unfold(patch_len) → [B, F, N, patch_len]
    → Linear(patch_len, D) → [B, F, N, D]
+   + variate_embedding [1, F, 1, D] + patch_pos_embedding [1, 1, N, D]
    → reshape → [B*F, N, D]
 
 2. For each TimeBridgeBlock:
@@ -317,9 +319,8 @@ IABlock(IntegratedAttention + FFN) → PatchDownsample → CABlock(CointegratedA
       [B*F, N, D] → IA → + FFN → [B*F, N, D]
 
    b) Patch Downsampling:
-      [B*F, N, D] → reshape → [B*F, N', group_size, D]
-      → flatten → [B*F, N', group_size*D]
-      → Linear → [B*F, N', D]
+      [B*F, N, D] → patch_proj(transpose(1, 2)) → base [B*F, N', D]
+      → LayerNorm(base + Dropout(channel_proj(base))) → [B*F, N', D]
 
    c) Cointegrated Attention:
       [B*F, N', D] → reshape → [B, F, N', D]
@@ -380,8 +381,8 @@ dataset:
 |---------|-----------|--------|-----------|-----------|:-------:|
 | 40 | 4 | 10 | 5 | 2 | 2 |
 | 40 | 5 | 8 | 4 | 2 | 2 |
-| 40 | 8 | 5 | 2 | 1 | 1 |
-| 40 | 10 | 4 | 2 | 1 | 1 |
+| 40 | 8 | 5 | 2 | 1 | 2 |
+| 40 | 10 | 4 | 2 | 1 | 2 |
 | 60 | 4 | 15 | 7 | 3 | 2 |
 | 60 | 6 | 10 | 5 | 2 | 2 |
 
@@ -397,7 +398,7 @@ packages/model-bench/src/model_bench/models/timebridge/
 │                   #   - IntegratedAttention (Q/K 去趋势，V 原始)
 │                   #   - CointegratedAttention (跨因子，无去趋势)
 │                   #   - FeedForward (Pre-Norm 残差 FFN)
-│                   #   - PatchDownsample (MLP 分组降采样)
+│                   #   - PatchDownsample (线性重采样降采样)
 │                   #   - IABlock / CABlock (注意力 + FFN 组合块)
 │                   #   - TimeBridgeBlock (IA → DS → CA 完整块)
 │                   #   - TimeBridgeModel (完整模型)

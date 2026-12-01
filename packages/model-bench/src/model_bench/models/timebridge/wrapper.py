@@ -224,14 +224,11 @@ class FeedForward(nn.Module):
 
 
 class PatchDownsample(nn.Module):
-    """MLP-based patch count reduction.
+    """Linear patch-axis resampling with residual channel projection.
 
-    Given [B, N, D], reduces N → target_n by:
-      1. Reshaping to [B, target_n, (N/target_n)*D]
-      2. Linear projection → [B, target_n, D]
-
-    In combination with a preceding pooling or interleaving step,
-    each output patch aggregates information from multiple input patches.
+    Given [B, N, D], maps N → target_n via a linear projection along the patch
+    dimension, then applies a residual channel projection and LayerNorm.
+    Supports arbitrary input_n > target_n without divisibility constraints.
     """
 
     def __init__(
@@ -242,30 +239,30 @@ class PatchDownsample(nn.Module):
         dropout: float = 0.1,
     ) -> None:
         super().__init__()
+        if d_model <= 0:
+            raise ValueError(f"d_model must be positive, got {d_model}")
+        if target_n <= 0:
+            raise ValueError(f"target_n must be positive, got {target_n}")
         if input_n <= target_n:
             raise ValueError(f"input_n ({input_n}) must be > target_n ({target_n})")
-        if input_n % target_n != 0:
-            raise ValueError(f"input_n ({input_n}) must be divisible by target_n ({target_n})")
+        self.d_model = int(d_model)
         self.input_n = int(input_n)
         self.target_n = int(target_n)
-        self.group_size = self.input_n // self.target_n
-        self.proj = nn.Linear(self.group_size * int(d_model), int(d_model))
+        self.patch_proj = nn.Linear(self.input_n, self.target_n)
+        self.channel_proj = nn.Linear(self.d_model, self.d_model)
         self.dropout = nn.Dropout(float(dropout))
-        self.norm = nn.LayerNorm(int(d_model))
+        self.norm = nn.LayerNorm(self.d_model)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # x: [B, N, D]
-        B, N, D = x.shape
-        if N != self.input_n:
-            raise ValueError(f"PatchDownsample expects N={self.input_n}, got {N}")
-        # Group adjacent patches: [B, target_n, group_size, D]
-        x = x.reshape(B, self.target_n, self.group_size, D)
-        # Flatten groups: [B, target_n, group_size * D]
-        x = x.reshape(B, self.target_n, self.group_size * D)
-        # Project back to D
-        x = self.proj(x)
-        x = self.norm(x + self.dropout(x))
-        return x
+        if x.ndim != 3:
+            raise ValueError(f"PatchDownsample expects [B, N, D], got shape={tuple(x.shape)}")
+        if x.shape[1] != self.input_n:
+            raise ValueError(f"PatchDownsample expects N={self.input_n}, got {x.shape[1]}")
+        if x.shape[2] != self.d_model:
+            raise ValueError(f"PatchDownsample expects d_model={self.d_model}, got {x.shape[2]}")
+        base = self.patch_proj(x.transpose(1, 2)).transpose(1, 2)  # [B, target_n, D]
+        return self.norm(base + self.dropout(self.channel_proj(base)))
 
 
 # ---------------------------------------------------------------------------
@@ -412,12 +409,13 @@ class TimeBridgeBlock(nn.Module):
 class TimeBridgeModel(nn.Module):
     """TimeBridge adapted for model-bench horizon prediction.
 
-    Architecture faithfully reproduces Liu et al., ICLR 2025:
+    Architecture follows Liu et al., ICLR 2025 with factor-bench adaptations:
 
-    1. Patch Embedding — non-overlapping patches → linear projection to D
+    1. Patch Embedding — non-overlapping patches → linear projection to D,
+       plus learnable variate and temporal patch positional embeddings
     2. Stacked TimeBridge blocks, each:
        a. Integrated Attention — detrended Q/K, original V, per-variate
-       b. Patch Downsampling — MLP-based patch count reduction
+       b. Patch Downsampling — linear patch-axis resampling with residual channel projection
        c. Cointegrated Attention — cross-variate, no detrend, preserves cointegration
     3. Attention pooling over variates and patches → MLP head → [B, K]
 
@@ -458,27 +456,22 @@ class TimeBridgeModel(nn.Module):
         self.n_patches = self.seq_len // self.patch_len
 
         # Compute patch counts through progressive downsampling.
-        # Each block halves the number of patches until we reach 1.
+        # Each block scales the patch count until we reach 1.
         ds_ratio = float(downsample_ratio)
+        if not math.isfinite(ds_ratio) or ds_ratio <= 0.0 or ds_ratio >= 1.0:
+            raise ValueError(
+                f"downsample_ratio must be finite and in (0, 1), got {downsample_ratio}"
+            )
         patch_counts = [self.n_patches]
 
         for _ in range(int(e_layers)):
             cur = patch_counts[-1]
             if cur <= 1:
                 break  # cannot downsample further
-            # Target: cur // 2 (strict power-of-two reduction) or
-            # nearest divisor smaller than cur.
             nxt = max(int(cur * ds_ratio), 1)
             if nxt >= cur:
-                nxt = max(cur // 2, 1)
-            # Find a divisor of cur >= nxt (prefer exact division)
-            best = 1
-            for d in range(cur - 1, 0, -1):
-                if cur % d == 0:
-                    best = d
-                    if d <= nxt + 1:
-                        break
-            patch_counts.append(best)
+                nxt = max(cur - 1, 1)
+            patch_counts.append(nxt)
 
         # Build only as many blocks as we have valid (input_n > target_n) pairs
         valid_pairs = []
@@ -487,8 +480,12 @@ class TimeBridgeModel(nn.Module):
                 valid_pairs.append((patch_counts[i], patch_counts[i + 1]))
         self._effective_layers = len(valid_pairs)
 
-        # Patch embedding
+        # Patch embedding + learnable variate and patch positional embeddings
         self.patch_embed = nn.Linear(int(patch_len), int(d_model))
+        self.variate_embedding = nn.Parameter(torch.empty(1, self.input_dim, 1, self.d_model))
+        self.patch_pos_embedding = nn.Parameter(torch.empty(1, 1, self.n_patches, self.d_model))
+        nn.init.normal_(self.variate_embedding, mean=0.0, std=0.02)
+        nn.init.normal_(self.patch_pos_embedding, mean=0.0, std=0.02)
 
         # TimeBridge blocks
         self.blocks = nn.ModuleList()
@@ -540,6 +537,7 @@ class TimeBridgeModel(nn.Module):
         x = x.unfold(dimension=-1, size=self.patch_len, step=self.patch_len)
         # x: [B, F, N, patch_len]
         x = self.patch_embed(x)  # [B, F, N, D]
+        x = x + self.variate_embedding + self.patch_pos_embedding
 
         B_f, F_var = B, int(F)
         N_patches = x.shape[2]
