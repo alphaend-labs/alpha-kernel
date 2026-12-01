@@ -214,6 +214,35 @@ def test_qlib_limit_test_refuses_an_unusable_factor_on_a_panel_row(
         apply_trading_filters(_panel(), data_config={"freq": "day"}, filter_config=_LIMIT_FILTER)
 
 
+@pytest.mark.parametrize("missing_limit", ["$down_limit", "$up_limit"])
+@pytest.mark.parametrize(
+    ("factor", "raises"), [(0.1, False), (np.nan, True)], ids=["usable", "nan"]
+)
+def test_qlib_limit_test_with_one_finite_limit_still_needs_a_usable_factor(
+    monkeypatch: pytest.MonkeyPatch, missing_limit: str, factor: float, raises: bool
+) -> None:
+    """The upper and lower tests run independently, so a row with only one finite limit is
+    still tested and must not slip past the factor check."""
+    at_limit = 11.0 if missing_limit == "$down_limit" else 9.0
+    source = _limit_source(close_adj=at_limit * 0.1, factor=0.1)
+    at_key = (source["instrument"] == _KEY[1]) & (source["datetime"] == pd.Timestamp(_KEY[0]))
+    source.loc[at_key, missing_limit] = np.float32(np.nan)
+    source.loc[at_key, "$factor"] = np.float32(factor)
+    _use_fake_qlib(monkeypatch, source)
+
+    if raises:
+        with pytest.raises(ValueError, match="NaN, zero or infinite on 1 panel rows"):
+            apply_trading_filters(
+                _panel(), data_config={"freq": "day"}, filter_config=_LIMIT_FILTER
+            )
+        return
+    filtered, stats = apply_trading_filters(
+        _panel(), data_config={"freq": "day"}, filter_config=_LIMIT_FILTER
+    )
+    assert stats["reason_counts"]["drop_limit_up_down"] == 1
+    assert _KEY not in _kept(filtered)
+
+
 def test_qlib_unusable_factor_outside_the_panel_is_ignored(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

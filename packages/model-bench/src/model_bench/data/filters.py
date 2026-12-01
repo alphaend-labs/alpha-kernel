@@ -158,8 +158,8 @@ def _resolve_tradability_flags(
                 )
                 raise ValueError(
                     f"{field_stats['factor_field']} is NaN, zero or infinite on "
-                    f"{int(unusable.sum())} panel rows whose close and limit prices are present "
-                    f"(sample={sample}). Without a usable factor the limit-up/down test cannot "
+                    f"{int(unusable.sum())} panel rows whose close and at least one limit price "
+                    f"are present (sample={sample}). Without a usable factor the limit-up/down test cannot "
                     "un-adjust the close, and the row would pass as not at a limit."
                 )
             flags_df = flags_df.drop(columns=[_UNUSABLE_FACTOR_COL])
@@ -346,10 +346,11 @@ def _load_tradability_flags_from_qlib(
         close_adj = raw["_close_adj"].astype(float)
         up_limit = raw[up_col].astype(float).round(2)
         down_limit = raw[down_col].astype(float).round(2)
-        # A row whose close and limits can be compared but whose factor cannot un-adjust the
-        # close would otherwise pass as "not at a limit" without a trace. Mark it here; the
-        # caller refuses such rows once the flags are restricted to the panel's keys.
-        comparable = np.isfinite(close_adj) & np.isfinite(up_limit) & np.isfinite(down_limit)
+        # A row whose close can be compared with a limit but whose factor cannot un-adjust the
+        # close would otherwise pass as "not at a limit" without a trace. The upper and lower
+        # tests run independently, so one finite limit is enough. Mark such rows here; the
+        # caller refuses them once the flags are restricted to the panel's keys.
+        comparable = np.isfinite(close_adj) & (np.isfinite(up_limit) | np.isfinite(down_limit))
         flags[_UNUSABLE_FACTOR_COL] = comparable & ~(np.isfinite(factor) & (factor > 0))
         # Qlib stores every field as float32, so close / factor lands up to ~1e-4 off the cent
         # (about 28% of rows miss by more than the default 1e-6 epsilon), and a float32 limit

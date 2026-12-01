@@ -256,7 +256,7 @@ The pipeline tries to read the filter fields from Qlib and applies:
 - `drop_st`: drop ST samples
 - `drop_suspended`: drop suspended samples (prefers the suspension field, falling back to zero or missing volume when it is missing)
 - `drop_new_listing`: drop samples listed fewer than `min_listed_days` days
-- `drop_limit_up_down`: drop limit up/down samples. The limit fields are read as raw (unadjusted) exchange prices, the same basis as the reference path. Qlib's `$close` is adjusted, so it is divided by the adjustment factor (`factor_field_candidates`, default `$factor`) first, and both sides are rounded to the cent before the `limit_epsilon` comparison, because Qlib stores prices as float32. With `drop_limit_up_down` on, limit fields without a factor field raise, and so does a panel row whose close and limits are present but whose factor is NaN, zero or infinite; with it off, the factor is not read.
+- `drop_limit_up_down`: drop limit up/down samples. The limit fields are read as raw (unadjusted) exchange prices, the same basis as the reference path. Qlib's `$close` is adjusted, so it is divided by the adjustment factor (`factor_field_candidates`, default `$factor`) first, and both sides are rounded to the cent before the `limit_epsilon` comparison, because Qlib stores prices as float32. With `drop_limit_up_down` on, limit fields without a factor field raise, and so does a panel row whose close and at least one limit are present but whose factor is NaN, zero or infinite; with it off, the factor is not read.
 
 If your Qlib field names differ from the default candidates, add them to `*_field_candidates`; set
 `strict_field_check=true` to fail when a field is missing.
