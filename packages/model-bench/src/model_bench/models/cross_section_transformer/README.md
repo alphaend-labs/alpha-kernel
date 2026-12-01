@@ -20,8 +20,8 @@ model-bench adapter contract:
 
 1. Project each stock's feature sequence to `d_model`.
 2. Encode each stock's own lookback window with a temporal Transformer.
-3. Apply self-attention across the stock axis at each time step.
-4. Predict per-stock multi-horizon returns from the final time step.
+3. Apply self-attention across stocks using the final state of each lookback window.
+4. Predict per-stock multi-horizon returns from that cross-sectional representation.
 
 Padded stock slots should be passed through `valid_mask`; the model masks them
 as attention keys, and the `CrossSectionAdapter` excludes them from losses,

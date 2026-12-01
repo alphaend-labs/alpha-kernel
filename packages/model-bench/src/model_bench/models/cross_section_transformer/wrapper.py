@@ -138,19 +138,11 @@ class CrossSectionTransformerModel(nn.Module):
 
         h = h.reshape(batch_size * stock_size, seq_len, self.d_model)
         h = self.temporal_encoder(h)
-        h = h.reshape(batch_size, stock_size, seq_len, self.d_model)
-
-        h = h.permute(0, 2, 1, 3).reshape(batch_size * seq_len, stock_size, self.d_model)
-        key_padding_mask = None
-        if valid_mask is not None:
-            key_padding_mask = ~valid_mask.bool()
-            key_padding_mask = key_padding_mask[:, None, :].expand(batch_size, seq_len, stock_size)
-            key_padding_mask = key_padding_mask.reshape(batch_size * seq_len, stock_size)
-        h = self.stock_encoder(h, src_key_padding_mask=key_padding_mask)
-        h = h.reshape(batch_size, seq_len, stock_size, self.d_model).permute(0, 2, 1, 3)
-
-        pooled = h[:, :, -1, :]
-        return self.head(pooled)
+        # Stock attention mixes stocks within each time step. Only the last
+        # step contributes to the prediction head.
+        last = h.reshape(batch_size, stock_size, seq_len, self.d_model)[:, :, -1, :]
+        key_padding_mask = None if valid_mask is None else ~valid_mask.bool()
+        return self.head(self.stock_encoder(last, src_key_padding_mask=key_padding_mask))
 
 
 def build_model(model_config: dict[str, Any]) -> nn.Module:
