@@ -1,6 +1,6 @@
 # Repository Coverage
 
-
+[Full report](https://htmlpreview.github.io/?https://github.com/alphaend-labs/alpha-kernel/blob/python-coverage-comment-action-data/htmlcov/index.html)
 
 | Name                                                                                     |    Stmts |     Miss |   Cover |   Missing |
 |----------------------------------------------------------------------------------------- | -------: | -------: | ------: | --------: |
@@ -191,8 +191,8 @@
 | packages/model-bench/src/model\_bench/models/multi\_task\_baseline/wrapper.py            |       54 |        8 |     85% |28-32, 62, 64, 66 |
 | packages/model-bench/src/model\_bench/models/patchtst/\_\_init\_\_.py                    |        2 |        2 |      0% |       3-5 |
 | packages/model-bench/src/model\_bench/models/patchtst/wrapper.py                         |       49 |       49 |      0% |     3-145 |
-| packages/model-bench/src/model\_bench/models/timebridge/\_\_init\_\_.py                  |        2 |        2 |      0% |       3-5 |
-| packages/model-bench/src/model\_bench/models/timebridge/wrapper.py                       |      232 |      232 |      0% |     3-584 |
+| packages/model-bench/src/model\_bench/models/timebridge/\_\_init\_\_.py                  |        2 |        0 |    100% |           |
+| packages/model-bench/src/model\_bench/models/timebridge/wrapper.py                       |      236 |       11 |     95% |36, 86, 148, 190-194, 443, 447, 473 |
 | packages/model-bench/src/model\_bench/models/vanilla\_transformer/\_\_init\_\_.py        |        2 |        2 |      0% |       3-5 |
 | packages/model-bench/src/model\_bench/models/vanilla\_transformer/wrapper.py             |       48 |       48 |      0% |     3-109 |
 | packages/model-bench/src/model\_bench/training/\_\_init\_\_.py                           |        8 |        4 |     50% |     14-18 |
@@ -220,7 +220,7 @@
 | packages/model-bench/src/model\_bench/training/tabular\_pipeline.py                      |      382 |       56 |     85% |104-105, 109, 113, 117, 150, 159, 205-221, 232, 240, 282, 385-389, 401-405, 410, 430, 442-445, 452, 470, 472, 476, 480, 511, 517, 537, 561, 565-567, 580, 582, 584, 596, 614, 621, 624, 639, 642, 663, 687, 693, 699, 741, 786-787 |
 | packages/model-bench/src/model\_bench/training/train\_check.py                           |       82 |       82 |      0% |     3-167 |
 | packages/model-bench/src/model\_bench/training/trainer.py                                |      231 |       56 |     76% |145, 148-153, 212-213, 285, 340, 357-363, 383-387, 390-401, 406-410, 417, 424-426, 432-433, 444-446, 454-457, 461-470 |
-| **TOTAL**                                                                                | **27522** | **5497** | **80%** |           |
+| **TOTAL**                                                                                | **27526** | **5274** | **81%** |           |
 
 
 ## Setup coverage badge
@@ -229,11 +229,22 @@ Below are examples of the badges you can use in your main branch `README` file.
 
 ### Direct image
 
-[![Coverage badge](https://github.com/alphaend-labs/alpha-kernel/raw/python-coverage-comment-action-data/badge.svg)](https://github.com/alphaend-labs/alpha-kernel/tree/python-coverage-comment-action-data)
+[![Coverage badge](https://raw.githubusercontent.com/alphaend-labs/alpha-kernel/python-coverage-comment-action-data/badge.svg)](https://htmlpreview.github.io/?https://github.com/alphaend-labs/alpha-kernel/blob/python-coverage-comment-action-data/htmlcov/index.html)
 
 This is the one to use if your repository is private or if you don't want to customize anything.
 
+### [Shields.io](https://shields.io) Json Endpoint
 
+[![Coverage badge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/alphaend-labs/alpha-kernel/python-coverage-comment-action-data/endpoint.json)](https://htmlpreview.github.io/?https://github.com/alphaend-labs/alpha-kernel/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+Using this one will allow you to [customize](https://shields.io/endpoint) the look of your badge.
+It won't work with private repositories. It won't be refreshed more than once per five minutes.
+
+### [Shields.io](https://shields.io) Dynamic Badge
+
+[![Coverage badge](https://img.shields.io/badge/dynamic/json?color=brightgreen&label=coverage&query=%24.message&url=https%3A%2F%2Fraw.githubusercontent.com%2Falphaend-labs%2Falpha-kernel%2Fpython-coverage-comment-action-data%2Fendpoint.json)](https://htmlpreview.github.io/?https://github.com/alphaend-labs/alpha-kernel/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+This one will always be the same color. It won't work for private repos. I'm not even sure why we included it.
 
 ## What is that?
 
