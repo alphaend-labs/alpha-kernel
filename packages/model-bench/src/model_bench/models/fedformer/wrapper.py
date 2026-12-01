@@ -6,7 +6,7 @@ This wrapper adapts FEDformer ideas to model-bench's window_seq contract:
 
 Design highlights:
 - Series decomposition (trend + seasonal) with moving average.
-- Frequency enhanced mixing in Fourier domain (top-k dominant modes).
+- Frequency enhanced mixing over a fixed set of low Fourier modes.
 - Encoder-only adaptation with pooled representation for multi-horizon output.
 """
 
@@ -74,7 +74,7 @@ class SeriesDecomp(nn.Module):
 
 
 class FourierMixer(nn.Module):
-    """Frequency-domain mixer that updates dominant Fourier modes only."""
+    """Frequency-domain mixer with a dedicated weight per low-frequency bin."""
 
     def __init__(self, d_model: int, max_modes: int) -> None:
         super().__init__()
@@ -90,21 +90,14 @@ class FourierMixer(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # x: [B, T, D]
-        bsz, seq_len, d_model = x.shape
+        _, seq_len, d_model = x.shape
         if d_model != self.d_model:
             raise ValueError(f"FourierMixer expects d_model={self.d_model}, got {d_model}.")
         x_ft = torch.fft.rfft(x.float(), dim=1)  # [B, F, D], complex
-        freq_len = x_ft.shape[1]
-        modes = min(self.max_modes, freq_len)
-
-        # Select top-k dominant frequencies by average amplitude.
-        energy = x_ft.abs().mean(dim=(0, 2))  # [F]
-        idx = torch.topk(energy, k=modes, dim=0).indices
-
+        modes = min(self.max_modes, x_ft.shape[1])
+        weight = torch.complex(self.wr[:modes].float(), self.wi[:modes].float())
         out_ft = torch.zeros_like(x_ft)
-        selected = x_ft[:, idx, :]  # [B, modes, D]
-        weight = torch.complex(self.wr[:modes], self.wi[:modes])  # [modes, D]
-        out_ft[:, idx, :] = selected * weight.unsqueeze(0)
+        out_ft[:, :modes, :] = x_ft[:, :modes, :] * weight
         out = torch.fft.irfft(out_ft, n=seq_len, dim=1)
         return out.to(dtype=x.dtype)
 

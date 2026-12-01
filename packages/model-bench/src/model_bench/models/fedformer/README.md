@@ -21,7 +21,7 @@
 1. 输入映射：`Linear(F -> d_model)` + 可学习位置编码 + `LayerNorm`
 2. 堆叠 `e_layers` 个 FEDformer 编码层，每层包含：
    - `SeriesDecomp`：分解为 `seasonal + trend`
-   - `FourierMixer`：只对 top-k 主频分量做频域混合
+   - `FourierMixer`：对前 `max_modes` 个低频分量（含直流分量）做频域混合，每个权重绑定到固定频率索引
    - FFN 残差与再次分解
 3. 跨层累加趋势项，与季节项融合
 4. 时间维平均池化
