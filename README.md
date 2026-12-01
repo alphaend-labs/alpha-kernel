@@ -180,8 +180,8 @@
 | packages/model-bench/src/model\_bench/models/factor\_sequence\_baseline/wrapper.py       |       35 |        3 |     91% |51, 53, 55 |
 | packages/model-bench/src/model\_bench/models/fedformer/\_\_init\_\_.py                   |        2 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/models/fedformer/wrapper.py                        |      116 |       78 |     33% |33-40, 47-52, 56-60, 67-68, 71-73, 82, 84, 95, 117-130, 133-140, 160-193, 201-223, 228-230 |
-| packages/model-bench/src/model\_bench/models/informer/\_\_init\_\_.py                    |        2 |        2 |      0% |       3-5 |
-| packages/model-bench/src/model\_bench/models/informer/wrapper.py                         |      220 |      220 |      0% |    19-599 |
+| packages/model-bench/src/model\_bench/models/informer/\_\_init\_\_.py                    |        2 |        0 |    100% |           |
+| packages/model-bench/src/model\_bench/models/informer/wrapper.py                         |      223 |      148 |     34% |42-49, 62-69, 95, 135-137, 180-192, 195-208, 220-230, 233-237, 257-274, 277-282, 299-316, 319-323, 343-368, 377-387, 403-404, 424-426, 474-534, 537-578, 593-603 |
 | packages/model-bench/src/model\_bench/models/itransformer/\_\_init\_\_.py                |        2 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/models/itransformer/wrapper.py                     |       49 |       11 |     78% |26-30, 52, 54, 56, 85, 87, 91 |
 | packages/model-bench/src/model\_bench/models/kronos/\_\_init\_\_.py                      |        2 |        2 |      0% |       3-5 |
@@ -189,8 +189,8 @@
 | packages/model-bench/src/model\_bench/models/mlp\_baseline.py                            |       29 |        2 |     93% |    25, 42 |
 | packages/model-bench/src/model\_bench/models/multi\_task\_baseline/\_\_init\_\_.py       |        2 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/models/multi\_task\_baseline/wrapper.py            |       54 |        8 |     85% |28-32, 62, 64, 66 |
-| packages/model-bench/src/model\_bench/models/patchtst/\_\_init\_\_.py                    |        2 |        2 |      0% |       3-5 |
-| packages/model-bench/src/model\_bench/models/patchtst/wrapper.py                         |       49 |       49 |      0% |     3-145 |
+| packages/model-bench/src/model\_bench/models/patchtst/\_\_init\_\_.py                    |        2 |        0 |    100% |           |
+| packages/model-bench/src/model\_bench/models/patchtst/wrapper.py                         |       57 |        4 |     93% |62, 89, 96, 126 |
 | packages/model-bench/src/model\_bench/models/timebridge/\_\_init\_\_.py                  |        2 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/models/timebridge/wrapper.py                       |      236 |       11 |     95% |36, 86, 148, 190-194, 443, 447, 473 |
 | packages/model-bench/src/model\_bench/models/vanilla\_transformer/\_\_init\_\_.py        |        2 |        2 |      0% |       3-5 |
@@ -220,7 +220,7 @@
 | packages/model-bench/src/model\_bench/training/tabular\_pipeline.py                      |      382 |       56 |     85% |104-105, 109, 113, 117, 150, 159, 205-221, 232, 240, 282, 385-389, 401-405, 410, 430, 442-445, 452, 470, 472, 476, 480, 511, 517, 537, 561, 565-567, 580, 582, 584, 596, 614, 621, 624, 639, 642, 663, 687, 693, 699, 741, 786-787 |
 | packages/model-bench/src/model\_bench/training/train\_check.py                           |       82 |       82 |      0% |     3-167 |
 | packages/model-bench/src/model\_bench/training/trainer.py                                |      231 |       56 |     76% |145, 148-153, 212-213, 285, 340, 357-363, 383-387, 390-401, 406-410, 417, 424-426, 432-433, 444-446, 454-457, 461-470 |
-| **TOTAL**                                                                                | **27531** | **5154** | **81%** |           |
+| **TOTAL**                                                                                | **27542** | **5033** | **82%** |           |
 
 
 ## Setup coverage badge
