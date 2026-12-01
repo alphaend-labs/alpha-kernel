@@ -15,7 +15,7 @@
 
 - `pred_len` 锁定为 `output_dim`（即 horizon 个数 K），使每个 decoder 生成位置对应一个预测 horizon
 - 输出改为逐位置标量投影 `Linear(d_model, 1)`，替代原来的 `Linear(d_model, K)` + mean-pool
-- Encoder-Decoder 结构、ProbSparse、Distilling、Causal mask 等核心组件完全保留
+- Encoder 使用 ProbSparse 和 Distilling。Decoder 使用带因果遮罩的完整自注意力
 
 ---
 
@@ -31,7 +31,7 @@
 | Encoder (e_layers + distilling) | ✅ | 最后一层不加 distilling |
 | Start-token: label_len 已知 + pred_len 零占位符 | ✅ | 通过同一 Conv1d 嵌入 |
 | Encoder/Decoder 独立 PE（分别从 0 开始） | ✅ | 与原论文一致 |
-| Decoder: Masked ProbSparse + Cross-Attn + FFN | ✅ | Pre-Norm × 3 |
+| Decoder: Masked ProbSparse + Cross-Attn + FFN | ⚠️ | Decoder 使用完整因果自注意力，保留 Cross-Attn、FFN 和 Pre-Norm |
 | Causal Mask (上三角 -inf) | ✅ | 防止看到未来 |
 | 输出投影 `Linear(d_model, c_out)` | ✅ | 逐位置投影 |
 | 输出格式 `[B, pred_len, c_out]` | ⚠️ | 改为 `[B, K]`，pred_len=K，逐位置标量投影，不再 mean-pool |
@@ -102,7 +102,7 @@
 │ (序列减半)        │   │                                      │
 │      │           │   │  DecoderLayer × d_layers             │
 │ EncoderLayer 1   │   │  ┌────────────────────────────────┐  │
-│      │           │   │  │ 1. Masked ProbSparse Self-Attn │  │
+│      │           │   │  │ 1. Dense Causal Self-Attn      │  │
 │ DistilLayer 1    │   │  │    + Pre-Norm + Residual       │  │
 │ (序列再减半)      │   │  │                                │  │
 │      │           │   │  │ 2. Cross-Attention             │  │
@@ -147,13 +147,13 @@ M(q_i, K) = max_j(q_i · k_j / √d) − mean_j(q_i · k_j / √d)
 
 **计算流程：**
 
-1. 随机采样 `factor · ln(L)` 个 key，近似计算每个 query 的 M
+1. 训练时基于随机采样的 key 估计 M，评估时使用所有 key 计算 M
 2. 选取 M 最大的 top-u 个 query（u = `factor · ln(L)`）
 3. 仅对活跃 query 计算完整 attention（与所有 key 做点积 + softmax）
 4. 懒惰 query 的输出直接用 V 的均值替代（相当于均匀加权）
-5. 支持 `attn_mask`（用于 Decoder 的因果遮罩）
+5. 提供 `attn_mask` 时使用完整注意力，Decoder 的每个位置只关注遮罩允许的 key
 
-**复杂度：** O(L log L) vs 标准 attention O(L²)
+**复杂度：** Encoder 训练时 O(L log L)，评估时完整稀疏度打分为 O(L²)。Decoder 的完整自注意力为 O(L²)
 
 | 参数 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
@@ -224,8 +224,8 @@ EncoderLayer_0 → DistilLayer_0 → EncoderLayer_1 → DistilLayer_1 → ... �
 每个 layer 包含三个子层，全部采用 Pre-Norm + 残差连接：
 
 ```
-1. Masked ProbSparse Self-Attention:
-   x → LayerNorm → ProbSparseAttention(masked) → Dropout → + x
+1. Dense Causal Self-Attention:
+   x → LayerNorm → attention with causal mask → Dropout → + x
 
 2. Cross-Attention (Q←decoder, K/V←encoder):
    x → LayerNorm → CrossAttention(context=enc_output) → Dropout → + x

@@ -1,10 +1,10 @@
 """Informer model adapted for model-bench horizon prediction.
 
-Full architecture from "Informer: Beyond Efficient Transformer for Long
+Model based on "Informer: Beyond Efficient Transformer for Long
 Sequence Time-Series Forecasting" (Zhou et al., AAAI 2021):
 
   Encoder: ProbSparse self-attention + distilling
-  Decoder: Masked ProbSparse self-attention + cross-attention + FFN
+  Decoder: Causal self-attention + cross-attention + FFN
 
 Adaptation for model-bench [B, K] interface:
   - pred_len is locked to output_dim so each decoder position
@@ -78,7 +78,9 @@ class ProbSparseAttention(nn.Module):
     """ProbSparse self-attention: only compute full dot-product for top-u queries.
 
     Each query's sparsity: M(q_i, K) = max_j(q_i·k_j/√d) − mean_j(q_i·k_j/√d).
-    Active queries (high M) get full attention; lazy queries use mean(V).
+    Active queries (high M) get full attention and lazy queries use mean(V).
+    Evaluation scores sparsity against every key. An explicit mask uses
+    dense attention so each query depends only on its allowed keys.
     """
 
     def __init__(
@@ -116,13 +118,20 @@ class ProbSparseAttention(nn.Module):
 
         scale = 1.0 / math.sqrt(self.d_k)
 
+        if attn_mask is not None:
+            scores = torch.matmul(Q, K.transpose(-2, -1)) * scale
+            scores = scores + attn_mask.to(dtype=scores.dtype)
+            attn = self.dropout(torch.softmax(scores, dim=-1))
+            out = torch.matmul(attn, V)
+            return self.out_proj(out.transpose(1, 2).reshape(B, L, D))
+
         n_top = max(min(int(self.factor * math.log(L)), L), 1)
 
         # Sample keys for sparsity measurement
         n_sample = min(int(self.factor * math.ceil(math.log(L))), L)
         n_sample = max(n_sample, n_top)
 
-        if n_sample < L:
+        if self.training and n_sample < L:
             idx = torch.randperm(L, device=x.device)[:n_sample]
             K_sample = K[:, :, idx, :]
             QK_sample = torch.matmul(Q, K_sample.transpose(-2, -1)) * scale
@@ -140,11 +149,6 @@ class ProbSparseAttention(nn.Module):
 
         # Full attention for active queries
         scores = torch.matmul(Q_top, K.transpose(-2, -1)) * scale
-
-        # Apply mask for decoder self-attention
-        if attn_mask is not None:
-            mask_selected = attn_mask[top_idx, :]  # [B, H, n_top, L]
-            scores = scores + mask_selected
 
         attn = torch.softmax(scores, dim=-1)
         attn = self.dropout(attn)
@@ -325,7 +329,7 @@ class InformerEncoder(nn.Module):
 
 
 class InformerDecoderLayer(nn.Module):
-    """One decoder layer: Masked ProbSparse self-attn → Cross-attn → FFN."""
+    """One decoder layer: Causal self-attn → Cross-attn → FFN."""
 
     def __init__(
         self,
@@ -369,7 +373,7 @@ class InformerDecoderLayer(nn.Module):
         enc_output: torch.Tensor,
         self_attn_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        # Masked ProbSparse self-attention
+        # Causal self-attention
         h = self.norm1(x)
         h = x + self.dropout1(self.self_attention(h, attn_mask=self_attn_mask))
 
@@ -430,7 +434,7 @@ class InformerDecoder(nn.Module):
 class InformerModel(nn.Module):
     """Informer adapted for model-bench horizon prediction.
 
-    Architecture faithfully reproduces Zhou et al., AAAI 2021:
+    Architecture adapted from Zhou et al., AAAI 2021:
 
     1. Value embedding (Conv1d) + sinusoidal positional encoding
        (temporal embedding omitted — data interface carries no x_mark)
@@ -438,7 +442,7 @@ class InformerModel(nn.Module):
     3. Decoder input (start-token): last ``label_len`` time steps of X +
        ``output_dim`` zero placeholders, both embedded through the same Conv1d.
        Encoder/decoder each use their own PE starting from 0 (per the paper).
-    4. Decoder: Masked ProbSparse self-attention + cross-attention + FFN
+    4. Decoder: Causal self-attention + cross-attention + FFN
     5. Output projection: per-position ``Linear(d_model, 1)`` applied to each
        of the ``output_dim`` decoder positions, producing one scalar per
        prediction horizon (e.g. label_1d, label_5d, label_10d).
