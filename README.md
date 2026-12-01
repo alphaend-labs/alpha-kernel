@@ -173,13 +173,13 @@
 | packages/model-bench/src/model\_bench/models/autoformer/\_\_init\_\_.py                  |        2 |        2 |      0% |       3-5 |
 | packages/model-bench/src/model\_bench/models/autoformer/wrapper.py                       |      208 |      208 |      0% |    17-422 |
 | packages/model-bench/src/model\_bench/models/cross\_section\_transformer/\_\_init\_\_.py |        2 |        0 |    100% |           |
-| packages/model-bench/src/model\_bench/models/cross\_section\_transformer/wrapper.py      |       68 |       12 |     82% |27-31, 60, 62, 66, 118, 123, 127, 132 |
+| packages/model-bench/src/model\_bench/models/cross\_section\_transformer/wrapper.py      |       60 |       12 |     80% |27-31, 60, 62, 66, 118, 123, 127, 132 |
 | packages/model-bench/src/model\_bench/models/crossformer/\_\_init\_\_.py                 |        2 |        2 |      0% |       3-5 |
 | packages/model-bench/src/model\_bench/models/crossformer/wrapper.py                      |       67 |       67 |      0% |     3-142 |
 | packages/model-bench/src/model\_bench/models/factor\_sequence\_baseline/\_\_init\_\_.py  |        0 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/models/factor\_sequence\_baseline/wrapper.py       |       35 |        3 |     91% |51, 53, 55 |
-| packages/model-bench/src/model\_bench/models/fedformer/\_\_init\_\_.py                   |        2 |        2 |      0% |       3-5 |
-| packages/model-bench/src/model\_bench/models/fedformer/wrapper.py                        |      120 |      120 |      0% |    13-237 |
+| packages/model-bench/src/model\_bench/models/fedformer/\_\_init\_\_.py                   |        2 |        0 |    100% |           |
+| packages/model-bench/src/model\_bench/models/fedformer/wrapper.py                        |      116 |       78 |     33% |33-40, 47-52, 56-60, 67-68, 71-73, 82, 84, 95, 117-130, 133-140, 160-193, 201-223, 228-230 |
 | packages/model-bench/src/model\_bench/models/informer/\_\_init\_\_.py                    |        2 |        2 |      0% |       3-5 |
 | packages/model-bench/src/model\_bench/models/informer/wrapper.py                         |      220 |      220 |      0% |    19-599 |
 | packages/model-bench/src/model\_bench/models/itransformer/\_\_init\_\_.py                |        2 |        0 |    100% |           |
@@ -220,7 +220,7 @@
 | packages/model-bench/src/model\_bench/training/tabular\_pipeline.py                      |      382 |       56 |     85% |104-105, 109, 113, 117, 150, 159, 205-221, 232, 240, 282, 385-389, 401-405, 410, 430, 442-445, 452, 470, 472, 476, 480, 511, 517, 537, 561, 565-567, 580, 582, 584, 596, 614, 621, 624, 639, 642, 663, 687, 693, 699, 741, 786-787 |
 | packages/model-bench/src/model\_bench/training/train\_check.py                           |       82 |       82 |      0% |     3-167 |
 | packages/model-bench/src/model\_bench/training/trainer.py                                |      231 |       56 |     76% |145, 148-153, 212-213, 285, 340, 357-363, 383-387, 390-401, 406-410, 417, 424-426, 432-433, 444-446, 454-457, 461-470 |
-| **TOTAL**                                                                                | **27543** | **5198** | **81%** |           |
+| **TOTAL**                                                                                | **27531** | **5154** | **81%** |           |
 
 
 ## Setup coverage badge
