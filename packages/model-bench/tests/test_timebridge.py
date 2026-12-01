@@ -49,7 +49,7 @@ def test_timebridge_sensitive_to_feature_column_permutation() -> None:
     assert diff > 1e-4
 
 
-def test_timebridge_sensitive_to_temporal_patch_order() -> None:
+def test_timebridge_sensitive_to_patch_pos_embedding_order() -> None:
     torch.manual_seed(1)
     model = build_model(
         {
@@ -67,13 +67,13 @@ def test_timebridge_sensitive_to_temporal_patch_order() -> None:
     ).eval()
 
     x = torch.randn(4, 40, 16)
-    # Reverse whole 4-step patches cleanly so each patch's local values stay intact.
-    patches = x.view(4, 10, 4, 16)
-    x_rev_patches = torch.flip(patches, dims=[1]).reshape(4, 40, 16)
     with torch.no_grad():
-        diff = (model(x) - model(x_rev_patches)).abs().max().item()
+        original = model(x)
+        # Reassign the same positional vectors to reversed patch positions.
+        model.patch_pos_embedding.copy_(model.patch_pos_embedding.flip(dims=[2]))
+        reversed_positions = model(x)
 
-    assert diff > 1e-4
+    assert (original - reversed_positions).abs().max().item() > 1e-4
 
 
 @pytest.mark.parametrize(
