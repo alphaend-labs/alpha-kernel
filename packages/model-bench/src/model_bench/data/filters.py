@@ -135,7 +135,15 @@ def _resolve_tradability_flags(
             config=filter_config,
             d_api=D,
         )
+        # The query spans every panel instrument over the panel's whole date range, so an
+        # instrument that is in the index for only part of the window comes back with flags
+        # for dates the panel does not hold. Keep only the panel's keys; a panel row without
+        # a flag still fails the coverage check in apply_trading_filters.
+        panel_keys = work_df[["datetime", "instrument"]].drop_duplicates()
+        rows_from_source = len(flags_df)
+        flags_df = flags_df.merge(panel_keys, how="inner", on=["datetime", "instrument"])
         field_stats["flag_source"] = "qlib"
+        field_stats["flag_rows_outside_panel"] = int(rows_from_source - len(flags_df))
         return flags_df, field_stats
 
     if source == "reference":
@@ -246,7 +254,9 @@ def _load_tradability_flags_from_qlib(
     for source in raw.columns:
         if source in {"datetime", "instrument"}:
             continue
-        normalized = source.split("__")[-1]
+        # qlib names each column by its field expression ("$volume"); the lookups below
+        # use the bare name, so without the strip every flag silently stays False.
+        normalized = source.split("__")[-1].lstrip("$")
         rename_map[source] = normalized
     raw = raw.rename(columns=rename_map)
 
