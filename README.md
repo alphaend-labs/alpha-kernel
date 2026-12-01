@@ -140,7 +140,7 @@
 | packages/model-bench/src/model\_bench/data/dataset.py                                    |      248 |       55 |     78% |136-146, 164-181, 226, 240, 315, 324-330, 339-345, 367, 381, 384, 392-400, 430-431, 453-463, 465-481, 498, 514-516, 557, 565, 584-607, 612-619, 624-625, 629 |
 | packages/model-bench/src/model\_bench/data/execution\_reference.py                       |      146 |        9 |     94% |122, 128, 131, 133, 168, 263, 277, 279, 326 |
 | packages/model-bench/src/model\_bench/data/factor\_panel\_inputs.py                      |       90 |        0 |    100% |           |
-| packages/model-bench/src/model\_bench/data/filters.py                                    |      209 |      103 |     51% |31, 61-67, 88-92, 123-139, 153, 165-310, 416-417, 431-432, 445-459, 464-476, 485-487, 496 |
+| packages/model-bench/src/model\_bench/data/filters.py                                    |      226 |       27 |     88% |31, 61-67, 88-92, 180, 243, 258, 290-292, 295-297, 482-483, 497-498, 531, 534, 551-553, 562 |
 | packages/model-bench/src/model\_bench/data/index\_membership.py                          |       20 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/data/industry.py                                   |       74 |        7 |     91% |80-83, 123-125 |
 | packages/model-bench/src/model\_bench/data/instrument\_codes.py                          |       82 |       11 |     87% |46, 119, 146, 159, 163-170 |
@@ -220,7 +220,7 @@
 | packages/model-bench/src/model\_bench/training/tabular\_pipeline.py                      |      382 |       56 |     85% |104-105, 109, 113, 117, 150, 159, 205-221, 232, 240, 282, 385-389, 401-405, 410, 430, 442-445, 452, 470, 472, 476, 480, 511, 517, 537, 561, 565-567, 580, 582, 584, 596, 614, 621, 624, 639, 642, 663, 687, 693, 699, 741, 786-787 |
 | packages/model-bench/src/model\_bench/training/train\_check.py                           |       82 |       82 |      0% |     3-167 |
 | packages/model-bench/src/model\_bench/training/trainer.py                                |      231 |       56 |     76% |145, 148-153, 212-213, 285, 340, 357-363, 383-387, 390-401, 406-410, 417, 424-426, 432-433, 444-446, 454-457, 461-470 |
-| **TOTAL**                                                                                | **27526** | **5274** | **81%** |           |
+| **TOTAL**                                                                                | **27543** | **5198** | **81%** |           |
 
 
 ## Setup coverage badge
