@@ -7,6 +7,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from model_bench.core.config_contract import LISTING_AGE_BASIS
+
+from .listing_age import load_listing_age
 from .reference import maybe_join_reference_data
 
 
@@ -86,8 +89,11 @@ def apply_trading_filters(
 
     if bool(cfg.get("drop_new_listing", True)):
         min_days = int(cfg.get("min_listed_days", 60))
-        listed_days = merged.groupby("instrument").cumcount() + 1
+        listed_days, listing_source = load_listing_age(
+            merged, data_config, field_stats["flag_source"], pipeline_config
+        )
         new_listing_mask = listed_days < min_days
+        field_stats["listing_age"] = {"basis": LISTING_AGE_BASIS, "source": listing_source}
         remove_mask |= new_listing_mask
         reason_counts["drop_new_listing"] = int(new_listing_mask.sum())
 

@@ -255,7 +255,7 @@ With `trading_filter.enabled=true`, the pipeline picks the source of the filter 
 The pipeline tries to read the filter fields from Qlib and applies:
 - `drop_st`: drop ST samples
 - `drop_suspended`: drop suspended samples (prefers the suspension field, falling back to zero or missing volume when it is missing)
-- `drop_new_listing`: drop samples listed fewer than `min_listed_days` days
+- `drop_new_listing`: drop samples before trading session `min_listed_days` after listing, counting the first eligible session as day 1. Qlib uses the start date in the provider's `instruments/all.txt`. The reference path uses `instrument_master.list_date`. Both paths use the provider's daily calendar and require listing dates for every panel instrument. Rebuild legacy panels to use this rule. New builds record the listing-age basis in the filter report and comparison digest.
 - `drop_limit_up_down`: drop limit up/down samples. The limit fields are read as raw (unadjusted) exchange prices, the same basis as the reference path. Qlib's `$close` is adjusted, so it is divided by the adjustment factor (`factor_field_candidates`, default `$factor`) first, and both sides are rounded to the cent before the `limit_epsilon` comparison, because Qlib stores prices as float32. With `drop_limit_up_down` on, limit fields without a factor field raise, and so does a panel row whose close and at least one limit are present but whose factor is NaN, zero or infinite; with it off, the factor is not read.
 
 If your Qlib field names differ from the default candidates, add them to `*_field_candidates`; set

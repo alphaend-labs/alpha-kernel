@@ -2,7 +2,7 @@
 id: SPEC-0001
 title: 实验配置的结构契约
 status: active
-version: 1.13.0
+version: 1.14.0
 owner: model-bench
 implementation:
   - packages/model-bench/src/model_bench/core/config_spec.py
@@ -12,6 +12,7 @@ verification:
   - packages/model-bench/tests/test_independent_slippage_inputs.py
   - packages/model-bench/tests/test_config_spec.py
   - packages/model-bench/tests/test_config_contract.py
+  - packages/model-bench/tests/test_listing_age.py
   - packages/model-bench/tests/test_portfolio_accounting_digest.py
   - packages/model-bench/tests/test_config_roots.py
   - packages/model-bench/tests/test_feature_panel_cache_pin.py
@@ -39,6 +40,8 @@ supersedes: []
 profile 可声明 `contract.enforce: true`。解析器会检查 horizon 与标签列数量、显式模型 `output_dim` 与标签数量、过滤策略与参考数据开关，并在 `runtime.contract_digest` 写入不含模型参数的语义摘要。模型默认不再固定 `output_dim`；训练默认解析阶段会从 profile 的标签列数量推导它，只有显式覆盖时才执行维度一致性校验。`runtime.config_digest` 仍表示完整运行配置；契约摘要用于确认同一比较组的模型确实共享数据和评测口径。日频比较 profile 默认采用 `1d/5d/10d` 多 horizon；单 horizon 必须使用名称明确的独立 profile。
 
 `contract.enforce=true` 同时建立 profile 的配置锁定边界。默认锁定 `contract_digest` 覆盖的语义路径；下游 experiment 和 `--set` 不得改变这些字段。需要改变数据、标签、切分、预处理或回测口径时，必须新建 profile。`contract.locked_paths` 可显式扩展或收窄路径，`null` 使用标准边界。模型、设备、随机种子和 artifact 路径不在默认锁定范围。回测执行实现开关 `eval.backtest.execution.execution_backend` 是非语义字段：它保留在完整 `config_digest` 中，但不进入 `contract_digest`，也不受 profile lock 限制，便于在同一语义实验上进行 pandas/NumPy 对账。ClickHouse 服务器地址（`reference.clickhouse.host`、`eval.backtest.reference.clickhouse.host` 及对应的 `host_env`）同理只说明去哪读：入库配置不写地址，由各机器的 `CH_HOST` 提供。`CH_HOST` 和凭据一样是部署信息，只在连接时读取，不出现在 resolved config 里，两个摘要都不进；用 `--set` 或本地 overlay 写进配置的 `clickhouse.host` 进 `config_digest`、不进 `contract_digest`、不受 profile lock 限制。数据内容的身份由物化库与 `highfreq_connection_sha256` 承担，后者按解析后的地址计算，地址从 YAML 挪到环境变量不改变该值（internal #466）。
+
+启用新股过滤并从源数据构建面板时，比较摘要记录上市交易日龄的计算口径。日龄按上市日期和数据源交易日历计算。历史面板的统计口径以原始运行摘要为准，使用新口径需从源数据重建。
 
 对 `portfolio_v1`，新的 Model Bench 评测配置在 `eval.backtest` 中显式声明 `accounting_contract_version: 1`。该标记仅用于契约版本，`contract_digest` 将其映射到历史 `execution.accounting_profile: qlib_daily` 的载荷。internal #285 之前，省略记账字段的配置以 `forward_return` 运行。省略字段、显式 `forward_return` 和显式 `qlib_daily` 的历史文件使用 `resolve_config(..., validate=False)` 重解析时各自保留原摘要。切换执行后端不影响契约摘要。冻结的合成 `resolved_config.yaml` 覆盖三类历史输入。子配置继承版本标记后切换评测引擎时，摘要映射仍沿用父配置的历史记账标记。
 

@@ -81,6 +81,9 @@ def digest_view(config: dict[str, Any]) -> dict[str, Any]:
     return view
 
 
+LISTING_AGE_BASIS = "listing_date_trading_sessions"
+
+
 CONTRACT_SECTIONS: tuple[str, ...] = (
     "data",
     "features",
@@ -533,6 +536,17 @@ def contract_payload(config: dict[str, Any]) -> dict[str, Any]:
         if path in OPTIONAL_CONTRACT_SECTIONS and not _optional_section_is_active(value):
             continue
         payload[path] = _remove_non_semantic_fields(value, path)
+    trading_filter = payload.get("trading_filter")
+    data_config = config.get("data") or {}
+    dataset_config = config.get("dataset") or {}
+    if (
+        isinstance(trading_filter, dict)
+        and bool(trading_filter.get("enabled", False))
+        and bool(trading_filter.get("drop_new_listing", True))
+        and not bool(data_config.get("rebuild_from_feature_panel_cache", False))
+        and str(dataset_config.get("profile", "")).strip().lower() != "alphaloop_compatible"
+    ):
+        trading_filter["listing_age_basis"] = LISTING_AGE_BASIS
     backtest = payload.get("eval.backtest")
     if isinstance(backtest, dict):
         version = backtest.get("accounting_contract_version")
