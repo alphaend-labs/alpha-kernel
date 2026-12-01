@@ -36,6 +36,7 @@ PATCHTST_DEFAULTS: dict[str, Any] = {
     "projection_type": "mlp",
     "projection_hidden_dim": 128,
     "projection_dropout": 0.0,
+    "projection_compression_dim": 8,
 }
 
 
@@ -49,6 +50,7 @@ class PatchTSTStockHeadModel(nn.Module):
         projection_type: str = "mlp",
         projection_hidden_dim: int = 128,
         projection_dropout: float = 0.0,
+        projection_compression_dim: int = 8,
     ) -> None:
         super().__init__()
         self.encoder = encoder
@@ -58,9 +60,27 @@ class PatchTSTStockHeadModel(nn.Module):
 
         if self.projection_type == "linear":
             self.head = nn.Linear(self.latent_dim, self.output_dim)
-        elif self.projection_type == "mlp":
+        elif self.projection_type in {"mlp", "compressed_mlp"}:
+            input_dim = self.latent_dim
+            layers: list[nn.Module] = []
+            if self.projection_type == "compressed_mlp":
+                width = projection_compression_dim
+                if isinstance(width, bool) or not isinstance(width, int) or width <= 0:
+                    raise ValueError(
+                        "PatchTST projection_compression_dim must be a positive integer."
+                    )
+                layers.extend(
+                    [
+                        nn.Unflatten(-1, (self.encoder.n_vars, self.encoder.head_nf)),
+                        nn.Linear(self.encoder.head_nf, width),
+                        nn.GELU(),
+                        nn.Flatten(1),
+                    ]
+                )
+                input_dim = self.encoder.n_vars * width
             self.head = nn.Sequential(
-                nn.Linear(self.latent_dim, int(projection_hidden_dim)),
+                *layers,
+                nn.Linear(input_dim, int(projection_hidden_dim)),
                 nn.GELU(),
                 nn.Dropout(float(projection_dropout)),
                 nn.Linear(int(projection_hidden_dim), self.output_dim),
@@ -68,7 +88,7 @@ class PatchTSTStockHeadModel(nn.Module):
         else:
             raise ValueError(
                 "Unsupported PatchTST projection_type: "
-                f"{projection_type!r}. Expected 'linear' or 'mlp'."
+                f"{projection_type!r}. Expected 'linear', 'mlp', or 'compressed_mlp'."
             )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -148,4 +168,5 @@ def build_model(model_config: dict[str, Any]) -> nn.Module:
         projection_type=projection_type,
         projection_hidden_dim=projection_hidden_dim,
         projection_dropout=projection_dropout,
+        projection_compression_dim=params["projection_compression_dim"],
     )
