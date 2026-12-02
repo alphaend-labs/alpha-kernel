@@ -122,6 +122,11 @@ def _run_one(
         "comparison_group": config.get("contract", {}).get("comparison_group"),
     }
     try:
+        if actual_digests["contract_digest"] != run.contract_digest:
+            raise ValueError(
+                "The ablation run's data contract has changed. Materialize the plan again "
+                "before running it with this version."
+            )
         stage_result = run_stage("pipeline", ctx)
     except Exception as error:  # noqa: BLE001 - executor persists the failure
         return {

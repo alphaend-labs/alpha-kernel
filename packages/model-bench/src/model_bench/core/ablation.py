@@ -17,10 +17,12 @@ from factor_kernel.config_tree import CONFIG_ROOTS, config_root_sources, expand_
 
 from .config import compute_config_digest, resolve_config, set_nested_value
 from .config_contract import (
+    LISTING_AGE_BASIS,
     AblationSpec,
     AblationValidationError,
     compute_contract_digest,
     contract_payload,
+    record_listing_age_basis,
     validate_ablation_group,
     validate_contract,
     validate_locked_contract,
@@ -30,6 +32,12 @@ from .execution_reference_config import resolve_execution_reference_config
 
 _DEFAULT_IGNORED_PATHS = ("experiment", "runtime", "artifacts", "contract", "outputs")
 _ABLATION_PLAN_SCHEMA_VERSION = "1"
+_LISTING_AGE_FILTER_GATES = (
+    "trading_filter.enabled",
+    "trading_filter.drop_new_listing",
+    "data.rebuild_from_feature_panel_cache",
+    "dataset.profile",
+)
 _PLAN_FIELDS = frozenset(
     {
         "schema_version",
@@ -130,18 +138,28 @@ def _remove_contract_payload_path(payload: dict[str, Any], path: str) -> None:
             _remove_path(payload[section], path[len(section) + 1 :])
 
 
+def _varies_listing_age_filter(paths: Sequence[str]) -> bool:
+    return any(
+        gate == path or gate.startswith(path + ".")
+        for gate in _LISTING_AGE_FILTER_GATES
+        for path in paths
+    )
+
+
 def _common_contract_digest(config: dict[str, Any], varied_paths: Sequence[str]) -> str:
     effective = resolve_execution_reference_config(config)
+    comparable = deepcopy(config)
+    if _varies_listing_age_filter(varied_paths):
+        # The declared setting already identifies this difference between variants.
+        comparable["runtime"].pop("listing_age_basis", None)
     if effective is None:
         # Preserve the common-contract identities of plans predating this opt-in.
-        comparable = deepcopy(config)
         for path in varied_paths:
             _remove_path(comparable, path)
         return compute_contract_digest(comparable)
 
     # Validate/resolve the complete config before projecting dimensions. Removing
     # a local path first leaves orphan hashes or silently inherits another source.
-    comparable = deepcopy(config)
     reference_roots = ("reference", "eval.backtest.reference", "clickhouse")
     for path in varied_paths:
         if not any(
@@ -528,13 +546,17 @@ class AblationPlan:
         # Hash the resolved content rather than the checkout-specific source path.
         # This keeps run identities stable when the config tree is copied elsewhere.
         payload = self.to_dict()
-        payload["base_config"] = {
-            # Root overrides only say where the data lives; the digest is root-independent, and
-            # they are needed to resolve a base written with ${root} placeholders.
-            "resolved_config_digest": compute_config_digest(
-                resolve_config(self.base_config, overrides=self._root_overrides())
-            )
-        }
+        # Root overrides only say where the data lives; the digest is root-independent, and
+        # they are needed to resolve a base written with ${root} placeholders.
+        base = resolve_config(self.base_config, overrides=self._root_overrides())
+        if base["runtime"]["stage"] == "pipeline":
+            record_listing_age_basis(base)
+        payload["base_config"] = {"resolved_config_digest": compute_config_digest(base)}
+        # A plan can activate filtering in a variant or override even if its base
+        # config does not, so include the rule in those plans' resume identity.
+        override_paths = [item.split("=", 1)[0].strip() for item in self.fixed_overrides]
+        if _varies_listing_age_filter([*self.varied_paths, *override_paths]):
+            payload["listing_age_basis"] = LISTING_AGE_BASIS
         return hashlib.sha1(_canonical_json(payload).encode("utf-8")).hexdigest()
 
     def _root_overrides(self) -> list[str]:
@@ -630,6 +652,8 @@ class AblationPlan:
                 allowed_paths=self.varied_paths,
                 config_roots=base_roots,
             )
+            if config["runtime"]["stage"] == "pipeline":
+                record_listing_age_basis(config)
             config["runtime"]["contract_digest"] = compute_contract_digest(config)
             config["runtime"]["config_digest"] = compute_config_digest(config)
             resolved_configs.append(config)

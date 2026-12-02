@@ -16,6 +16,8 @@ from typing import Any
 import numpy as np
 import yaml
 
+from .config import compute_config_digest
+from .config_contract import compute_contract_digest, record_listing_age_basis
 from .paths import RunPathManager, RunPaths
 
 
@@ -34,7 +36,12 @@ class RunContext:
 
 def build_run_context(config: dict[str, Any]) -> RunContext:
     """Build a run context and materialize run metadata on disk."""
-    config_path = Path(config["runtime"]["config_path"])
+    runtime = config["runtime"]
+    stage = str(runtime.get("stage", "pipeline"))
+    if stage in {"data", "pipeline"} and record_listing_age_basis(config):
+        runtime["contract_digest"] = compute_contract_digest(config)
+        runtime["config_digest"] = compute_config_digest(config)
+    config_path = Path(runtime["config_path"])
     experiment_name = config["experiment"].get("name") or config_path.stem
     artifacts_root = config["artifacts"].get("root_dir", "artifacts")
     run_name = config["artifacts"].get("run_name")
@@ -57,7 +64,7 @@ def build_run_context(config: dict[str, Any]) -> RunContext:
         config=config,
         config_path=config_path,
         config_digest=config_digest,
-        stage=str(config["runtime"].get("stage", "pipeline")),
+        stage=stage,
         run_id=run_id,
         paths=paths,
         logger=logger,

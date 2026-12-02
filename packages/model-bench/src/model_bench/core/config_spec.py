@@ -85,6 +85,7 @@ class RuntimeSection(_Strict):
     resolved_at: str | None = None
     config_digest: str | None = None
     contract_digest: str | None = None
+    listing_age_basis: str | None = None
     # The ``${root}`` values this run expanded (``{"data_root": "/..."}``); not part of any digest.
     config_roots: dict[str, str] | None = None
     # Which root each ``${root}`` value named (``{"data.provider_uri": "data_root"}``), so digests

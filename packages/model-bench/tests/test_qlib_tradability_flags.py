@@ -292,13 +292,16 @@ def test_qlib_first_calendar_session_listing_is_left_censored(monkeypatch, tmp_p
     (tmp_path / "instruments/all.txt").write_text(
         "SH600000\t2024-06-25\t2024-06-28\nSH600026\t2024-06-28\t2024-06-28\n"
     )
+    panel = _panel()
     filtered, stats = apply_trading_filters(
-        _panel(),
+        panel.loc[panel["datetime"] >= _DATES[2]],
         {"provider_uri": str(tmp_path)},
         {**_FILTER, "drop_new_listing": True, "min_listed_days": 3},
     )
 
-    assert _kept(filtered) == {(str(day.date()), "SH600000") for day in _DATES}
+    assert _kept(filtered) == {(str(day.date()), "SH600000") for day in _DATES[2:]}
     assert stats["reason_counts"]["drop_new_listing"] == 1
-    assert stats["field_stats"]["listing_age"]["left_censored_policy"] == "keep"
-    assert stats["field_stats"]["listing_age"]["left_censored_rows"] == 4
+    assert stats["field_stats"]["listing_age"]["left_censored_policy"] == (
+        "require_minimum_observed_sessions"
+    )
+    assert stats["field_stats"]["listing_age"]["left_censored_rows"] == 2

@@ -25,6 +25,7 @@ from .config_contract import (
     CANONICAL_CONFIG_ROOTS,  # noqa: F401  (re-export: the digest constant lives with the contract)
     compute_contract_digest,
     digest_view,
+    record_listing_age_basis,
     validate_contract,
     validate_locked_contract,
 )
@@ -163,6 +164,10 @@ def resolve_config(
             allowed_paths=contract_variation_paths,
             config_roots=root_values,
         )
+
+    runtime = resolved["runtime"]
+    if not runtime.get("config_digest") and runtime["stage"] in {"data", "pipeline"}:
+        record_listing_age_basis(resolved)
 
     resolved["runtime"]["contract_digest"] = compute_contract_digest(resolved)
     resolved["runtime"]["config_digest"] = compute_config_digest(resolved)

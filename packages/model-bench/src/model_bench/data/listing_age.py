@@ -1,4 +1,4 @@
-"""Calculate inclusive trading-session age when listing history is observable."""
+"""Calculate inclusive trading-session listing age or its observable lower bound."""
 
 from __future__ import annotations
 
@@ -18,7 +18,8 @@ def load_listing_age(
     data_config: dict[str, Any],
     source: str,
     pipeline_config: dict[str, Any] | None,
-) -> tuple[np.ndarray, str]:
+) -> tuple[np.ndarray, np.ndarray, str]:
+    """Return observed session counts, a left-censoring mask, and the listing source."""
     provider_uri = data_config.get("provider_uri")
     if not provider_uri:
         raise ValueError(
@@ -96,4 +97,4 @@ def load_listing_age(
     if source == "qlib":
         # Qlib also uses the first available session for pre-calendar listings.
         left_censored |= listing_dates == calendar[0]
-    return np.where(left_censored, np.nan, ages), listing_source
+    return ages, left_censored, listing_source
