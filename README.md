@@ -117,9 +117,9 @@
 | packages/model-bench/src/model\_bench/core/ablation\_scheduler.py                        |      151 |       62 |     59% |38, 51, 57, 87-98, 103-104, 115, 134, 137-138, 141-142, 146-157, 167, 182-266 |
 | packages/model-bench/src/model\_bench/core/ablation\_worker.py                           |       39 |       39 |      0% |      3-60 |
 | packages/model-bench/src/model\_bench/core/artifact\_spec.py                             |       55 |        1 |     98% |        99 |
-| packages/model-bench/src/model\_bench/core/config.py                                     |      107 |        4 |     96% |39, 50, 137, 186 |
-| packages/model-bench/src/model\_bench/core/config\_contract.py                           |      300 |       13 |     96% |151, 155, 157, 204, 250-251, 256, 279-280, 296, 445, 603, 612 |
-| packages/model-bench/src/model\_bench/core/config\_spec.py                               |      236 |        2 |     99% |  366, 421 |
+| packages/model-bench/src/model\_bench/core/config.py                                     |      107 |        3 |     97% |39, 50, 186 |
+| packages/model-bench/src/model\_bench/core/config\_contract.py                           |      304 |       13 |     96% |154, 158, 160, 207, 253-254, 259, 282-283, 299, 448, 610, 619 |
+| packages/model-bench/src/model\_bench/core/config\_spec.py                               |      239 |        2 |     99% |  366, 430 |
 | packages/model-bench/src/model\_bench/core/context.py                                    |       90 |        9 |     90% |103-105, 141-142, 158, 168-169, 177 |
 | packages/model-bench/src/model\_bench/core/execution\_reference\_config.py               |      109 |        5 |     95% |49, 62, 64, 77, 170 |
 | packages/model-bench/src/model\_bench/core/paths.py                                      |       45 |        1 |     98% |        86 |
@@ -137,15 +137,16 @@
 | packages/model-bench/src/model\_bench/data/config.py                                     |        2 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/data/connector.py                                  |       74 |        6 |     92% |90, 128-135, 142, 155 |
 | packages/model-bench/src/model\_bench/data/data\_check.py                                |      309 |      164 |     47% |25-59, 82-116, 121-135, 146-148, 166-198, 220, 223-224, 232-233, 328-330, 334-339, 343-345, 349-351, 355, 358-363, 369-373, 381-383, 388-392, 475-516, 521-528, 533-535, 539 |
-| packages/model-bench/src/model\_bench/data/dataset.py                                    |      248 |       55 |     78% |136-146, 164-181, 226, 240, 315, 324-330, 339-345, 367, 381, 384, 392-400, 430-431, 453-463, 465-481, 498, 514-516, 557, 565, 584-607, 612-619, 624-625, 629 |
+| packages/model-bench/src/model\_bench/data/dataset.py                                    |      253 |       55 |     78% |150-160, 178-195, 240, 254, 329, 338-344, 353-359, 381, 395, 398, 406-414, 444-445, 467-477, 479-495, 512, 528-530, 571, 579, 598-621, 626-633, 638-639, 643 |
 | packages/model-bench/src/model\_bench/data/execution\_reference.py                       |      146 |        9 |     94% |122, 128, 131, 133, 168, 263, 277, 279, 326 |
 | packages/model-bench/src/model\_bench/data/factor\_panel\_inputs.py                      |       90 |        0 |    100% |           |
-| packages/model-bench/src/model\_bench/data/filters.py                                    |      226 |       27 |     88% |31, 61-67, 88-92, 180, 243, 258, 290-292, 295-297, 482-483, 497-498, 531, 534, 551-553, 562 |
+| packages/model-bench/src/model\_bench/data/filters.py                                    |      234 |       22 |     91% |34, 64-70, 206, 269, 284, 316-318, 321-323, 508-509, 523-524, 557, 560, 577-579, 588 |
 | packages/model-bench/src/model\_bench/data/index\_membership.py                          |       20 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/data/industry.py                                   |       74 |        7 |     91% |80-83, 123-125 |
 | packages/model-bench/src/model\_bench/data/instrument\_codes.py                          |       82 |       11 |     87% |46, 119, 146, 159, 163-170 |
 | packages/model-bench/src/model\_bench/data/io.py                                         |        2 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/data/labels.py                                     |      147 |       19 |     87% |34, 37, 39, 74-93, 118, 120, 124, 129, 138, 141, 144 |
+| packages/model-bench/src/model\_bench/data/listing\_age.py                               |       52 |        0 |    100% |           |
 | packages/model-bench/src/model\_bench/data/market\_cap.py                                |       50 |        1 |     98% |        73 |
 | packages/model-bench/src/model\_bench/data/opening\_audit.py                             |       70 |        5 |     93% |37, 46, 54, 93, 96 |
 | packages/model-bench/src/model\_bench/data/post\_open\_bundle.py                         |      337 |       38 |     89% |74-76, 82, 90, 113, 119, 127, 139, 146, 155, 166, 171, 186, 284, 317, 319, 326, 328, 330, 339, 423, 436, 444, 446, 452, 459, 463, 466, 471, 476, 486, 514-516, 566, 581, 583, 589 |
@@ -220,7 +221,7 @@
 | packages/model-bench/src/model\_bench/training/tabular\_pipeline.py                      |      382 |       56 |     85% |104-105, 109, 113, 117, 150, 159, 205-221, 232, 240, 282, 385-389, 401-405, 410, 430, 442-445, 452, 470, 472, 476, 480, 511, 517, 537, 561, 565-567, 580, 582, 584, 596, 614, 621, 624, 639, 642, 663, 687, 693, 699, 741, 786-787 |
 | packages/model-bench/src/model\_bench/training/train\_check.py                           |       82 |       82 |      0% |     3-167 |
 | packages/model-bench/src/model\_bench/training/trainer.py                                |      231 |       56 |     76% |145, 148-153, 212-213, 285, 340, 357-363, 383-387, 390-401, 406-410, 417, 424-426, 432-433, 444-446, 454-457, 461-470 |
-| **TOTAL**                                                                                | **27542** | **5033** | **82%** |           |
+| **TOTAL**                                                                                | **27614** | **5027** | **82%** |           |
 
 
 ## Setup coverage badge
