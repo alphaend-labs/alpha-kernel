@@ -52,9 +52,14 @@ def test_one_factor_plan_materializes_baseline_and_variants(tmp_path: Path) -> N
         assert run.resolved_config["runtime"]["config_digest"] == run.config_digest
 
 
-def test_plan_records_listing_age_only_for_the_variant_that_filters(tmp_path: Path) -> None:
+def test_filter_ablation_inherits_the_declared_listing_age_basis(tmp_path: Path) -> None:
     base = tmp_path / "base.yaml"
-    base.write_text("trading_filter: {enabled: true, drop_new_listing: false}\n")
+    defaults = ROOT / "configs/defaults/filters/tradable_strict.yaml"
+    base.write_text(
+        f'extends: ["{defaults}"]\n'
+        "trading_filter: {drop_new_listing: false}\n"
+        "reference: {enabled: true}\n"
+    )
     plan = AblationPlan(
         name="listing_age",
         base_config=base,
@@ -65,8 +70,8 @@ def test_plan_records_listing_age_only_for_the_variant_that_filters(tmp_path: Pa
     output = tmp_path / "plan"
     plan.materialize(output)
     disabled, enabled = AblationManifest.from_json(output / "manifest.json").runs
-    assert "listing_age_basis" not in disabled.resolved_config["runtime"]
-    assert enabled.resolved_config["runtime"]["listing_age_basis"] == LISTING_AGE_BASIS
+    for run in (disabled, enabled):
+        assert run.resolved_config["trading_filter"]["listing_age_basis"] == LISTING_AGE_BASIS
     assert disabled.contract_digest != enabled.contract_digest
     assert disabled.common_contract_digest == enabled.common_contract_digest
 

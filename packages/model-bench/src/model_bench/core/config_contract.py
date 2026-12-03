@@ -84,29 +84,6 @@ def digest_view(config: dict[str, Any]) -> dict[str, Any]:
 LISTING_AGE_BASIS = "listing_date_trading_sessions_lower_bound_v1"
 
 
-def _uses_listing_age_filter(config: dict[str, Any]) -> bool:
-    trading_filter = config.get("trading_filter") or {}
-    data = config.get("data") or {}
-    dataset = config.get("dataset") or {}
-    return (
-        bool(trading_filter.get("enabled", False))
-        and bool(trading_filter.get("drop_new_listing", True))
-        and not bool(data.get("rebuild_from_feature_panel_cache", False))
-        and str(dataset.get("profile", "")).strip().lower() != "alphaloop_compatible"
-    )
-
-
-def record_listing_age_basis(config: dict[str, Any]) -> bool:
-    """Record the rule for a fresh resolution or a new data build."""
-    runtime = config["runtime"]
-    previous = runtime.get("listing_age_basis")
-    if _uses_listing_age_filter(config):
-        runtime["listing_age_basis"] = LISTING_AGE_BASIS
-    else:
-        runtime.pop("listing_age_basis", None)
-    return runtime.get("listing_age_basis") != previous
-
-
 CONTRACT_SECTIONS: tuple[str, ...] = (
     "data",
     "features",
@@ -559,9 +536,6 @@ def contract_payload(config: dict[str, Any]) -> dict[str, Any]:
         if path in OPTIONAL_CONTRACT_SECTIONS and not _optional_section_is_active(value):
             continue
         payload[path] = _remove_non_semantic_fields(value, path)
-    listing_age_basis = (config.get("runtime") or {}).get("listing_age_basis")
-    if listing_age_basis is not None and _uses_listing_age_filter(config):
-        payload["trading_filter"]["listing_age_basis"] = listing_age_basis
     backtest = payload.get("eval.backtest")
     if isinstance(backtest, dict):
         version = backtest.get("accounting_contract_version")
@@ -588,6 +562,10 @@ def contract_payload(config: dict[str, Any]) -> dict[str, Any]:
             costs["cost_mode"] = str(costs["cost_mode"]).strip().lower()
     data = payload.get("data")
     if isinstance(data, dict):
+        trading_filter = payload["trading_filter"]
+        if data.get("rebuild_from_feature_panel_cache") and isinstance(trading_filter, dict):
+            # The cached panel carries its own identity and skips listing-age filtering.
+            trading_filter.pop("listing_age_basis", None)
         for path, digest_path in DATA_SOURCE_FILE_HASHES.items():
             location, digest = path.split(".", 1)[1], digest_path.split(".", 1)[1]
             if digest in data and data[digest] is None:
