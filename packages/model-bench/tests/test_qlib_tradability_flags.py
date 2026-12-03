@@ -258,3 +258,50 @@ def test_qlib_unusable_factor_outside_the_panel_is_ignored(
 
     assert stats["rows_after"] == 5
     assert "_limit_factor_unusable" not in filtered.columns
+
+
+def test_qlib_listing_age_is_independent_of_membership_and_panel_start(monkeypatch, tmp_path):
+    _use_fake_qlib(monkeypatch, _source())
+    (tmp_path / "calendars").mkdir()
+    (tmp_path / "calendars/day.txt").write_text(
+        "2024-06-24\n2024-06-25\n2024-06-26\n2024-06-27\n2024-06-28\n"
+    )
+    (tmp_path / "instruments").mkdir()
+    (tmp_path / "instruments/all.txt").write_text(
+        "SH600000\t2024-06-25\t2024-06-28\nSH600026\t2024-06-24\t2024-06-28\n"
+    )
+    config = {"provider_uri": str(tmp_path)}
+    filters = {**_FILTER, "drop_new_listing": True, "min_listed_days": 3}
+    panel = _panel()
+    # Omit day two for the IPO to catch an implementation that counts panel rows.
+    panel = panel.loc[panel["datetime"] != _DATES[1]]
+    full, stats = apply_trading_filters(panel, config, filters)
+    expected = {("2024-06-27", "SH600000"), ("2024-06-28", "SH600000"), ("2024-06-28", "SH600026")}
+    assert _kept(full) == expected
+    assert stats["reason_counts"]["drop_new_listing"] == 1
+    assert stats["field_stats"]["listing_age"]["source"] == "qlib_all_instruments"
+    later, _ = apply_trading_filters(panel.loc[panel["datetime"] >= _DATES[2]], config, filters)
+    assert _kept(later) == expected
+
+
+def test_qlib_first_calendar_session_listing_is_left_censored(monkeypatch, tmp_path):
+    _use_fake_qlib(monkeypatch, _source())
+    (tmp_path / "calendars").mkdir()
+    (tmp_path / "calendars/day.txt").write_text("2024-06-25\n2024-06-26\n2024-06-27\n2024-06-28\n")
+    (tmp_path / "instruments").mkdir()
+    (tmp_path / "instruments/all.txt").write_text(
+        "SH600000\t2024-06-25\t2024-06-28\nSH600026\t2024-06-28\t2024-06-28\n"
+    )
+    panel = _panel()
+    filtered, stats = apply_trading_filters(
+        panel.loc[panel["datetime"] >= _DATES[2]],
+        {"provider_uri": str(tmp_path)},
+        {**_FILTER, "drop_new_listing": True, "min_listed_days": 3},
+    )
+
+    assert _kept(filtered) == {(str(day.date()), "SH600000") for day in _DATES[2:]}
+    assert stats["reason_counts"]["drop_new_listing"] == 1
+    assert stats["field_stats"]["listing_age"]["left_censored_policy"] == (
+        "require_minimum_observed_sessions"
+    )
+    assert stats["field_stats"]["listing_age"]["left_censored_rows"] == 2

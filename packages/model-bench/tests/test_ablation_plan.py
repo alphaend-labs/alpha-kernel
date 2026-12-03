@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from model_bench.core.ablation import AblationDimension, AblationPlan
-from model_bench.core.config_contract import AblationValidationError
+from model_bench.core.ablation import AblationDimension, AblationManifest, AblationPlan
+from model_bench.core.config_contract import LISTING_AGE_BASIS, AblationValidationError
 
 ROOT = Path(__file__).parents[1]
 PROFILE = ROOT / "configs/profiles/daily_alpha158_csi500_2018_2024_h123.yaml"
@@ -50,6 +50,30 @@ def test_one_factor_plan_materializes_baseline_and_variants(tmp_path: Path) -> N
             tmp_path / "plan" / "runs" / run.run_id / "outputs"
         )
         assert run.resolved_config["runtime"]["config_digest"] == run.config_digest
+
+
+def test_filter_ablation_inherits_the_declared_listing_age_basis(tmp_path: Path) -> None:
+    base = tmp_path / "base.yaml"
+    defaults = ROOT / "configs/defaults/filters/tradable_strict.yaml"
+    base.write_text(
+        f'extends: ["{defaults}"]\n'
+        "trading_filter: {drop_new_listing: false}\n"
+        "reference: {enabled: true}\n"
+    )
+    plan = AblationPlan(
+        name="listing_age",
+        base_config=base,
+        dimensions=(
+            AblationDimension(name="filter", values=({"trading_filter.drop_new_listing": True},)),
+        ),
+    )
+    output = tmp_path / "plan"
+    plan.materialize(output)
+    disabled, enabled = AblationManifest.from_json(output / "manifest.json").runs
+    for run in (disabled, enabled):
+        assert run.resolved_config["trading_filter"]["listing_age_basis"] == LISTING_AGE_BASIS
+    assert disabled.contract_digest != enabled.contract_digest
+    assert disabled.common_contract_digest == enabled.common_contract_digest
 
 
 def test_cartesian_plan_combines_independent_dimensions() -> None:

@@ -63,6 +63,7 @@ trading_filter:
   drop_st: true
   drop_suspended: true
   drop_new_listing: true
+  listing_age_basis: listing_date_trading_sessions_lower_bound_v1
   min_listed_days: 60
   drop_limit_up_down: true
   limit_epsilon: 1.0e-6

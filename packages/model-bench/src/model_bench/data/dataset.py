@@ -17,6 +17,8 @@ from model_bench.core.artifact_spec import (
     stamp_npz_payload,
     write_parquet_with_spec,
 )
+from model_bench.core.config_contract import LISTING_AGE_BASIS
+from model_bench.core.config_spec import ConfigValidationError
 from model_bench.core.project import default_config
 
 from .config import load_config, validate_data_config
@@ -60,6 +62,18 @@ def build_feature_panel(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]
     profile = _dataset_profile(config)
     filter_cfg = config.get("trading_filter", {})
     cache_rebuild = bool(data_cfg.get("rebuild_from_feature_panel_cache", False))
+    apply_filters = not cache_rebuild and profile != "alphaloop_compatible"
+    if (
+        apply_filters
+        and bool(filter_cfg.get("enabled", False))
+        and bool(filter_cfg.get("drop_new_listing", True))
+        and "listing_age_basis" not in filter_cfg
+    ):
+        raise ConfigValidationError(
+            "Building a panel from source with new-listing filtering enabled requires "
+            f"trading_filter.listing_age_basis. Set it to {LISTING_AGE_BASIS!r}."
+        )
+
     feature_source = _resolve_feature_source(config)
 
     source_mode = f"qlib_{feature_source}"
@@ -211,15 +225,15 @@ def build_feature_panel(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]
 
     # Labels must be computed on the complete price sequence.  Filtering first
     # would make a one-day label jump over removed trading dates.
-    if cache_rebuild or profile == "alphaloop_compatible":
-        filtered_df = labeled_df
-    else:
+    if apply_filters:
         filtered_df, filter_stats = apply_trading_filters(
             labeled_df,
             data_config=data_cfg,
             filter_config=filter_cfg,
             pipeline_config=config,
         )
+    else:
+        filtered_df = labeled_df
 
     should_preprocess = _should_preprocess_features(config, feature_source)
     if profile == "alphaloop_compatible":

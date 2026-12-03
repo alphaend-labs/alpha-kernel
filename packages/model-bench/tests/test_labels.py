@@ -94,7 +94,7 @@ def test_feature_panel_builds_labels_before_tradability_filter(monkeypatch) -> N
         "labels": {"horizons": [1], "trade_delay": 1},
         "split": {},
         "outputs": {"feature_panel_path": "unused.parquet", "feature_mapping_path": "unused.json"},
-        "trading_filter": {"enabled": True},
+        "trading_filter": {"enabled": True, "drop_new_listing": False},
         "preprocess": {"enabled": False},
     }
 

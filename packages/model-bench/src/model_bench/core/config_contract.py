@@ -81,6 +81,9 @@ def digest_view(config: dict[str, Any]) -> dict[str, Any]:
     return view
 
 
+LISTING_AGE_BASIS = "listing_date_trading_sessions_lower_bound_v1"
+
+
 CONTRACT_SECTIONS: tuple[str, ...] = (
     "data",
     "features",
@@ -559,6 +562,10 @@ def contract_payload(config: dict[str, Any]) -> dict[str, Any]:
             costs["cost_mode"] = str(costs["cost_mode"]).strip().lower()
     data = payload.get("data")
     if isinstance(data, dict):
+        trading_filter = payload["trading_filter"]
+        if data.get("rebuild_from_feature_panel_cache") and isinstance(trading_filter, dict):
+            # The cached panel carries its own identity and skips listing-age filtering.
+            trading_filter.pop("listing_age_basis", None)
         for path, digest_path in DATA_SOURCE_FILE_HASHES.items():
             location, digest = path.split(".", 1)[1], digest_path.split(".", 1)[1]
             if digest in data and data[digest] is None:

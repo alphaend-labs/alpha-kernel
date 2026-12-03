@@ -413,7 +413,16 @@ def validate_config(config: dict[str, Any], *, source: str | Path | None = None)
 
     from factor_kernel.portfolio.costs import cost_spec_from_config
 
-    from .config_contract import DAILY_ACCOUNT_CONTRACT_VERSION
+    from .config_contract import DAILY_ACCOUNT_CONTRACT_VERSION, LISTING_AGE_BASIS
+
+    trading_filter = config.get("trading_filter", {})
+    if (
+        "listing_age_basis" in trading_filter
+        and trading_filter["listing_age_basis"] != LISTING_AGE_BASIS
+    ):
+        raise ConfigValidationError(
+            f"trading_filter.listing_age_basis must be {LISTING_AGE_BASIS!r} when declared."
+        )
 
     eval_backtest = config.get("eval", {}).get("backtest", {})
     for backtest in (eval_backtest, config.get("backtest", {})):

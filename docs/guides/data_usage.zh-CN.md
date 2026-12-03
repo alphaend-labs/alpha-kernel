@@ -255,7 +255,7 @@ python -m model_bench.data.data_check --config packages/model-bench/configs/conf
 流水线会尝试从 Qlib 读取过滤字段并执行：
 - `drop_st`：剔除 ST 样本
 - `drop_suspended`：剔除停牌样本（优先用停牌字段，缺失时回退为成交量为 0 或缺失）
-- `drop_new_listing`：剔除上市不足 `min_listed_days` 的样本
+- `drop_new_listing` 会剔除已知上市交易日龄低于 `min_listed_days` 的样本。上市日当日或之后的首个交易日计为第 1 天。Qlib 路径读取 `instruments/all.txt` 中的起始日期，reference 路径读取 `instrument_master.list_date`。两条路径均要求每只面板股票都有上市日期，并使用数据源的日频交易日历。reference 上市日期早于日历首日，或 Qlib 起始日期早于或等于日历首日时，上市历史视为左截断。可观测交易日数达到阈值时保留样本，历史不足以判定是否达标时停止并报错。过滤报告记录左截断样本数。默认配置声明 `trading_filter.listing_age_basis: listing_date_trading_sessions_lower_bound_v1`，源数据构建的各阶段均在比较摘要中使用此字段。复用缓存时通过缓存输入标识追踪原面板。从源数据构建面板时，如果要执行新股过滤，必须在读取数据源前声明该字段。可在独立配置中加入该字段，或继承过滤默认配置。
 - `drop_limit_up_down`：剔除涨跌停样本。涨跌停字段按原始（不复权）交易所价格读，和 reference 路径同一口径。Qlib 的 `$close` 是复权价，所以先除以复权因子（`factor_field_candidates`，默认 `$factor`），再把两边都四舍五入到分，然后按 `limit_epsilon` 比较，因为 Qlib 以 float32 存价格。开启 `drop_limit_up_down` 时，有涨跌停字段却没有复权因子字段会直接报错；面板里某行有收盘价、涨停价或跌停价至少有一个，复权因子却是 NaN、0 或无穷时也报错。关闭时不读复权因子。
 
 若你的 Qlib 字段名与默认候选不一致，请在 `*_field_candidates` 中补充；将
