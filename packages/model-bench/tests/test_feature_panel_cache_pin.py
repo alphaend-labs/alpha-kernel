@@ -229,7 +229,9 @@ def test_data_stage_accepts_matching_pins(tmp_path: Path) -> None:
         source_feature_panel_sha256=_sha(panel).upper(),
         source_feature_mapping_sha256=_sha(mapping),
     )
+    config["trading_filter"] = {"enabled": True, "drop_new_listing": True}
     _, _, stats = build_feature_panel(config)
+    assert stats["trading_filter"]["enabled"] is False
     assert stats["source_artifacts"]["feature_panel"]["pinned"] is True
     assert stats["source_artifacts"]["feature_mapping"]["pinned"] is True
 

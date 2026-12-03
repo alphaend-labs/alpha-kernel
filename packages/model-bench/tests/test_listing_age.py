@@ -13,7 +13,7 @@ from model_bench.core.config_contract import (
     contract_payload,
 )
 from model_bench.core.config_spec import ConfigValidationError
-from model_bench.data import filters, listing_age
+from model_bench.data import dataset, filters, listing_age
 
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
 
@@ -218,6 +218,42 @@ def test_cached_panel_contract_uses_the_source_pin():
         assert resolve_config(source, stage=stage)["runtime"]["contract_digest"] == baseline
     cfg["data"]["source_feature_panel_sha256"] = "f" * 64
     assert compute_contract_digest(cfg) != baseline
+
+
+@pytest.mark.spec("SPEC-0001")
+@pytest.mark.parametrize(
+    ("profile", "filter_config", "requires_basis"),
+    [
+        ("default", {"enabled": True, "drop_new_listing": True}, True),
+        ("default", {"enabled": True}, True),
+        ("default", {"enabled": False, "drop_new_listing": True}, False),
+        ("default", {"enabled": True, "drop_new_listing": False}, False),
+        ("default", {"enabled": True, "listing_age_basis": LISTING_AGE_BASIS}, False),
+        ("alphaloop_compatible", {"enabled": True, "drop_new_listing": True}, False),
+    ],
+)
+def test_source_panel_requires_listing_age_basis_only_when_filtering(
+    monkeypatch, profile, filter_config, requires_basis
+):
+    class ProviderAccess(Exception):
+        pass
+
+    def inspect_provider(**kwargs):
+        raise ProviderAccess
+
+    monkeypatch.setattr(dataset, "inspect_qlib_instrument_coverage", inspect_provider)
+    config = resolve_config(CONFIGS / "data/daily_csi300_qlib.yaml", stage="data")
+    config["dataset"]["profile"] = profile
+    config["trading_filter"] = filter_config
+
+    if requires_basis:
+        with pytest.raises(
+            ConfigValidationError, match=rf"trading_filter\.listing_age_basis.*{LISTING_AGE_BASIS}"
+        ):
+            dataset.build_feature_panel(config)
+    else:
+        with pytest.raises(ProviderAccess):
+            dataset.build_feature_panel(config)
 
 
 def test_unknown_listing_age_basis_is_rejected(tmp_path):
