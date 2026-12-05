@@ -111,7 +111,7 @@ public/<bundle>/
 
 当某个来源框架有意给同名算子赋予不同语义时，它的导入映射和任何显式的兼容变体都记录在 [`operator_semantic_mappings.zh-CN.md`](../reference/operator_semantic_mappings.zh-CN.md) 里。这样来源兼容性不会混进规范归一化器，它的选择也能在 run manifest 里审计。
 
-生成的可读算子表是 `docs/generated/operator_registry.md`。
+生成的可读算子表是 `docs/generated/operator_registry.zh-CN.md`（英文版 `docs/generated/operator_registry.md`）。
 
 ## 外部字段：行业和基准
 

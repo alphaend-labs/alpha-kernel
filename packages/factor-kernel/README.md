@@ -101,7 +101,7 @@ The complete runnable version is `tests/test_public_api_closed_loop.py`. It impo
 
 ## Operator registry
 
-Which operators an expression may use is decided by the packaged registry (`DEFAULT_OPERATOR_REGISTRY`, sourced from the package's `registry/operator_registry.yaml`). There are currently 101 operators: 68 `native`, 27 `pandas_post` (post-processed inside the kernel), and 6 `planned` (registered but not executable yet). The readable full table is the generated document [`docs/generated/operator_registry.md`](https://github.com/alphaend-labs/alpha-kernel/blob/main/docs/generated/operator_registry.md), guarded by a drift test.
+Which operators an expression may use is decided by the packaged registry (`DEFAULT_OPERATOR_REGISTRY`, sourced from the package's `registry/operator_registry.yaml`). There are currently 103 operators: 68 `native`, 29 `pandas_post` (post-processed inside the kernel), and 6 `planned` (registered but not executable yet). The readable full table is the generated document [`docs/generated/operator_registry.md`](https://github.com/alphaend-labs/alpha-kernel/blob/main/docs/generated/operator_registry.md), guarded by a drift test.
 
 The registry only says what an operator is (argument count and kinds, window semantics, missing-value semantics). **It does not say whether the operator can run under your run conditions.** Ask `get_kernel_capabilities(run_spec=...)` for that: the same operator can get a different answer under another `history_policy` or execution backend.
 

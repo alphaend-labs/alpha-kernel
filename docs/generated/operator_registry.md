@@ -1,3 +1,5 @@
+English | [简体中文](operator_registry.zh-CN.md)
+
 # Operator Registry
 
 Generated from `factor_kernel.factors.expr.operators.DEFAULT_OPERATOR_REGISTRY` and `factor_kernel.factors.expr.capabilities.NUMERIC_BACKEND_CAPABILITIES` (the single sources of truth). Regenerate with `python scripts/build_operator_registry_doc.py`.

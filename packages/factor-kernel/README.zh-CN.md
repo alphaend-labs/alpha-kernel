@@ -101,7 +101,7 @@ assert result.manifest["signal_hash"] == fk.score_hash(fk.scope_score_frame(sign
 
 ## 算子注册表
 
-表达式里能写哪些算子，由随包分发的注册表决定（`DEFAULT_OPERATOR_REGISTRY`，源数据是包内的 `registry/operator_registry.yaml`）。目前共 101 个算子：68 个 `native`，27 个 `pandas_post`（在 kernel 内做后处理），6 个 `planned`（已登记但还不能执行）。可读的全表是生成文档 [`docs/generated/operator_registry.md`](../../docs/generated/operator_registry.md)，有漂移测试守着。
+表达式里能写哪些算子，由随包分发的注册表决定（`DEFAULT_OPERATOR_REGISTRY`，源数据是包内的 `registry/operator_registry.yaml`）。目前共 103 个算子：68 个 `native`，29 个 `pandas_post`（在 kernel 内做后处理），6 个 `planned`（已登记但还不能执行）。可读的全表是生成文档 [`docs/generated/operator_registry.zh-CN.md`](../../docs/generated/operator_registry.zh-CN.md)，有漂移测试守着。
 
 注册表只回答算子本身是什么（参数个数和类型、窗口语义、缺失值语义），**不回答在你的运行条件下能不能执行**。后者要问 `get_kernel_capabilities(run_spec=...)`：同一个算子换一个 `history_policy` 或执行后端，结论可能不同。
 

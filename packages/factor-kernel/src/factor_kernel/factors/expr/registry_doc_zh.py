@@ -1,0 +1,127 @@
+"""Simplified Chinese text for ``docs/generated/operator_registry.zh-CN.md``.
+
+The registry's English ``OperatorSpec.description`` stays the source of truth for what an
+operator means; these are its translations. They live here rather than on ``OperatorSpec``
+because ``operator_registry_fingerprint`` covers every ``OperatorSpec.to_dict()`` field, and
+documentation wording is not operator semantics. A test requires the keys to equal the
+registry's names exactly, so an operator cannot be added without its Chinese description.
+"""
+
+from __future__ import annotations
+
+OPERATOR_DESCRIPTIONS_ZH: dict[str, str] = {
+    "ABS": "绝对值。",
+    "ADV": "滚动日均成交额。",
+    "BB_LOWER": "布林带下轨：滚动均值减一倍滚动标准差。",
+    "BB_MIDDLE": "布林带中轨，即滚动均值。",
+    "BB_UPPER": "布林带上轨：滚动均值加一倍滚动标准差。",
+    "COUNT": "滚动窗口内满足条件的观测个数。",
+    "CS_QUANTILE": "按日期的截面分位数，用线性插值。",
+    "CS_SCALE": "按日缩放，使有限值的绝对值之和等于目标值（默认 1）。",
+    "CS_STD": "截面样本标准差。",
+    "CS_STD_POPULATION": "截面总体标准差。",
+    "CS_STD_SAMPLE": "截面样本标准差。",
+    "CUM_SUM": "沿时间的累计和。",
+    "DECAYLINEAR": "DECAY_LINEAR 的来源写法别名，线性衰减权重相同。",
+    "DECAY_LINEAR": "线性衰减滚动值：由旧到新权重为 1..n，除以满窗的三角和归一化。",
+    "DELAY": "滞后若干期的值。",
+    "DELTA": "与滞后值之差。",
+    "EMA": "指数移动平均。",
+    "EXP": "指数变换。",
+    "FILTER": "乘以条件掩码：条件为假处的有限值置为零。",
+    "FLOOR": "向下取整。",
+    "HIGHDAY": "距最早一次滚动最大值的期数，从 1 开始计。",
+    "HIGH_DAY": "距最早一次滚动最大值的期数，从 1 开始计。",
+    "IF": "按条件在两个序列之间二选一。",
+    "INDUSTRY_NEUTRALIZE": (
+        "按日减去行业组均值：x 减去当日同一类别标签下有限 x 的均值。"
+        "标签缺失或 x 非有限时结果缺失；组内只有一只时结果为 0。"
+    ),
+    "INV": "倒数。",
+    "KURT": "截面无偏 Fisher 超额峰度。",
+    "KURT_BIASED": "截面有偏 Fisher 超额峰度，AlphaLoop function_lib 使用的定义。",
+    "LOG": "自然对数。",
+    "LOG1P": "1 加输入后的自然对数，即 ln(1+x)。",
+    "LOWDAY": "距最早一次滚动最小值的期数，从 1 开始计。",
+    "LOW_DAY": "距最早一次滚动最小值的期数，从 1 开始计。",
+    "MACD": "短窗与长窗指数均值之差。",
+    "MAX": "两个值的逐元素最大值。",
+    "MEAN": "滚动均值，TS_MEAN 的别名。",
+    "MEDIAN": "按日期的截面中位数。",
+    "MIN": "两个值的逐元素最小值。",
+    "PERCENTILE": "滚动分位数，参数顺序沿用来源写法，等价于 TS_QUANTILE(x, p, q)。",
+    "POW": "对序列求幂。",
+    "PREVIOUS_OUTPUT": "引用之前生成的输出。",
+    "PROD": "TS_PRODUCT 的来源写法别名。",
+    "RANK": "截面排名；与时序排名 TS_RANK 不同。",
+    "REGBETA": "带截距的滚动回归 beta 的来源写法别名。",
+    "REGRESI": "滚动双变量回归在当前点的残差。",
+    "REGRESSION_BETA": "带截距的滚动双变量回归 beta。",
+    "REGRESSION_BETA_SEQUENCE": "对窗口内固定观测序号做滚动回归的 beta。",
+    "REGRESSION_RESIDUAL": "滚动多元回归残差。",
+    "REGRESSION_RESIDUAL_SEQUENCE": "对观测序号做滚动回归在当前点的残差。",
+    "RETURNS": "单期收益率。",
+    "RMA": "Wilder 移动平均：以运行历史中第一个满窗算术均值为种子，此后 alpha = 1/n。",
+    "RSI": "经典 Wilder RSI：初始用窗口均值，alpha = 1/n。",
+    "RSI_EMA_SPAN": (
+        "AlphaLoop 兼容的 RSI：涨跌均值用 span 形式的调整型 EMA（alpha = 2/(n+1)），"
+        "在来源数据断档处保留递归值。"
+    ),
+    "SCALE": "截面绝对值和缩放的来源写法（默认目标 1）。",
+    "SEQUENCE": "广播一个时间序号序列。",
+    "SIGN": "符号。",
+    "SIGNED_POWER": "带符号的幂变换。",
+    "SKEW": "截面样本偏度，含偏差校正。",
+    "SKEW_BIASED": "截面有偏矩偏度；日期是否可用按运行策略判定。",
+    "SMA": "平滑移动平均递归，alpha = m/n，以首个观测值为种子（未调整，adjust=False）。",
+    "SMA_EWM_ADJUSTED": (
+        "AlphaLoop 兼容的指数加权均值，alpha = m/n：调整型权重（adjust=True）、"
+        "累计 min_periods，断档处按 pandas 的方式输出。"
+    ),
+    "SQRT": "平方根。",
+    "STD": "滚动标准差，TS_STD 的别名。",
+    "SUM": "滚动求和，TS_SUM 的别名。",
+    "SUMAC": "滚动求和，TS_SUM 的别名。",
+    "SUMIF": "条件为真时的滚动求和。",
+    "TALIB": "调用指定名字的 TA-Lib 函数。",
+    "TS_ARGMAX": "距最早一次滚动最大值的期数，从 0 开始计。",
+    "TS_ARGMAX_FROM_START": "最早一次滚动最大值在窗口内的位置，从窗口起点数，从 1 开始计。",
+    "TS_ARGMIN": "距最早一次滚动最小值的期数，从 0 开始计。",
+    "TS_ARGMIN_FROM_START": "最早一次滚动最小值在窗口内的位置，从窗口起点数，从 1 开始计。",
+    "TS_CORR": "滚动相关系数。",
+    "TS_CORR_SEQUENCE": "与每只标的自己的观测序号做滚动相关。",
+    "TS_COVARIANCE": "滚动协方差。",
+    "TS_COVARIANCE_SEQUENCE": "与每只标的自己的观测序号做滚动协方差。",
+    "TS_KURT": "滚动无偏 Fisher 超额峰度。",
+    "TS_KURT_BIASED": "滚动有偏 Fisher 超额峰度；窗口是否可用按运行策略判定。",
+    "TS_MAD": "滚动平均绝对偏差。",
+    "TS_MAD_MEDIAN": "滚动中位数绝对偏差；缺失窗口按运行策略处理。",
+    "TS_MAX": "滚动最大值。",
+    "TS_MEAN": "滚动简单均值。",
+    "TS_MEDIAN": "滚动中位数。",
+    "TS_MIN": "滚动最小值。",
+    "TS_PCTCHANGE": "相对滞后值的百分比变化。",
+    "TS_PCTCHANGE_ZERO_FILL": "AlphaLoop 兼容的百分比变化，缺失的输出补零。",
+    "TS_PRODUCT": "滚动连乘。",
+    "TS_QUANTILE": "滚动分位数。",
+    "TS_QUANTILE_FULL_DOMAIN": "非因果的全输入域分位数兼容变体；刻意不允许执行。",
+    "TS_RANK": "滚动时序排名。",
+    "TS_RESI": "滚动回归残差。",
+    "TS_RSQUARE": "滚动回归的 R²。",
+    "TS_SKEW": "滚动样本偏度，含偏差校正。",
+    "TS_SKEW_BIASED": "滚动有偏 Fisher-Pearson 偏度；窗口是否可用按运行策略判定。",
+    "TS_SLOPE": "滚动回归斜率。",
+    "TS_STD": "滚动标准差。",
+    "TS_SUM": "滚动求和。",
+    "TS_VAR": "滚动方差。",
+    "TS_ZSCORE": "滚动 z-score。",
+    "VAR": "滚动方差，TS_VAR 的别名。",
+    "WMA": "加权移动平均。",
+    "WMA_EXP_DECAY": "显式指定衰减系数的滚动指数衰减加权均值。",
+    "WMA_EXP_DECAY_0P9": (
+        "与 AlphaLoop 权重兼容的指数衰减均值（decay=0.9）；缺失窗口按运行策略处理。"
+    ),
+    "ZSCORE": "截面 z-score。",
+    "ZSCORE_POPULATION": "用总体标准差的截面 z-score。",
+    "ZSCORE_SAMPLE": "用样本标准差的截面 z-score。",
+}
