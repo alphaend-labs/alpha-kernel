@@ -109,7 +109,7 @@ class ExecutionPlan:
     source_profile_version: str | None = None
     source_profile_fingerprint: str | None = None
     source_profile_mappings: tuple[str, ...] = ()
-    plan_version: str = "execution_plan_v8"
+    plan_version: str = "execution_plan_v9"
     evaluation_status: str = "ready"
     evaluation_reason_code: str | None = None
     evaluation_reason_detail: str | None = None

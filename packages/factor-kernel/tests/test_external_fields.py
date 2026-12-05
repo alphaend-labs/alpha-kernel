@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 from factor_kernel.data import factor_panel as fp
+from factor_kernel.data.qlib import QlibMarketUniverse
 from factor_kernel.factors import FactorRunSpec, FactorSpec
 from factor_kernel.factors.expr import build_execution_plan
 from factor_kernel.factors.expr.evaluator import (
@@ -428,6 +429,23 @@ def test_group_labels_follow_the_neutralized_series_domain() -> None:
     np.testing.assert_allclose(joined["value_x"].dropna(), joined["oracle"].dropna(), atol=1e-12)
 
 
+def _without_membership(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These provider fakes serve one fixed instrument set with no membership spans."""
+    from factor_kernel.factors.expr import evaluator as evaluator_module
+
+    def universe(run_spec: FactorRunSpec, state=None):
+        empty = QlibMarketUniverse(
+            run_spec.market,
+            str(run_spec.start_time),
+            str(run_spec.end_time),
+            pd.DatetimeIndex([]),
+            {},
+        )
+        return empty, None
+
+    monkeypatch.setattr(evaluator_module, "_provider_universe", universe)
+
+
 def test_on_disk_cache_never_serves_stale_external_values(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -440,6 +458,7 @@ def test_on_disk_cache_never_serves_stale_external_values(
         return market[["datetime", "instrument", *kwargs["fields"]]].copy()
 
     monkeypatch.setattr(evaluator_module, "load_qlib_features", load_features)
+    _without_membership(monkeypatch)
     specs = [
         FactorSpec(
             factor_id="neutral",
@@ -507,6 +526,7 @@ def test_coverage_is_independent_of_factor_order(monkeypatch: pytest.MonkeyPatch
 
     monkeypatch.setattr(evaluator_module, "load_qlib_features", load_features)
     monkeypatch.setattr(evaluator_module, "_provider_history_start_time", history_start)
+    _without_membership(monkeypatch)
     run_spec = FactorRunSpec(
         provider_uri="/tmp/qlib-external-fields",
         market="unit",
@@ -590,7 +610,17 @@ def _patch_two_markets(monkeypatch: pytest.MonkeyPatch, market_frame: pd.DataFra
         position = list(DATES).index(pd.Timestamp(run_spec.start_time))
         return str(DATES[max(0, position - lookback)].date())
 
+    def load_universe(**kwargs) -> QlibMarketUniverse:
+        # A fake market is a fixed instrument set: every one is a member on
+        # every provider day of the range.
+        instruments = {"narrow": NARROW, "wide": WIDE, "partial": WIDE[1:]}[kwargs["market"]]
+        start, end = pd.Timestamp(kwargs["start_time"]), pd.Timestamp(kwargs["end_time"])
+        calendar = DATES[(DATES >= start) & (DATES <= end)]
+        spans = {name: ((calendar[0], calendar[-1]),) for name in instruments}
+        return QlibMarketUniverse(kwargs["market"], str(start), str(end), calendar, spans)
+
     monkeypatch.setattr(evaluator_module, "load_qlib_features", load_features)
+    monkeypatch.setattr(evaluator_module, "load_qlib_universe", load_universe)
     monkeypatch.setattr(evaluator_module, "_provider_history_start_time", history_start)
     monkeypatch.setattr("factor_kernel.data.factor_panel.load_qlib_features", load_features)
 

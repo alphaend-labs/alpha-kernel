@@ -20,7 +20,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from factor_kernel.data.qlib import init_qlib, load_qlib_features
+from factor_kernel.data.qlib import (
+    QlibMarketUniverse,
+    init_qlib,
+    load_qlib_features,
+    load_qlib_universe,
+)
 
 from ..external_fields import (
     EXTERNAL_FIELD_TEMPLATE_EXPRESSION,
@@ -136,7 +141,7 @@ from .translator import translate_to_qlib_expression
 
 QlibExpressionEvaluator = Callable[[str, FactorRunSpec], pd.DataFrame]
 
-_FACTOR_EVALUATOR_CACHE_VERSION = "factor_evaluator_v9"
+_FACTOR_EVALUATOR_CACHE_VERSION = "factor_evaluator_v10"
 
 
 class ExpressionEvaluationBlockedError(ValueError):
@@ -268,6 +273,9 @@ class _BatchEvaluationState:
     expression_cache_miss_paths: set[Path] = field(default_factory=set)
     domain_interner: PanelDomainInterner = field(default_factory=PanelDomainInterner)
     definedness_masks: DefinednessMaskInterner = field(default_factory=DefinednessMaskInterner)
+    provider_universes: dict[
+        tuple[str, ...], tuple[QlibMarketUniverse, UniverseMembership | None]
+    ] = field(default_factory=dict)
     panel_crop_domains: dict[tuple[int, int, int], PanelDomain] = field(default_factory=dict)
     execution_graph: _BatchExecutionGraph | None = None
     shared_node_candidates: set[_BatchNodeCandidateKey] = field(default_factory=set)
@@ -490,6 +498,7 @@ def _evaluate_execution_plan(
     )
     if execution_plan.expression_language == "qlib":
         value_df = _evaluate_qlib_boundary(normalized_expression, ctx.qlib_run_spec, ctx)
+        value_df = _restrict_frame_to_universe(value_df, ctx)
         value_df = _apply_evaluation_policy(value_df, run_spec)
         output = _ExecutionOutput(value_df)
     else:
@@ -1374,6 +1383,19 @@ def _cross_section_source(source: PanelValue, ctx: _EvalContext) -> PanelValue:
     values = source.values.copy()
     values[~keep] = np.nan
     return PanelValue(source.domain, values, ctx.definedness_masks.intern(keep))
+
+
+def _restrict_frame_to_universe(frame: pd.DataFrame, ctx: _EvalContext) -> pd.DataFrame:
+    """Keep only universe-member rows of a whole-Qlib expression's frame."""
+    membership = ctx.universe_membership
+    if membership is None or frame.empty:
+        return frame
+    rows = membership.instruments.get_indexer(frame["instrument"].astype(str))
+    columns = membership.dates.get_indexer(pd.DatetimeIndex(frame["datetime"]))
+    known = (rows >= 0) & (columns >= 0)
+    member = np.zeros(len(frame), dtype=bool)
+    member[known] = membership.mask[rows[known], columns[known]]
+    return frame.loc[member].reset_index(drop=True)
 
 
 def _restrict_root_to_universe(value: PanelValue, ctx: _EvalContext) -> PanelValue:
@@ -2723,6 +2745,7 @@ def _evaluate_qlib_panel_values(
     requested, field_df, columns_by_expression = _load_qlib_expression_frame(
         expressions,
         run_spec,
+        state=state,
     )
     started = time.perf_counter()
     before = len(state.domain_interner)
@@ -2769,14 +2792,57 @@ def _panel_values_from_provider_response(
     return {expression: by_column[columns_by_expression[expression]] for expression in requested}
 
 
+def _provider_universe(
+    run_spec: FactorRunSpec,
+    state: _BatchEvaluationState | None = None,
+) -> tuple[QlibMarketUniverse, UniverseMembership | None]:
+    """The market's members over the provider range, and their daily membership.
+
+    Resolved once per provider scope: every instrument that was a member at any
+    time between the provider start and the run end.  Their full histories are
+    read, so time-series nodes see an instrument's rows from before it joined;
+    the membership then confines cross-sections and the output to members.
+    """
+    key = (
+        run_spec.provider_uri,
+        run_spec.region,
+        run_spec.market,
+        str(run_spec.start_time),
+        str(run_spec.end_time),
+        run_spec.freq,
+    )
+    cached = state.provider_universes.get(key) if state is not None else None
+    if cached is not None:
+        return cached
+    universe = load_qlib_universe(
+        provider_uri=run_spec.provider_uri,
+        region=run_spec.region,
+        market=run_spec.market,
+        start_time=str(run_spec.start_time),
+        end_time=str(run_spec.end_time),
+        freq=run_spec.freq,
+    )
+    resolved = (universe, UniverseMembership.from_spans(universe.calendar, universe.spans))
+    if state is not None:
+        state.provider_universes[key] = resolved
+    return resolved
+
+
 def _load_qlib_expression_frame(
     expressions: list[str],
     run_spec: FactorRunSpec,
+    *,
+    state: _BatchEvaluationState | None = None,
 ) -> tuple[list[str], pd.DataFrame, dict[str, str]]:
-    """Load one provider frame and resolve every requested expression column."""
+    """Load one provider frame and resolve every requested expression column.
+
+    The provider reads the full histories of the market's members over the
+    provider range, never histories cropped to membership spans.
+    """
     requested = list(dict.fromkeys(str(expression).strip() for expression in expressions))
     if not requested or any(not expression for expression in requested):
         raise ValueError("expressions must contain at least one non-empty Qlib expression.")
+    universe, _ = _provider_universe(run_spec, state)
     field_df = load_qlib_features(
         provider_uri=run_spec.provider_uri,
         region=run_spec.region,
@@ -2785,6 +2851,7 @@ def _load_qlib_expression_frame(
         start_time=run_spec.start_time,
         end_time=run_spec.end_time,
         freq=run_spec.freq,
+        instruments=universe.instruments,
     )
     value_columns = [
         str(column) for column in field_df.columns if column not in {"datetime", "instrument"}
@@ -3321,7 +3388,6 @@ class _EvalContext:
         self.definedness_masks = (
             batch_state.definedness_masks if batch_state is not None else DefinednessMaskInterner()
         )
-        self.universe_membership: UniverseMembership | None = active_universe_membership()
         self.uses_observation_continuity = (
             run_spec.history_policy == "instrument_observation_continuity"
         )
@@ -3329,6 +3395,12 @@ class _EvalContext:
             run_spec,
             required_history_lookback,
         )
+        # The production provider declares the market's membership; an
+        # injected evaluator has none unless the internal scope sets one.
+        membership = active_universe_membership()
+        if membership is None and production_provider:
+            membership = _provider_universe(self.qlib_run_spec, batch_state)[1]
+        self.universe_membership: UniverseMembership | None = membership
         self.batch_run_spec_json = json.dumps(
             run_spec.to_dict(), sort_keys=True, separators=(",", ":")
         )
