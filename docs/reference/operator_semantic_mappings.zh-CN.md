@@ -38,6 +38,7 @@ NaN 规则；它们与同一次 run 中的其他 rolling 算子共同服从 `Fac
 - strict-window profile 将 `min_periods` 设为完整窗口长度。窗口内出现 NaN 会使有效值数量不足，
   因而该点输出 NaN，直到缺失行离开窗口；
 - `HIGHDAY` / `LOWDAY` 只是对应 0-based arg-position 结果加 1，不会重新解释或覆盖上述规则。
+- `TS_ARGMAX_FROM_START` / `TS_ARGMIN_FROM_START`（Qlib `IdxMax` / `IdxMin`）按同样的规则选出同一行，只是改为从窗口最早一行数起。
 
 AlphaLoop 当前 `function_lib` 将原始窗口直接传给 `numpy.argmax` / `numpy.argmin`。NumPy 不会
 在这里自动忽略 NaN，首个 NaN 可能被选为极值并返回一个有限位置。factor-kernel 不复制这个
@@ -261,6 +262,21 @@ pandas / NumPy 两条 frame 路径共用按 instrument 打包的矩阵内核。�
 | AlphaLoop function_lib: `SMA(x, p)` | `TS_MEAN(x, p)` | 来源二参重载落在 `rolling(p, min_periods=1).mean()` 分支，是等权滚动均值，与三参平滑语义无关；不通过 profile 的二参 canonical 调用因 arity 不合法而拒绝 | planning 前声明式映射，无新增内核 | 2026-08-24 CSI300 同输入 FP64 对账：上述两个窗口 × pandas / NumPy 两后端共四组，每组 17,700 / 35,100 共同键，**max abs diff 恒为 `0`**、0 NaN shape diff。含缺失窗口同样为 0 shape diff：来源 `rolling(p, min_periods=1).mean()` 与 run-wide `skip_available` 在窗口尚有有效值时都给出有限值，两者本就一致 |
 | `gtja191_dolphindb_v1`: `SMA(x, n, m)` | `SMA_EWM_ADJUSTED(x, n, m)` | 与上面 AlphaLoop function_lib 三参 `SMA` 行的目标相同：随包分发的 `gtja191Alpha.dos` 实现跑的是 `ewmMean(A, alpha=m\n)`（adjusted EWM）；见 SMA 语义边界 | 用于 GTJA191 DolphinDB bundle；bundle manifest 记录 profile 的版本和 fingerprint，声明缺失或 fingerprint 不符时阻断执行，不回落到 canonical `SMA` | 按随包 DolphinDB 实现和合成序列核对权重（SMA 语义边界）；数值由共享目标的 golden baseline 钉住。未在 DolphinDB 服务器上实跑 |
 | `gtja191_dolphindb_v1`: `SMA(x, p)` | `TS_MEAN(x, p)` | 与上面 AlphaLoop function_lib 二参 `SMA` 行的目标相同：等权滚动均值，与三参平滑语义无关 | 同上一行 | 同上一行 |
+| `qlib_formula_v1`: `REF(x, p)` | `DELAY(x, p)` | Qlib `Ref`。只接受正 lag：`Ref(x, 0)` 和负 lag（引用未来）在求值时失败。canonical `DELAY(x, 0)` 由 normalizer 化简为 `x`，而 normalizer 在 profile 之前运行，所以经 profile 改写的 `Ref(x, 0)` 得不到这一处理 | plan 期改名；目标算子的注册表 `qlib_name` 为 `Ref`，默认路径仍委托 Qlib | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，值完全相同 |
+| `qlib_formula_v1`: `CORR(x, y, p)` | `TS_CORR(x, y, p)` | Qlib `Corr` | plan 期改名到 `qlib_name` 为 `Corr` 的算子 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，max rel diff `5.9e-8`（Qlib 的 float32） |
+| `qlib_formula_v1`: `COV(x, y, p)` | `TS_COVARIANCE(x, y, p)` | Qlib `Cov` | plan 期改名到 `qlib_name` 为 `Cov` 的算子 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，max rel diff `5.9e-8` |
+| `qlib_formula_v1`: `QUANTILE(x, p, q)` | `TS_QUANTILE(x, p, q)` | Qlib `Quantile`，参数顺序相同 | plan 期改名到 `qlib_name` 为 `Quantile` 的算子 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，max rel diff `4.8e-8` |
+| `qlib_formula_v1`: `SLOPE(x, p)` | `TS_SLOPE(x, p)` | Qlib `Slope`；见 Qlib rolling regression primitives | plan 期改名 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，max rel diff `5.9e-8` |
+| `qlib_formula_v1`: `RSQUARE(x, p)` | `TS_RSQUARE(x, p)` | Qlib `Rsquare`；见 Qlib rolling regression primitives | plan 期改名 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，max rel diff `5.9e-8` |
+| `qlib_formula_v1`: `RESI(x, p)` | `TS_RESI(x, p)` | Qlib `Resi`；见 Qlib rolling regression primitives | plan 期改名 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，max rel diff `5.8e-8` |
+| `qlib_formula_v1`: `SKEW(x, p)` | `TS_SKEW(x, p)` | Qlib `Skew(x, p)` 经 normalizer 后以 `SKEW` 进入 profile；只映射二参形式，截面 `SKEW(x)` 含义不变 | plan 期改名 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，max rel diff `1.7e-7` |
+| `qlib_formula_v1`: `KURT(x, p)` | `TS_KURT(x, p)` | Qlib `Kurt(x, p)`，同上一行；截面 `KURT(x)` 含义不变 | plan 期改名 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff；17,044 个有限值中有 1 个相对差 `1.8e-5`，位于近常数窗口。以精确有理数运算为准，Qlib（float32）在该点偏差 rel `1.4e-5`，kernel 偏差 `3.2e-5`，即 `TS_KURT` 所用 pandas rolling kurtosis 的误差，不是映射差异。其余值 rel 均在 `5.4e-6` 以内 |
+| `qlib_formula_v1`: `MED(x, p)` | `TS_MEDIAN(x, p)` | Qlib `Med` | plan 期改名；本地计算（目标算子没有声明 `qlib_name`） | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，max rel diff `6.0e-8` |
+| `qlib_formula_v1`: `POWER(x, y)` | `POW(x, y)` | Qlib `Power` | plan 期改名到 `qlib_name` 为 `Power` 的算子 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，max rel diff `5.9e-8` |
+| `qlib_formula_v1`: `GREATER(x, y)` | `MAX(x, y)` | Qlib `Greater`，逐元素最大值；不是首字母大写的滚动 `Max(x, p)`，后者已先由 normalizer 解析为 `TS_MAX` | plan 期改名 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，值完全相同 |
+| `qlib_formula_v1`: `LESS(x, y)` | `MIN(x, y)` | Qlib `Less`，逐元素最小值；首字母大写的 `Min(x, p)` 仍是 `TS_MIN` | plan 期改名 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff，值完全相同 |
+| `qlib_formula_v1`: `IDXMAX(x, p)` | `TS_ARGMAX_FROM_START(x, p)` | Qlib `IdxMax`（`rolling(p).apply(argmax + 1)`）：最大值从窗口最早一行数起的 1-based 位置，方向与 `TS_ARGMAX` 相反。并列取最早一行。run policy 允许的不满窗口从它自己的第一行数起，所以对任意窗口长度结果都是 `rows - TS_ARGMAX`；`p - TS_ARGMAX` 只在窗口满时成立。NaN 遵循 arg-position NaN policy | 本地 frame 原语，复用共享 arg-position 内核（pandas 与 NumPy）；不委托 Qlib，Qlib 的 float32 与 `min_periods=1` 属于 run 语义，profile 不采用 | 2026-12-05 CSI300 对 Qlib 自身结果（2025-01-02..03-31，history 自 2024-01-02，kernel 在每只股票完整历史上本地计算），pandas 与 NumPy 相同：17,062 共同键、0 key diff、0 NaN shape diff。`IdxMax($close, 10)` / `($high, 20)` / `($volume, 5)` 与 `IdxMin($close, 10)` / `($low, 20)`：所有不含 NaN 的窗口逐点相同；73 / 113 / 38 与 73 / 113 个差异值全部落在输入含 NaN 的窗口，Qlib 的原始 `argmax` 在那里选中 NaN，且每个都等于同一窗口上的跳过 NaN oracle。0 unexplained。golden baseline 与单元测试钉住不满窗口和并列 |
+| `qlib_formula_v1`: `IDXMIN(x, p)` | `TS_ARGMIN_FROM_START(x, p)` | Qlib `IdxMin`，同上一行，取最小值 | 同上一行 | 同上一行 |
 | AlphaLoop function_lib: `DELAY(x,p)` / `DELTA(x,p)` | 同名 | 按每 instrument 实际观测行的 lag / diff；负 lag 拒绝，零 lag 在 canonical normalizer 消解 | Qlib / frame materializer | 2026-08-12 observation 对账：逐点 OK |
 | AlphaLoop function_lib: `ZSCORE(x)` | `ZSCORE(x)` / `ZSCORE_SAMPLE(x)` | 按日期计算 mean 与 sample std（`ddof=1`）；缺失值排除，常数或单点截面自然为缺失 | local frame materializer | observation 对账 |
 | AlphaLoop function_lib: `STD(x)` | `CS_STD(x)` / `CS_STD_SAMPLE(x)` | 按日期计算 sample std（`ddof=1`）；缺失值排除，常数截面为 0、单点截面自然为缺失 | local frame materializer | AlphaLoop `function_lib` 定义；显式区别于 canonical rolling `STD(x, window)` |
@@ -279,10 +295,36 @@ Rsquare 另外复现 Qlib 对依变量标准差 `<= 2e-5` 的近常数屏蔽。�
 observation / policy-sensitive 路径统一使用矩阵化 sequence-regression 内核；Qlib 原生 kernel 与
 独立 FP64 oracle 已覆盖缺失、退化自变量、近常数窗口与 partial history。
 
+## Qlib 公式 profile 边界
+
+`qlib_formula_v1` 读取用 Qlib 表达式语言写的公式，比如 `Ref($close, 1) / Corr($close, $volume, 10)`，
+通常来自按 Qlib 示例提示的语言模型。它把每个 Qlib 函数改名为定义相同的 canonical 算子；上表中标为
+`qlib_formula_v1` 的行列出了全部映射。匹配不区分大小写，所以 `REF`、`ref` 也会被接受。
+
+profile 只负责这一步映射，即从来源写法到 canonical AST。映射后的 canonical 公式在哪里计算，与直接用
+canonical 写的公式完全一样，由 planner、history policy 和后端能力决定是交给 Qlib 还是本地 materializer。
+默认的 `provider_extended_window` 下，所有算子都有 Qlib 形式的公式（如上例 `DELAY(...) / TS_CORR(...)`）
+仍会整体交给 Qlib，因此按 Qlib 的 float32 计算；要求本地物化的 policy（如 `instrument_observation_continuity`）
+才走 pandas 或 NumPy。强制本地执行不属于 profile 的职责，如果将来需要，应作为独立的 execution policy。
+名字里写 `formula`，是因为 profile 对齐的是 Qlib 的写法和算子定义，不是一次 Qlib 运行。
+
+有些 Qlib 写法不需要 profile，因为共享的 normalizer 已经负责，并对所有公式生效：
+
+- `Add`、`Sub`、`Mul`、`Div` 属于 source-call syntax，会被展开为中缀算术；
+- `Max`、`Min`、`Rank`、`Mad` 只有首字母大写时才是滚动算子，而 `MAX`、`MIN`、`RANK` 是 canonical
+  的逐元素或截面算子。不区分大小写的 profile 无法区分它们，所以由区分大小写的 normalizer 在任何
+  profile 之前解析。
+
+在表中记录的 2026-12-05 CSI300 对账里，`Div(Sub($close, $open), $open)` 与 `Mul(Sub($high, $low), 2)`
+在全部 17,062 个键上与 Qlib 自己的 `Div` / `Sub` / `Mul` 一致（max rel diff `5.9e-8`）。
+
+模型自己编的名字（`TS_DELTA`、`CS_RANK` 等）不是 Qlib 写法，不予接受。
+
 ## Profile 实现与调用
 
 source profile 由
-`factor_kernel.factors.expr.source_profiles` 实现，目前只注册了 `gtja191_dolphindb_v1`（见 SMA 语义边界）。
+`factor_kernel.factors.expr.source_profiles` 实现，目前注册了两个：`gtja191_dolphindb_v1`（见 SMA 语义边界）和
+`qlib_formula_v1`（见 Qlib 公式 profile 边界）。
 调用方必须显式传入对应的 `source_profile`（或在 `FactorSpec.metadata` 中设置
 `source_profile`，或在 bundle manifest 中声明）；直接提交 canonical 公式仍不会被改写。
 

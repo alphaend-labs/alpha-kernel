@@ -79,6 +79,8 @@ _EXPECTED_DEFAULT_CONTRACT_ROUTES = {
             "SMA_EWM_ADJUSTED",
             "TS_ARGMAX",
             "TS_ARGMIN",
+            "TS_ARGMAX_FROM_START",
+            "TS_ARGMIN_FROM_START",
             "TS_CORR_SEQUENCE",
             "TS_COVARIANCE_SEQUENCE",
             "TS_KURT_BIASED",
@@ -534,13 +536,13 @@ _MISSING_SEMANTICS_MUTATIONS = _single_axis_missing_semantics_mutations()
 
 
 def test_single_axis_mutation_outcome_inventory() -> None:
-    assert len(_MISSING_SEMANTICS_MUTATIONS) == 111
+    assert len(_MISSING_SEMANTICS_MUTATIONS) == 117
     executed = [
         (axis, declaration)
         for _, axis, declaration, outcome in _MISSING_SEMANTICS_MUTATIONS
         if outcome == "execute"
     ]
-    assert len(executed) == 28
+    assert len(executed) == 30
     assert all(
         axis == "output"
         and isinstance(declaration, RollingDropMissingSemantics)
@@ -555,8 +557,8 @@ def test_single_axis_mutation_outcome_inventory() -> None:
         for axis in ("members", "clock", "output", "transition", "eligibility")
     }
     assert rejected_by_axis == {
-        "members": 33,
-        "clock": 33,
+        "members": 35,
+        "clock": 35,
         "output": 9,
         "transition": 4,
         "eligibility": 4,
