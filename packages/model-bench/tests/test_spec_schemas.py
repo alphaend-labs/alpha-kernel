@@ -99,7 +99,7 @@ def test_pending_translation_is_a_recognized_parser_status() -> None:
 
 @pytest.mark.spec("SPEC-0006")
 def test_bundle_schema_accepts_a_complete_source_profile_declaration() -> None:
-    declaration = source_profile_declaration("alphaloop_function_lib_v1").to_dict()
+    declaration = source_profile_declaration("gtja191_dolphindb_v1").to_dict()
     profile_schema = load_schema(BUNDLE_SCHEMA)["properties"]["source_profile"]
 
     Draft202012Validator(profile_schema).validate(declaration)

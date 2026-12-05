@@ -30,7 +30,6 @@ from .operators import (
     analyze_operator_usage,
 )
 from .source_profiles import (
-    ALPHALOOP_FUNCTION_LIB_V1,
     SOURCE_PROFILES,
     SourceProfile,
     SourceProfileApplication,
@@ -48,7 +47,6 @@ from .translator import translate_expression, translate_to_qlib_expression
 
 __all__ = [
     "DEFAULT_OPERATOR_REGISTRY",
-    "ALPHALOOP_FUNCTION_LIB_V1",
     "ExecutionPlan",
     "ExecutionPlanNode",
     "FactorSpecExecutionContext",

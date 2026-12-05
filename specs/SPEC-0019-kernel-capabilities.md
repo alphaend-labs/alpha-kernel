@@ -88,7 +88,8 @@ environment **从不改写** `operators`，也不进任何 fingerprint，所以�
 
 ## 变更规则
 
-- 新增算子、字段、source profile，或给后端补数值能力：输出变化、相应 fingerprint 变化，属于正常演进，不算破坏性。
+- 新增算子、字段，或给后端补数值能力：输出变化、相应 fingerprint 变化，属于正常演进，不算破坏性。
+- 新增或删除一个 source profile（删除时连同它的全部 revision）：`source_profiles[]` 多一项或少一项，`source_profiles_fingerprint` 与 `capabilities_fingerprint` 都随之变化；schema、字段含义和 fingerprint 算法不变，仍在 `kernel_capabilities/v1` 内。删除另有一层兼容后果，须单独看待：它在结构上兼容，但不再保证能执行旧产物——仍声明该 profile 的持久化声明从此以 `Unknown source_profile` 失败，要复现只能固定最后一个还支持它的 kernel 提交。`alphaloop_function_lib_v1` 即按此删除，最后一个支持它的提交记在删除它的 issue 里。
 - 改变已有字段的含义、删字段、改 `reason_code` / `conditions` 的已有取值：破坏性变更，`schema` 升到 `kernel_capabilities/v2`。
 - 改 fingerprint 的覆盖范围或规范化方式：破坏性变更，同上，因为下游记录的 fingerprint 会全部失配。
 - 新增 `reason_code` 或条件代码：可以在 v1 内加，但同一 PR 里要更新本文件和测试。

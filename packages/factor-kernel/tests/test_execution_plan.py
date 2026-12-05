@@ -1253,7 +1253,7 @@ def test_source_call_comparison_preserves_grouping_and_nested_denominator() -> N
     comparison = build_execution_plan("GT($close,$open) == 1")
     nested = build_execution_plan(
         "RANK(-(($high-$low)/MULTIPLY($close,$volume)))",
-        source_profile="alphaloop_function_lib_v1",
+        source_profile="gtja191_dolphindb_v1",
     )
 
     assert comparison.normalized_expression == "(($close) > ($open)) == 1"

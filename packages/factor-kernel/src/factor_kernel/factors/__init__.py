@@ -71,7 +71,6 @@ from .expr.operators import (
     audit_operator_missing_semantics,
 )
 from .expr.source_profiles import (
-    ALPHALOOP_FUNCTION_LIB_V1,
     GTJA191_DOLPHINDB_V1,
     SOURCE_PROFILES,
     SourceProfile,
@@ -176,7 +175,6 @@ __all__ = [
     "CanonicalRewriteLiteral",
     "CanonicalRewriteTemplate",
     "CanonicalRewriteTernary",
-    "ALPHALOOP_FUNCTION_LIB_V1",
     "GTJA191_DOLPHINDB_V1",
     "CANONICAL_DAILY_V1",
     "DEFAULT_FACTOR_PERFORMANCE_METRIC_NAMES",
