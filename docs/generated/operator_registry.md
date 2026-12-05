@@ -81,8 +81,8 @@ Generated from `factor_kernel.factors.expr.operators.DEFAULT_OPERATOR_REGISTRY` 
 | `TS_CORR_SEQUENCE` | time_series | binary | pandas | numpy+pandas |  | pandas_post | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | Rolling correlation against per-instrument observation ordinals. |
 | `TS_COVARIANCE` | time_series | ternary | qlib | pandas | Cov | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling covariance. |
 | `TS_COVARIANCE_SEQUENCE` | time_series | binary | pandas | numpy+pandas |  | pandas_post | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | Rolling covariance against per-instrument observation ordinals. |
-| `TS_KURT` | time_series | binary | qlib | pandas | Kurt | native | `window >= 4` | rolling: factual_rows / drop_missing / emit_reduction | Rolling unbiased Fisher excess kurtosis. |
-| `TS_KURT_BIASED` | time_series | binary | pandas | pandas |  | pandas_post | `window >= 4` | rolling: factual_rows / drop_missing / emit_reduction | Rolling biased Fisher excess kurtosis; window availability follows run policy. |
+| `TS_KURT` | time_series | binary | qlib | numpy+pandas | Kurt | native | `window >= 4` | rolling: factual_rows / drop_missing / emit_reduction | Rolling unbiased Fisher excess kurtosis. |
+| `TS_KURT_BIASED` | time_series | binary | pandas | numpy+pandas |  | pandas_post | `window >= 4` | rolling: factual_rows / drop_missing / emit_reduction | Rolling biased Fisher excess kurtosis; window availability follows run policy. |
 | `TS_MAD` | time_series | binary | qlib | pandas | Mad | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling mean absolute deviation. |
 | `TS_MAD_MEDIAN` | time_series | binary | pandas | pandas |  | pandas_post |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling median absolute deviation; missing windows follow run policy. |
 | `TS_MAX` | time_series | binary | qlib | numpy+pandas | Max | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling maximum. |
@@ -97,8 +97,8 @@ Generated from `factor_kernel.factors.expr.operators.DEFAULT_OPERATOR_REGISTRY` 
 | `TS_RANK` | time_series | binary | qlib | pandas | Rank | native |  | rolling: factual_rows / drop_missing / require_current | Rolling time-series rank. |
 | `TS_RESI` | time_series | binary | qlib | numpy+pandas | Resi | native | `window >= 2` | rolling: factual_rows / drop_missing / require_current | Rolling regression residual. |
 | `TS_RSQUARE` | time_series | binary | qlib | numpy+pandas | Rsquare | native | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | Rolling regression R-squared. |
-| `TS_SKEW` | time_series | binary | qlib | pandas | Skew | native | `window >= 3` | rolling: factual_rows / drop_missing / emit_reduction | Rolling sample skewness with bias correction. |
-| `TS_SKEW_BIASED` | time_series | binary | pandas | pandas |  | pandas_post | `window >= 3` | rolling: factual_rows / drop_missing / emit_reduction | Rolling biased Fisher-Pearson skewness; window availability follows run policy. |
+| `TS_SKEW` | time_series | binary | qlib | numpy+pandas | Skew | native | `window >= 3` | rolling: factual_rows / drop_missing / emit_reduction | Rolling sample skewness with bias correction. |
+| `TS_SKEW_BIASED` | time_series | binary | pandas | numpy+pandas |  | pandas_post | `window >= 3` | rolling: factual_rows / drop_missing / emit_reduction | Rolling biased Fisher-Pearson skewness; window availability follows run policy. |
 | `TS_SLOPE` | time_series | binary | qlib | numpy+pandas | Slope | native | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | Rolling regression slope. |
 | `TS_STD` | time_series | binary | qlib | numpy+pandas | Std | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling standard deviation. |
 | `TS_SUM` | time_series | binary | qlib | numpy+pandas | Sum | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling sum. |

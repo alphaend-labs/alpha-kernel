@@ -16,6 +16,7 @@ import numpy as np
 from .matrix_harness import OperatorCase
 
 _PAIR_OPERATORS = frozenset({"TS_CORR", "TS_COVARIANCE"})
+_MOMENT_OPERATORS = frozenset({"TS_SKEW", "TS_KURT", "TS_SKEW_BIASED", "TS_KURT_BIASED"})
 
 
 class StableRollingReferenceAdapter:
@@ -97,7 +98,7 @@ class RationalRollingReferenceAdapter:
     """
 
     name = "rational-rolling-exact-v1"
-    _OPERATORS = StableRollingReferenceAdapter._OPERATORS
+    _OPERATORS = StableRollingReferenceAdapter._OPERATORS | _MOMENT_OPERATORS
 
     def evaluate_operator(self, case: OperatorCase) -> np.ndarray:
         values, right, window, min_periods, observation_mask = _unpack_reference_case(
@@ -130,6 +131,11 @@ class RationalRollingReferenceAdapter:
                     continue
 
                 mean = sum(finite, Fraction()) / len(finite)
+                if case.operator in _MOMENT_OPERATORS:
+                    result = _rational_standardized_moment(case.operator, finite, mean)
+                    if result is not None:
+                        output[row, positions[end]] = result
+                    continue
                 if case.operator == "TS_SUM":
                     result = float(sum(finite, Fraction()))
                 elif case.operator == "TS_MEAN":
@@ -153,6 +159,42 @@ class RationalRollingReferenceAdapter:
                             result = (float(Fraction.from_float(float(current)) - mean)) / std
                 output[row, positions[end]] = result
         return output
+
+
+def _rational_standardized_moment(
+    operator: str,
+    finite: list[Fraction],
+    mean: Fraction,
+) -> float | None:
+    """Skewness or excess kurtosis of one window in exact arithmetic.
+
+    Mirrors the production contract (SPEC-0005): at least 3 (skewness) or 4
+    (kurtosis) members; a window whose biased variance is at or below
+    ``(eps * mean) ** 2`` has no shape (``None``), except that an exactly
+    constant window gives ``0`` / ``-3`` for the bias-corrected forms.  Only the
+    final ``m2 ** 1.5`` of skewness leaves exact arithmetic.
+    """
+    order = 3 if operator.startswith("TS_SKEW") else 4
+    biased = operator.endswith("_BIASED")
+    n = len(finite)
+    if n < order:
+        return None
+    m2 = sum(((value - mean) ** 2 for value in finite), Fraction()) / n
+    if m2 == 0:
+        if biased:
+            return None
+        return 0.0 if order == 3 else -3.0
+    resolution = Fraction.from_float(float(np.finfo(np.float64).eps)) * mean
+    if m2 <= resolution * resolution:
+        return None
+    mk = sum(((value - mean) ** order for value in finite), Fraction()) / n
+    if order == 3:
+        ratio = float(mk) / float(m2) ** 1.5
+        return ratio if biased else math.sqrt(n * (n - 1)) / (n - 2) * ratio
+    ratio = mk / (m2 * m2)
+    if biased:
+        return float(ratio - 3)
+    return float(((n * n - 1) * ratio - 3 * (n - 1) ** 2) / ((n - 2) * (n - 3)))
 
 
 def _unpack_reference_case(

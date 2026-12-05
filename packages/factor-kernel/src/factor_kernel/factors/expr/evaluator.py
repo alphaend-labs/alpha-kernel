@@ -89,10 +89,14 @@ from .matrix_materializer import (
     matrix_rolling_argmax_from_start,
     matrix_rolling_argmin,
     matrix_rolling_argmin_from_start,
+    matrix_rolling_kurt,
+    matrix_rolling_kurt_biased,
     matrix_rolling_max,
     matrix_rolling_mean,
     matrix_rolling_min,
     matrix_rolling_product,
+    matrix_rolling_skew,
+    matrix_rolling_skew_biased,
     matrix_rolling_std,
     matrix_rolling_sum,
     matrix_rolling_var,
@@ -141,7 +145,7 @@ from .translator import translate_to_qlib_expression
 
 QlibExpressionEvaluator = Callable[[str, FactorRunSpec], pd.DataFrame]
 
-_FACTOR_EVALUATOR_CACHE_VERSION = "factor_evaluator_v10"
+_FACTOR_EVALUATOR_CACHE_VERSION = "factor_evaluator_v11"
 
 
 class ExpressionEvaluationBlockedError(ValueError):
@@ -2162,6 +2166,14 @@ _PANEL_MATERIALIZER_HANDLERS: dict[str, Callable[[ExecutionPlanNode, _EvalContex
     "rolling_sum": partial(_materialize_matrix_rolling_call, materializer=matrix_rolling_sum),
     "rolling_std": partial(_materialize_matrix_rolling_call, materializer=matrix_rolling_std),
     "rolling_var": partial(_materialize_matrix_rolling_call, materializer=matrix_rolling_var),
+    "rolling_skew": partial(_materialize_matrix_rolling_call, materializer=matrix_rolling_skew),
+    "rolling_skew_biased": partial(
+        _materialize_matrix_rolling_call, materializer=matrix_rolling_skew_biased
+    ),
+    "rolling_kurt": partial(_materialize_matrix_rolling_call, materializer=matrix_rolling_kurt),
+    "rolling_kurt_biased": partial(
+        _materialize_matrix_rolling_call, materializer=matrix_rolling_kurt_biased
+    ),
     "rolling_zscore": _materialize_matrix_rolling_zscore_call,
     "rolling_max": partial(_materialize_matrix_rolling_call, materializer=matrix_rolling_max),
     "rolling_min": partial(_materialize_matrix_rolling_call, materializer=matrix_rolling_min),
