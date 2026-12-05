@@ -12,6 +12,7 @@ from .matrix_materializer import (
     pack_observed_history,
     panel_value_from_packed_history,
     rolling_median_mad_values,
+    rolling_standardized_moment_values,
 )
 
 
@@ -143,6 +144,24 @@ def _pandas_rolling_median_mad(
     return pd.DataFrame(result.T, index=frame.index, columns=frame.columns)
 
 
+def _pandas_rolling_standardized_moment(
+    frame: pd.DataFrame,
+    window: int,
+    min_periods: int,
+    *,
+    order: int,
+    biased: bool,
+) -> pd.DataFrame:
+    # pandas' own rolling skew / kurt accumulate raw power sums over the whole
+    # history and lose precision on near-constant windows and after extreme
+    # values leave a window (SPEC-0005); both backends share the matrix kernel.
+    values = frame.to_numpy(dtype=np.float64, copy=False).T
+    result = rolling_standardized_moment_values(
+        values, window, min_periods=min_periods, order=order, biased=biased
+    )
+    return pd.DataFrame(result.T, index=frame.index, columns=frame.columns)
+
+
 def _rolling_weighted_mean(values: np.ndarray) -> float:
     valid_mask = ~np.isnan(values)
     if not np.any(valid_mask):
@@ -150,20 +169,6 @@ def _rolling_weighted_mean(values: np.ndarray) -> float:
     weights = np.arange(len(values), dtype=np.float64) + 1.0
     valid_weights = weights[valid_mask]
     return float(np.sum(valid_weights * values[valid_mask]) / np.sum(valid_weights))
-
-
-def _biased_standardized_moment(values: np.ndarray, *, order: int) -> float:
-    valid = values[~np.isnan(values)]
-    if valid.size < order:
-        return float("nan")
-    with np.errstate(all="ignore"):
-        mean = np.mean(valid)
-        centered = valid - mean
-        m2 = np.mean(centered**2)
-        if m2 <= (np.finfo(np.float64).eps * mean) ** 2:
-            return float("nan")
-        result = np.mean(centered**order) / m2 ** (order / 2)
-    return float(result - 3.0 if order == 4 else result)
 
 
 def _rolling_exponential_decay_weighted_mean(
@@ -231,21 +236,13 @@ _PANDAS_ROLLING_KERNELS = {
     # each window's inner median, so it cannot reuse that fast rolling result and
     # needs the matrix kernel to avoid per-window Python callbacks.
     "Median": partial(_pandas_rolling_method, method="median"),
-    "Skew": partial(_pandas_rolling_method, method="skew"),
-    "Kurt": partial(_pandas_rolling_method, method="kurt"),
+    "Skew": partial(_pandas_rolling_standardized_moment, order=3, biased=False),
+    "Kurt": partial(_pandas_rolling_standardized_moment, order=4, biased=False),
     "Mad": partial(_pandas_rolling_apply, function=_rolling_mad),
     "MedianMad": _pandas_rolling_median_mad,
     "WMA": partial(_pandas_rolling_apply, function=_rolling_weighted_mean),
-    "BiasedSkew": partial(
-        _pandas_rolling_apply,
-        function=partial(_biased_standardized_moment, order=3),
-        minimum_periods=3,
-    ),
-    "BiasedKurt": partial(
-        _pandas_rolling_apply,
-        function=partial(_biased_standardized_moment, order=4),
-        minimum_periods=4,
-    ),
+    "BiasedSkew": partial(_pandas_rolling_standardized_moment, order=3, biased=True),
+    "BiasedKurt": partial(_pandas_rolling_standardized_moment, order=4, biased=True),
 }
 PANDAS_ROLLING_IMPLEMENTATIONS = frozenset(_PANDAS_ROLLING_KERNELS)
 PANDAS_REQUIRE_CURRENT_ROLLING_IMPLEMENTATIONS = frozenset({"Rank"})

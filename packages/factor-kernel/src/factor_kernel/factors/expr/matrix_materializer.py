@@ -1373,6 +1373,274 @@ def _rolling_cumsum(values: np.ndarray, window: int) -> np.ndarray:
     return out
 
 
+def matrix_rolling_skew(
+    source: PanelValue,
+    window: int,
+    *,
+    min_periods: int,
+) -> PanelValue:
+    """Bias-corrected sample skewness (pandas / Qlib ``Skew``) over observed history."""
+    return _matrix_standardized_moment(source, window, min_periods, order=3, biased=False)
+
+
+def matrix_rolling_kurt(
+    source: PanelValue,
+    window: int,
+    *,
+    min_periods: int,
+) -> PanelValue:
+    """Unbiased Fisher excess kurtosis (pandas / Qlib ``Kurt``) over observed history."""
+    return _matrix_standardized_moment(source, window, min_periods, order=4, biased=False)
+
+
+def matrix_rolling_skew_biased(
+    source: PanelValue,
+    window: int,
+    *,
+    min_periods: int,
+) -> PanelValue:
+    """Population skewness ``m3 / m2**1.5`` over observed history."""
+    return _matrix_standardized_moment(source, window, min_periods, order=3, biased=True)
+
+
+def matrix_rolling_kurt_biased(
+    source: PanelValue,
+    window: int,
+    *,
+    min_periods: int,
+) -> PanelValue:
+    """Population excess kurtosis ``m4 / m2**2 - 3`` over observed history."""
+    return _matrix_standardized_moment(source, window, min_periods, order=4, biased=True)
+
+
+def _matrix_standardized_moment(
+    source: PanelValue,
+    window: int,
+    min_periods: int,
+    *,
+    order: int,
+    biased: bool,
+) -> PanelValue:
+    packed = pack_observed_history(source)
+    out = rolling_standardized_moment_values(
+        packed, window, min_periods=min_periods, order=order, biased=biased
+    )
+    return panel_value_from_packed_history(source.domain, out)
+
+
+def rolling_standardized_moment_values(
+    values: np.ndarray,
+    window: int,
+    *,
+    min_periods: int,
+    order: int,
+    biased: bool,
+) -> np.ndarray:
+    """Rolling skewness (``order=3``) or excess kurtosis (``order=4``).
+
+    Non-finite values are dropped as window members.  A window needs at least
+    ``max(min_periods, order)`` members.  Each window's central moments come
+    from its own members only (``_rolling_central_moments``), so neither a
+    large baseline nor a value that has left the window can leak into them.
+
+    Degenerate windows, whose biased variance is at or below the rounding
+    resolution of their mean (``m2 <= (eps * mean) ** 2``), have no defined
+    shape and give NaN.  An exactly constant window is the one exception for
+    the bias-corrected forms: it gives ``0`` skewness and ``-3`` kurtosis, as
+    pandas and Qlib do, so a delegated and a local node agree there.
+    """
+    if order not in (3, 4):
+        raise ValueError(f"order must be 3 or 4, got {order!r}.")
+    _validate_window(window, min_periods)
+    matrix = np.asarray(values, dtype=np.float64)
+    if matrix.ndim != 2:
+        raise ValueError(f"values must be two-dimensional, got shape {matrix.shape!r}.")
+    out = np.full(matrix.shape, np.nan, dtype=np.float64)
+    # The kernel holds about fifteen row-chunk-sized temporaries; chunking the
+    # instruments bounds that, and rows are independent.
+    for start in range(0, matrix.shape[0], _MOMENT_ROW_CHUNK):
+        rows = slice(start, start + _MOMENT_ROW_CHUNK)
+        out[rows] = _standardized_moment_rows(
+            matrix[rows], window, min_periods=min_periods, order=order, biased=biased
+        )
+    return out
+
+
+_MOMENT_ROW_CHUNK = 256
+
+
+def _standardized_moment_rows(
+    matrix: np.ndarray,
+    window: int,
+    *,
+    min_periods: int,
+    order: int,
+    biased: bool,
+) -> np.ndarray:
+    valid = np.isfinite(matrix)
+    counts, means, m2, m3, m4 = _rolling_central_moments(matrix, valid, window)
+    eligible = counts >= max(min_periods, order)
+    out = np.full(matrix.shape, np.nan, dtype=np.float64)
+    if not eligible.any():
+        return out
+    n = np.where(eligible, counts, 1.0)
+    variance = m2 / n
+    resolution = np.finfo(np.float64).eps * means
+    shaped = eligible & (variance > resolution * resolution)
+    with np.errstate(all="ignore"):
+        if order == 3:
+            ratio = (m3 / n) / variance**1.5
+            if biased:
+                result = ratio
+            else:
+                result = np.sqrt(n * (n - 1.0)) / (n - 2.0) * ratio
+        else:
+            ratio = (m4 / n) / (variance * variance)
+            if biased:
+                result = ratio - 3.0
+            else:
+                result = ((n * n - 1.0) * ratio - 3.0 * (n - 1.0) ** 2) / ((n - 2.0) * (n - 3.0))
+    out[shaped] = result[shaped]
+    if not biased:
+        maxima = _rolling_extrema(matrix, valid, eligible, window, maximum=True)
+        minima = _rolling_extrema(matrix, valid, eligible, window, maximum=False)
+        out[eligible & (maxima == minima)] = 0.0 if order == 3 else -3.0
+    return out
+
+
+def _rolling_central_moments(
+    values: np.ndarray,
+    valid: np.ndarray,
+    window: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Count, mean and central sums ``M2..M4`` of every rolling window.
+
+    The history is cut into blocks of ``window`` rows.  A window ending at
+    position ``j`` of block ``b`` is the prefix ``0..j`` of block ``b`` joined
+    with the suffix ``j+1..`` of block ``b - 1``; both lie entirely inside the
+    window, so no accumulator ever holds a row outside its window.
+
+    Each half is accumulated with the one-pass central updates (Welford /
+    Pebay) on deviations from a shift that is a member of every window using
+    that half: a prefix is shifted by its block's first valid value and a
+    suffix by its block's last valid value.  Deviations are therefore bounded
+    by the window's own range, whatever the baseline.  The halves are merged
+    with Pebay's pairwise formulas, taking the difference of the two shifts
+    separately from the difference of the small local means.  The loops run
+    over the ``window`` positions of a block, vectorized across instruments
+    and blocks.
+    """
+    rows, length = values.shape
+    blocks = max(1, -(-length // window))
+    padded = blocks * window
+    x = np.zeros((rows, padded), dtype=np.float64)
+    v = np.zeros((rows, padded), dtype=bool)
+    x[:, :length] = np.where(valid, values, 0.0)
+    v[:, :length] = valid
+    x = x.reshape(rows, blocks, window)
+    v = v.reshape(rows, blocks, window)
+
+    has_valid = v.any(axis=2)
+    first = np.take_along_axis(x, np.argmax(v, axis=2)[:, :, None], axis=2)[:, :, 0]
+    last_index = window - 1 - np.argmax(v[:, :, ::-1], axis=2)
+    last = np.take_along_axis(x, last_index[:, :, None], axis=2)[:, :, 0]
+    first_shift = np.where(has_valid, first, 0.0)
+    last_shift = np.where(has_valid, last, 0.0)
+
+    prefix = _accumulate_central_moments(
+        np.where(v, x - first_shift[:, :, None], 0.0), v, range(window)
+    )
+    # suffix[..., j] summarizes positions j..window-1; position ``window`` is empty.
+    suffix = _accumulate_central_moments(
+        np.where(v, x - last_shift[:, :, None], 0.0), v, range(window - 1, -1, -1)
+    )
+    suffix = tuple(np.concatenate([part, np.zeros((rows, blocks, 1))], axis=2) for part in suffix)
+    # The window ending at position j of block b takes block b - 1 from j + 1 on.
+    previous = tuple(
+        np.concatenate([np.zeros((rows, 1, window)), part[:, :-1, 1:]], axis=1) for part in suffix
+    )
+    previous_shift = np.concatenate([np.zeros((rows, 1)), last_shift[:, :-1]], axis=1)
+    merged = _merge_central_moments(
+        prefix,
+        np.broadcast_to(first_shift[:, :, None], x.shape),
+        previous,
+        np.broadcast_to(previous_shift[:, :, None], x.shape),
+    )
+    return tuple(part.reshape(rows, padded)[:, :length] for part in merged)
+
+
+def _accumulate_central_moments(
+    x: np.ndarray,
+    v: np.ndarray,
+    positions: range,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Running ``(n, mean, M2, M3, M4)`` over ``positions`` of every block."""
+    shape = x.shape[:2]
+    n = np.zeros(shape)
+    mean = np.zeros(shape)
+    m2 = np.zeros(shape)
+    m3 = np.zeros(shape)
+    m4 = np.zeros(shape)
+    outputs = tuple(np.empty(x.shape) for _ in range(5))
+    for position in positions:
+        member = v[:, :, position]
+        grown = n + member
+        delta = np.where(member, x[:, :, position] - mean, 0.0)
+        step = np.divide(delta, grown, out=np.zeros(shape), where=member)
+        step2 = step * step
+        term = delta * step * n
+        m4 = m4 + term * step2 * (grown * grown - 3.0 * grown + 3.0) + 6.0 * step2 * m2
+        m4 = m4 - 4.0 * step * m3
+        m3 = m3 + term * step * (grown - 2.0) - 3.0 * step * m2
+        m2 = m2 + term
+        mean = mean + step
+        n = grown
+        for output, state in zip(outputs, (n, mean, m2, m3, m4), strict=True):
+            output[:, :, position] = state
+    return outputs
+
+
+def _merge_central_moments(
+    left: tuple[np.ndarray, ...],
+    left_shift: np.ndarray,
+    right: tuple[np.ndarray, ...],
+    right_shift: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Pebay's pairwise combination of two disjoint, separately shifted summaries.
+
+    Each summary's mean is relative to its own shift.  The returned mean is
+    absolute; it only sets the degenerate-variance threshold.
+    """
+    na, ma, m2a, m3a, m4a = left
+    nb, mb, m2b, m3b, m4b = right
+    n = na + nb
+    both = (na > 0.0) & (nb > 0.0)
+    safe = np.where(n > 0.0, n, 1.0)
+    # An empty side has zero sums; the difference of means then plays no part.
+    delta = np.where(both, (right_shift - left_shift) + (mb - ma), 0.0)
+    mean = np.where(
+        na > 0.0,
+        left_shift + ma + delta * nb / safe,
+        np.where(nb > 0.0, right_shift + mb, 0.0),
+    )
+    nab = na * nb
+    m2 = m2a + m2b + delta * delta * nab / safe
+    m3 = (
+        m3a
+        + m3b
+        + delta**3 * nab * (na - nb) / (safe * safe)
+        + 3.0 * delta * (na * m2b - nb * m2a) / safe
+    )
+    m4 = (
+        m4a
+        + m4b
+        + delta**4 * nab * (na * na - nab + nb * nb) / safe**3
+        + 6.0 * delta * delta * (na * na * m2b + nb * nb * m2a) / (safe * safe)
+        + 4.0 * delta * (na * m3b - nb * m3a) / safe
+    )
+    return n, mean, m2, m3, m4
+
+
 def _validate_window(window: int, min_periods: int) -> None:
     if window <= 0:
         raise ValueError(f"window must be positive, got {window!r}.")
@@ -1394,6 +1662,7 @@ __all__ = [
     "pack_observed_history",
     "panel_value_from_packed_history",
     "rolling_median_mad_values",
+    "rolling_standardized_moment_values",
     "matrix_cross_sectional_zscore",
     "matrix_delay",
     "matrix_wilder_rma",
@@ -1405,5 +1674,9 @@ __all__ = [
     "matrix_rolling_std",
     "matrix_rolling_var",
     "matrix_rolling_zscore",
+    "matrix_rolling_skew",
+    "matrix_rolling_skew_biased",
+    "matrix_rolling_kurt",
+    "matrix_rolling_kurt_biased",
     "matrix_sequence_regression",
 ]

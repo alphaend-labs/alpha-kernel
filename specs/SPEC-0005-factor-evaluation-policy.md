@@ -2,7 +2,7 @@
 id: SPEC-0005
 title: 因子评估 policy
 status: active
-version: 2.0.0
+version: 2.1.0
 owner: factor-kernel
 implementation:
   - packages/factor-kernel/src/factor_kernel/semantics.py
@@ -32,6 +32,7 @@ verification:
   - packages/factor-kernel/tests/test_external_fields.py
   - packages/factor-kernel/tests/test_node_definedness.py
   - packages/factor-kernel/tests/test_membership_provider.py
+  - packages/factor-kernel/tests/test_rolling_moment_conformance.py
 reconciliation:
   - docs/reference/operator_semantic_mappings.md
   - packages/factor-kernel/tests/golden/operator_semantic_baseline.json
@@ -308,6 +309,31 @@ policy 只决定历史从哪天开始读，不决定读哪些行。整个表达�
 矩阵后端必须将累计量限制在有界窗口内，并对 sum / mean / moment 使用可审计的平移量。新增或扩展此类内核时，测试至少覆盖长历史、高基线与经单调放大变换后的输入，并同 pandas 或精确参考逐点比较。该要求与排序组合检查独立，不能互相替代。
 
 当动态范围或条件数大到 pandas 的 fp64 参考实现自身已无法保留足够有效位时，不能把“与 pandas 在固定 `rtol` 内一致”作为正确性闸门：它可能把更接近真值的实现误判为失败。此类病态 fixture 必须以可复算的精确算术基准（例如由输入浮点值构造的 `fractions.Fraction`）判定；报告仍应同时给出 pandas 误差，说明该闸门为何失效。常规输入的 pandas 逐点对账要求不受影响。
+
+### 滚动偏度与峰度
+
+`TS_SKEW` / `TS_KURT` / `TS_SKEW_BIASED` / `TS_KURT_BIASED` 由两个后端共用的
+`matrix_materializer.rolling_standardized_moment_values` 计算，不用 pandas 的
+`rolling().skew()` / `.kurt()`。后者在整段历史上累计原始幂和：近常数窗口的四阶中心矩是两个大数
+的微小差，极端值移出窗口后其舍入残差还留在累计和里，污染之后的窗口。
+
+内核按窗口长度分块。每个窗口由当前块的前缀和上一块的后缀组成，两段都完全在窗口内，所以任何
+累计量都只含本窗口的行。每段用 Welford / Pébay 的单遍中心更新累计；前缀以块内第一个有效值
+为平移量，后缀以块内最后一个有效值为平移量，两者都是用到该段的每个窗口的成员，偏差因此受窗口
+自身的极差约束，与基线高低无关。两段再用 Pébay 的成对公式合并，两个平移量之差与两个局部均值
+之差分开计算。
+
+边界语义：
+
+- 偏度至少 3 个有效成员，峰度至少 4 个，同时满足 run policy 的 `min_periods`。
+- 有偏方差 `m2 <= (eps * mean)**2` 的窗口离散程度低于均值的舍入分辨率，没有形状，输出
+  NaN。pandas 用的是与量纲无关的绝对阈值 `1e-14`，这里改为相对阈值。
+- 唯一的例外是**精确常数窗口**：无偏形式给出偏度 `0`、峰度 `-3`，与 pandas 和 Qlib 一致，
+  使整体下推与本地计算在这里结果相同；有偏形式仍为 NaN。
+
+正确性以 `RationalRollingReferenceAdapter` 的精确有理数结果判定，覆盖近常数、高基线、
+大趋势后转平、极端值与缺失。测试同时报告 pandas 的误差。还有一条专门的用例：两段历史只在窗口外
+差一个极端值，所有不含该极端值的窗口必须逐位相同（`test_rolling_moment_conformance.py`）。
 
 ## 变更规则
 
