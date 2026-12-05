@@ -21,6 +21,9 @@ from .reference_oracles import observation_mask_from, positive_integer_argument
 
 FactorExpressionEvaluator = Callable[..., pd.DataFrame]
 _PAIR_ROLLING_OPERATORS = frozenset({"TS_CORR", "TS_COVARIANCE"})
+_MOMENT_ROLLING_OPERATORS = frozenset({"TS_SKEW", "TS_KURT", "TS_SKEW_BIASED", "TS_KURT_BIASED"})
+# pandas has rolling skewness and kurtosis only in their bias-corrected forms.
+_PANDAS_MOMENT_METHODS = {"TS_SKEW": "skew", "TS_KURT": "kurt"}
 
 
 @dataclass(frozen=True)
@@ -160,12 +163,18 @@ class RollingOperatorAdapter:
 class MatrixRollingOperatorAdapter(RollingOperatorAdapter):
     """Candidate adapter for the production matrix rolling kernels."""
 
+    _OPERATORS = RollingOperatorAdapter._OPERATORS | _MOMENT_ROLLING_OPERATORS
+
     def __init__(self, *, name: str = "matrix-rolling-kernel") -> None:
         super().__init__(name=name)
 
     def evaluate_operator(self, case: OperatorCase) -> np.ndarray:
         from factor_kernel.factors.expr.matrix_materializer import (
+            matrix_rolling_kurt,
+            matrix_rolling_kurt_biased,
             matrix_rolling_mean,
+            matrix_rolling_skew,
+            matrix_rolling_skew_biased,
             matrix_rolling_std,
             matrix_rolling_sum,
             matrix_rolling_var,
@@ -193,6 +202,10 @@ class MatrixRollingOperatorAdapter(RollingOperatorAdapter):
             "TS_VAR": matrix_rolling_var,
             "TS_STD": matrix_rolling_std,
             "TS_ZSCORE": matrix_rolling_zscore,
+            "TS_SKEW": matrix_rolling_skew,
+            "TS_KURT": matrix_rolling_kurt,
+            "TS_SKEW_BIASED": matrix_rolling_skew_biased,
+            "TS_KURT_BIASED": matrix_rolling_kurt_biased,
         }[case.operator]
         return materializer(source, window, min_periods=min_periods).values
 
@@ -205,7 +218,11 @@ class PandasRollingOperatorAdapter(RollingOperatorAdapter):
     why the pandas gate fails rather than being told to trust a new oracle.
     """
 
-    _OPERATORS = RollingOperatorAdapter._OPERATORS | _PAIR_ROLLING_OPERATORS
+    _OPERATORS = (
+        RollingOperatorAdapter._OPERATORS
+        | _PAIR_ROLLING_OPERATORS
+        | frozenset(_PANDAS_MOMENT_METHODS)
+    )
 
     def __init__(self, *, name: str = "pandas-rolling") -> None:
         super().__init__(name=name)
@@ -244,6 +261,8 @@ class PandasRollingOperatorAdapter(RollingOperatorAdapter):
                 computed = rolling.var()
             elif case.operator == "TS_STD":
                 computed = rolling.std()
+            elif case.operator in _PANDAS_MOMENT_METHODS:
+                computed = getattr(rolling, _PANDAS_MOMENT_METHODS[case.operator])()
             else:
                 computed = (history - rolling.mean()) / rolling.std()
             out[row, positions] = computed.to_numpy()

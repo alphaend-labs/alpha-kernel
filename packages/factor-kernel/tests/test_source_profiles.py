@@ -146,7 +146,7 @@ def test_execution_plan_records_source_profile_and_mappings() -> None:
     assert plan.source_profile_version == "1"
     assert plan.source_profile_fingerprint == LEGACY_PROFILE.fingerprint
     assert plan.source_profile_mappings == ("LOG/1->LOG1P", "WMA/2->WMA_EXP_DECAY_0P9")
-    assert plan.plan_version == "execution_plan_v9"
+    assert plan.plan_version == "execution_plan_v10"
     assert plan.to_dict()["source_profile_fingerprint"] == LEGACY_PROFILE.fingerprint
     assert plan.to_dict()["source_profile_mappings"] == [
         "LOG/1->LOG1P",
