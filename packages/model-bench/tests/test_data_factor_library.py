@@ -334,7 +334,7 @@ def test_load_factor_definitions_verifies_bundle_source_profile(tmp_path: Path) 
             {
                 "bundle_id": "alphaloop.demo",
                 "expression_language": "canonical",
-                "source_profile": source_profile_declaration("alphaloop_function_lib_v1").to_dict(),
+                "source_profile": source_profile_declaration("gtja191_dolphindb_v1").to_dict(),
             }
         ),
         encoding="utf-8",
@@ -342,9 +342,7 @@ def test_load_factor_definitions_verifies_bundle_source_profile(tmp_path: Path) 
 
     _, meta = fl.load_factor_definitions(root, "alphaloop")
 
-    assert (
-        meta["source_profile"] == source_profile_declaration("alphaloop_function_lib_v1").to_dict()
-    )
+    assert meta["source_profile"] == source_profile_declaration("gtja191_dolphindb_v1").to_dict()
 
 
 def test_prepare_cli_delegates_to_existing_factor_library_sync(monkeypatch) -> None:

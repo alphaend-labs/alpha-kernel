@@ -1789,7 +1789,7 @@ def test_evaluate_factor_batch_does_not_share_provider_leaf_across_source_profil
             "factor_002",
             "Profiled",
             "RANK($close)",
-            metadata={"source_profile": "alphaloop_function_lib_v1"},
+            metadata={"source_profile": "gtja191_dolphindb_v1"},
         ),
     ]
     calls: list[str] = []

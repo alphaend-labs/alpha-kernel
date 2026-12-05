@@ -1850,12 +1850,12 @@ def test_sequence_pair_rolling_uses_per_instrument_observation_ordinals(
 
 @pytest.mark.parametrize("execution_backend", ["pandas", "numpy"])
 @pytest.mark.parametrize(
-    ("source_profile", "bias"),
-    [(None, False), ("alphaloop_function_lib_v1", True)],
+    ("operator", "bias"),
+    [("SKEW", False), ("SKEW_BIASED", True)],
 )
-def test_cross_sectional_skew_routes_canonical_and_alphaloop_bias_explicitly(
+def test_cross_sectional_skew_routes_canonical_and_biased_variant_explicitly(
     execution_backend: str,
-    source_profile: str | None,
+    operator: str,
     bias: bool,
 ) -> None:
     from scipy.stats import skew as scipy_skew
@@ -1875,9 +1875,8 @@ def test_cross_sectional_skew_routes_canonical_and_alphaloop_bias_explicitly(
         return frame
 
     out = evaluate_factor_expression(
-        "SKEW($return)",
+        f"{operator}($return)",
         replace(_run_spec(), execution_backend=execution_backend),
-        source_profile=source_profile,
         qlib_evaluator=values,
     )
 
@@ -1904,12 +1903,7 @@ def test_cross_sectional_aggregate_gaps_match_declared_semantics(execution_backe
 
     run_spec = replace(_run_spec(), execution_backend=execution_backend)
     canonical_kurt = evaluate_factor_expression("KURT($close)", run_spec, qlib_evaluator=values)
-    source_kurt = evaluate_factor_expression(
-        "KURT($close)",
-        run_spec,
-        source_profile="alphaloop_function_lib_v1",
-        qlib_evaluator=values,
-    )
+    source_kurt = evaluate_factor_expression("KURT_BIASED($close)", run_spec, qlib_evaluator=values)
     median = evaluate_factor_expression("MEDIAN($close)", run_spec, qlib_evaluator=values)
     scale = evaluate_factor_expression("SCALE($close, 2)", run_spec, qlib_evaluator=values)
     canonical_scale = evaluate_factor_expression(
@@ -1968,8 +1962,8 @@ def test_sequence_and_skew_batch_match_standalone_results(execution_backend: str
         FactorSpec(
             "skew",
             "skew",
-            "SKEW($return)",
-            metadata={"source_profile": "alphaloop_function_lib_v1"},
+            "SKEW_BIASED($return)",
+            metadata={"source_profile": "gtja191_dolphindb_v1"},
         ),
     ]
     run_spec = FactorRunSpec(

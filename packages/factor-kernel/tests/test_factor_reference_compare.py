@@ -115,7 +115,7 @@ def test_reference_compare_honors_factor_source_profile_and_records_manifest(
     library_path = tmp_path / "factors.csv"
     library_path.write_text(
         "factor_name,factor_expression,expression_language,source_profile\n"
-        'AlphaLoopStd,"STD($close) + $close",alphaloop,alphaloop_function_lib_v1\n',
+        'GtjaSma,"SMA($close, 3, 1) + $close",canonical,gtja191_dolphindb_v1\n',
         encoding="utf-8",
     )
     execution_path = tmp_path / "execution.parquet"
@@ -144,10 +144,10 @@ def test_reference_compare_honors_factor_source_profile_and_records_manifest(
     manifest = json.loads(Path(result["manifest_path"]).read_text(encoding="utf-8"))
     assert manifest["source_profiles"] == [
         {
-            "name": "alphaloop_function_lib_v1",
+            "name": "gtja191_dolphindb_v1",
             "version": "1",
             "fingerprint": manifest["source_profiles"][0]["fingerprint"],
-            "applied_mappings": ["STD/1->CS_STD_SAMPLE"],
+            "applied_mappings": ["SMA/3->SMA_EWM_ADJUSTED"],
         }
     ]
     assert len(manifest["source_profiles"][0]["fingerprint"]) == 64

@@ -138,86 +138,6 @@ class SourceProfileApplication:
         }
 
 
-_ALPHALOOP_FUNCTION_LIB_V1_INITIAL = SourceProfile(
-    name="alphaloop_function_lib_v1",
-    version="1",
-    call_mappings=(
-        SourceProfileCallMapping("TS_PCTCHANGE", 2, "TS_PCTCHANGE_ZERO_FILL"),
-        SourceProfileCallMapping("TS_MAD", 2, "TS_MAD_MEDIAN"),
-        SourceProfileCallMapping("LOG", 1, "LOG1P"),
-        SourceProfileCallMapping("WMA", 2, "WMA_EXP_DECAY_0P9"),
-        SourceProfileCallMapping("STD", 1, "CS_STD_SAMPLE"),
-    ),
-)
-
-_ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_SKEW = SourceProfile(
-    name=_ALPHALOOP_FUNCTION_LIB_V1_INITIAL.name,
-    version=_ALPHALOOP_FUNCTION_LIB_V1_INITIAL.version,
-    call_mappings=(
-        *_ALPHALOOP_FUNCTION_LIB_V1_INITIAL.call_mappings,
-        SourceProfileCallMapping("TS_SKEW", 2, "TS_SKEW_BIASED"),
-    ),
-)
-
-_ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_KURT = SourceProfile(
-    name=_ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_SKEW.name,
-    version=_ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_SKEW.version,
-    call_mappings=(
-        *_ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_SKEW.call_mappings,
-        SourceProfileCallMapping("TS_KURT", 2, "TS_KURT_BIASED"),
-    ),
-)
-
-_ALPHALOOP_FUNCTION_LIB_V1_WITH_RSI = SourceProfile(
-    name=_ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_KURT.name,
-    version=_ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_KURT.version,
-    call_mappings=(
-        *_ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_KURT.call_mappings,
-        SourceProfileCallMapping("RSI", 2, "RSI_EMA_SPAN"),
-    ),
-)
-
-_ALPHALOOP_FUNCTION_LIB_V1_WITH_PERCENTILE = SourceProfile(
-    name=_ALPHALOOP_FUNCTION_LIB_V1_WITH_RSI.name,
-    version=_ALPHALOOP_FUNCTION_LIB_V1_WITH_RSI.version,
-    call_mappings=(
-        *_ALPHALOOP_FUNCTION_LIB_V1_WITH_RSI.call_mappings,
-        SourceProfileCallMapping("PERCENTILE", 2, "TS_QUANTILE_FULL_DOMAIN"),
-    ),
-)
-
-_ALPHALOOP_FUNCTION_LIB_V1_WITH_SKEW = SourceProfile(
-    name=_ALPHALOOP_FUNCTION_LIB_V1_WITH_PERCENTILE.name,
-    version=_ALPHALOOP_FUNCTION_LIB_V1_WITH_PERCENTILE.version,
-    call_mappings=(
-        *_ALPHALOOP_FUNCTION_LIB_V1_WITH_PERCENTILE.call_mappings,
-        SourceProfileCallMapping("SKEW", 1, "SKEW_BIASED"),
-    ),
-)
-
-# ``function_lib.SMA`` is an arity-overloaded source name: the two-argument form
-# is an equal-weight rolling mean, while the three-argument form is an adjusted
-# EWM.  Both are mapped explicitly so neither is silently reinterpreted as the
-# canonical recursion.
-_ALPHALOOP_FUNCTION_LIB_V1_WITH_SMA = SourceProfile(
-    name=_ALPHALOOP_FUNCTION_LIB_V1_WITH_SKEW.name,
-    version=_ALPHALOOP_FUNCTION_LIB_V1_WITH_SKEW.version,
-    call_mappings=(
-        *_ALPHALOOP_FUNCTION_LIB_V1_WITH_SKEW.call_mappings,
-        SourceProfileCallMapping("SMA", 3, "SMA_EWM_ADJUSTED"),
-        SourceProfileCallMapping("SMA", 2, "TS_MEAN"),
-    ),
-)
-
-ALPHALOOP_FUNCTION_LIB_V1 = SourceProfile(
-    name=_ALPHALOOP_FUNCTION_LIB_V1_WITH_SMA.name,
-    version=_ALPHALOOP_FUNCTION_LIB_V1_WITH_SMA.version,
-    call_mappings=(
-        *_ALPHALOOP_FUNCTION_LIB_V1_WITH_SMA.call_mappings,
-        SourceProfileCallMapping("KURT", 1, "KURT_BIASED"),
-    ),
-)
-
 # The GTJA DolphinDB module uses the adjusted EWM form for the three-argument
 # SMA overload.  Keep the two-argument overload explicit as well: it is an
 # equal-weight rolling mean in the source library, not the recursive SMA.
@@ -231,7 +151,6 @@ GTJA191_DOLPHINDB_V1 = SourceProfile(
 )
 
 SOURCE_PROFILES: dict[str, SourceProfile] = {
-    ALPHALOOP_FUNCTION_LIB_V1.name: ALPHALOOP_FUNCTION_LIB_V1,
     GTJA191_DOLPHINDB_V1.name: GTJA191_DOLPHINDB_V1,
 }
 
@@ -241,17 +160,7 @@ def _source_profile_revision_key(profile: SourceProfile) -> tuple[str, str, str]
 
 
 _SOURCE_PROFILE_REVISIONS: dict[tuple[str, str, str], SourceProfile] = {
-    _source_profile_revision_key(profile): profile
-    for profile in (
-        _ALPHALOOP_FUNCTION_LIB_V1_INITIAL,
-        _ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_SKEW,
-        _ALPHALOOP_FUNCTION_LIB_V1_WITH_TS_KURT,
-        _ALPHALOOP_FUNCTION_LIB_V1_WITH_RSI,
-        _ALPHALOOP_FUNCTION_LIB_V1_WITH_PERCENTILE,
-        _ALPHALOOP_FUNCTION_LIB_V1_WITH_SKEW,
-        _ALPHALOOP_FUNCTION_LIB_V1_WITH_SMA,
-        *SOURCE_PROFILES.values(),
-    )
+    _source_profile_revision_key(profile): profile for profile in SOURCE_PROFILES.values()
 }
 
 SourceProfileRef = str | SourceProfile | SourceProfileDeclaration
@@ -500,7 +409,6 @@ def _split_top_level_arguments(arguments: str) -> list[str]:
 
 
 __all__ = [
-    "ALPHALOOP_FUNCTION_LIB_V1",
     "GTJA191_DOLPHINDB_V1",
     "SOURCE_PROFILES",
     "SourceProfile",

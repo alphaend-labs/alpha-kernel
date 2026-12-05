@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from factor_kernel.factors import (
-    ALPHALOOP_FUNCTION_LIB_V1,
+    GTJA191_DOLPHINDB_V1,
     FactorRunSpec,
     FactorSpec,
     SourceProfile,
@@ -24,11 +24,59 @@ from factor_kernel.factors import (
     translate_expression,
 )
 
+# A test-local profile with several single-arity mappings onto registered
+# compatibility variants. The kernel ships none like it any more (the AlphaLoop
+# function_lib profile was removed), but the rewrite machinery is generic.
+LEGACY_PROFILE = SourceProfile(
+    name="legacy_function_lib_v1",
+    version="1",
+    call_mappings=(
+        SourceProfileCallMapping("TS_PCTCHANGE", 2, "TS_PCTCHANGE_ZERO_FILL"),
+        SourceProfileCallMapping("TS_MAD", 2, "TS_MAD_MEDIAN"),
+        SourceProfileCallMapping("LOG", 1, "LOG1P"),
+        SourceProfileCallMapping("WMA", 2, "WMA_EXP_DECAY_0P9"),
+        SourceProfileCallMapping("STD", 1, "CS_STD_SAMPLE"),
+    ),
+)
 
-def test_alphaloop_source_profile_rewrites_only_exact_nested_call_shapes() -> None:
+GTJA191_NAME = GTJA191_DOLPHINDB_V1.name
+
+
+@pytest.fixture
+def profiles(monkeypatch):
+    """The profile module with both registries isolated for one test.
+
+    ``register_source_profile`` writes the latest-name alias and the
+    fingerprint-keyed revision history; a test that registers must undo both,
+    or a later test resolves a profile this one invented.
+    """
+    import factor_kernel.factors.expr.source_profiles as module
+
+    monkeypatch.setattr(module, "SOURCE_PROFILES", module.SOURCE_PROFILES.copy())
+    monkeypatch.setattr(
+        module, "_SOURCE_PROFILE_REVISIONS", module._SOURCE_PROFILE_REVISIONS.copy()
+    )
+    return module
+
+
+def test_removed_alphaloop_profile_is_no_longer_resolvable() -> None:
+    with pytest.raises(ValueError, match="Unknown source_profile"):
+        resolve_source_profile("alphaloop_function_lib_v1")
+    # The last revision persisted by AlphaLoop runs before the removal.
+    with pytest.raises(ValueError, match="Unknown source_profile"):
+        resolve_source_profile(
+            SourceProfileDeclaration(
+                name="alphaloop_function_lib_v1",
+                version="1",
+                fingerprint="48a38ea95d830956d570da53cc66a5b55fa67471812df75c670e825ed876a223",
+            )
+        )
+
+
+def test_source_profile_rewrites_only_exact_nested_call_shapes() -> None:
     applied = apply_source_profile(
         "TS_MAD(LOG($close), 20) + WMA($volume, 5) + STD($return) + TS_STD($return, 5)",
-        source_profile="alphaloop_function_lib_v1",
+        source_profile=LEGACY_PROFILE,
     )
 
     assert applied.profiled_expression == (
@@ -43,178 +91,10 @@ def test_alphaloop_source_profile_rewrites_only_exact_nested_call_shapes() -> No
     )
 
 
-def test_alphaloop_latest_v1_revision_maps_ts_skew_to_explicit_biased_variant() -> None:
-    applied = apply_source_profile(
-        "TS_SKEW($close, 20) + TS_STD($close, 20)",
-        source_profile="alphaloop_function_lib_v1",
-    )
-    plan = build_execution_plan("TS_SKEW($close, 20)", source_profile="alphaloop_function_lib_v1")
-
-    assert applied.profiled_expression == "TS_SKEW_BIASED($close, 20) + TS_STD($close, 20)"
-    assert applied.applied_mappings == ("TS_SKEW/2->TS_SKEW_BIASED",)
-    assert applied.source_profile_version == "1"
-    assert applied.source_profile_fingerprint == ALPHALOOP_FUNCTION_LIB_V1.fingerprint
-    assert plan.normalized_expression == "TS_SKEW_BIASED($close, 20)"
-    assert plan.evaluation_status == "ready"
-
-
-def test_alphaloop_latest_v1_revision_maps_cross_sectional_skew_to_biased_variant() -> None:
-    applied = apply_source_profile(
-        "SKEW($return) + TS_SKEW($return, 20)",
-        source_profile="alphaloop_function_lib_v1",
-    )
-    plan = build_execution_plan("SKEW($return)", source_profile="alphaloop_function_lib_v1")
-
-    assert applied.profiled_expression == ("SKEW_BIASED($return) + TS_SKEW_BIASED($return, 20)")
-    assert applied.applied_mappings == (
-        "SKEW/1->SKEW_BIASED",
-        "TS_SKEW/2->TS_SKEW_BIASED",
-    )
-    assert plan.normalized_expression == "SKEW_BIASED($return)"
-    assert plan.evaluation_status == "ready"
-
-
-def test_alphaloop_latest_v1_revision_maps_ts_kurt_to_explicit_biased_variant() -> None:
-    applied = apply_source_profile(
-        "TS_KURT($close, 20) + TS_VAR($close, 20)",
-        source_profile="alphaloop_function_lib_v1",
-    )
-    plan = build_execution_plan("TS_KURT($close, 20)", source_profile="alphaloop_function_lib_v1")
-
-    assert applied.profiled_expression == "TS_KURT_BIASED($close, 20) + TS_VAR($close, 20)"
-    assert applied.applied_mappings == ("TS_KURT/2->TS_KURT_BIASED",)
-    assert applied.source_profile_version == "1"
-    assert applied.source_profile_fingerprint == ALPHALOOP_FUNCTION_LIB_V1.fingerprint
-    assert plan.normalized_expression == "TS_KURT_BIASED($close, 20)"
-    assert plan.evaluation_status == "ready"
-
-
-def test_alphaloop_latest_v1_revision_maps_cross_sectional_kurt_to_biased_variant() -> None:
-    applied = apply_source_profile(
-        "KURT($return) + TS_KURT($return, 20)",
-        source_profile="alphaloop_function_lib_v1",
-    )
-    plan = build_execution_plan("KURT($return)", source_profile="alphaloop_function_lib_v1")
-
-    assert applied.profiled_expression == ("KURT_BIASED($return) + TS_KURT_BIASED($return, 20)")
-    assert applied.applied_mappings == (
-        "KURT/1->KURT_BIASED",
-        "TS_KURT/2->TS_KURT_BIASED",
-    )
-    assert plan.normalized_expression == "KURT_BIASED($return)"
-    assert plan.evaluation_status == "ready"
-
-
-def test_alphaloop_latest_v1_revision_maps_rsi_to_explicit_span_ema_variant() -> None:
-    applied = apply_source_profile(
-        "RSI($close, 14) + TS_VAR($close, 14)",
-        source_profile="alphaloop_function_lib_v1",
-    )
-    plan = build_execution_plan("RSI($close, 14)", source_profile="alphaloop_function_lib_v1")
-
-    assert applied.profiled_expression == "RSI_EMA_SPAN($close, 14) + TS_VAR($close, 14)"
-    assert applied.applied_mappings == ("RSI/2->RSI_EMA_SPAN",)
-    assert applied.source_profile_version == "1"
-    assert applied.source_profile_fingerprint == ALPHALOOP_FUNCTION_LIB_V1.fingerprint
-    assert plan.normalized_expression.startswith("((100 * EMA(MAX(DELTA($close, 1), 0), 14)) /")
-    assert plan.source_profile_mappings == ("RSI/2->RSI_EMA_SPAN",)
-    assert plan.evaluation_status == "ready"
-
-
-def test_alphaloop_latest_v1_revision_blocks_two_argument_percentile_semantics() -> None:
-    applied = apply_source_profile(
-        "PERCENTILE($return, 0.95)",
-        source_profile="alphaloop_function_lib_v1",
-    )
-    plan = build_execution_plan(
-        "PERCENTILE($return, 0.95)",
-        source_profile="alphaloop_function_lib_v1",
-    )
-
-    assert applied.profiled_expression == "TS_QUANTILE_FULL_DOMAIN($return, 0.95)"
-    assert applied.applied_mappings == ("PERCENTILE/2->TS_QUANTILE_FULL_DOMAIN",)
-    assert plan.normalized_expression == "TS_QUANTILE_FULL_DOMAIN($return, 0.95)"
-    assert plan.source_profile_mappings == ("PERCENTILE/2->TS_QUANTILE_FULL_DOMAIN",)
-    assert plan.evaluation_status == "blocked"
-    assert plan.root.reason_code == "planned_operator"
-
-
-def test_alphaloop_previous_v1_revision_remains_resolvable_by_declaration() -> None:
-    previous = SourceProfileDeclaration(
-        name="alphaloop_function_lib_v1",
-        version="1",
-        fingerprint="2016e017acc39098ee7cef497b743b88c9ca481974a12fe4833dbb709213c940",
-    )
-    applied = apply_source_profile("TS_SKEW($close, 20)", source_profile=previous)
-
-    assert resolve_source_profile(previous).fingerprint == previous.fingerprint
-    assert ALPHALOOP_FUNCTION_LIB_V1.fingerprint != previous.fingerprint
-    assert applied.profiled_expression == "TS_SKEW($close, 20)"
-    assert not applied.applied_mappings
-
-
-def test_alphaloop_skew_v1_revision_remains_resolvable_by_declaration() -> None:
-    previous = SourceProfileDeclaration(
-        name="alphaloop_function_lib_v1",
-        version="1",
-        fingerprint="e8e34d8b19d3292443d73dcd9a14adb77723af9b27ef1176a9974662ad7ba9ad",
-    )
-    applied = apply_source_profile(
-        "TS_SKEW($close, 20) + TS_KURT($close, 20)", source_profile=previous
-    )
-
-    assert resolve_source_profile(previous).fingerprint == previous.fingerprint
-    assert ALPHALOOP_FUNCTION_LIB_V1.fingerprint != previous.fingerprint
-    assert applied.profiled_expression == ("TS_SKEW_BIASED($close, 20) + TS_KURT($close, 20)")
-    assert applied.applied_mappings == ("TS_SKEW/2->TS_SKEW_BIASED",)
-
-
-def test_alphaloop_kurt_v1_revision_remains_resolvable_by_declaration() -> None:
-    previous = SourceProfileDeclaration(
-        name="alphaloop_function_lib_v1",
-        version="1",
-        fingerprint="704cbf2f42ca77fcf90bcf87ce8425311c57c76f48b40a94d8b23500257d3c37",
-    )
-    applied = apply_source_profile("TS_KURT($close, 20) + RSI($close, 14)", source_profile=previous)
-
-    assert resolve_source_profile(previous).fingerprint == previous.fingerprint
-    assert ALPHALOOP_FUNCTION_LIB_V1.fingerprint != previous.fingerprint
-    assert applied.profiled_expression == ("TS_KURT_BIASED($close, 20) + RSI($close, 14)")
-    assert applied.applied_mappings == ("TS_KURT/2->TS_KURT_BIASED",)
-
-
-def test_alphaloop_rsi_v1_revision_remains_resolvable_by_declaration() -> None:
-    previous = SourceProfileDeclaration(
-        name="alphaloop_function_lib_v1",
-        version="1",
-        fingerprint="6ee82ad48dac442d907aa8dc72db43a5fb95e319d5a3e061c35a91c60b319b5c",
-    )
-    applied = apply_source_profile("PERCENTILE($return, 0.95)", source_profile=previous)
-
-    assert resolve_source_profile(previous).fingerprint == previous.fingerprint
-    assert ALPHALOOP_FUNCTION_LIB_V1.fingerprint != previous.fingerprint
-    assert applied.profiled_expression == "PERCENTILE($return, 0.95)"
-    assert not applied.applied_mappings
-
-
-def test_alphaloop_pre_kurt_latest_revision_remains_resolvable_by_declaration() -> None:
-    previous = SourceProfileDeclaration(
-        name="alphaloop_function_lib_v1",
-        version="1",
-        fingerprint="3389d00a4d5b119f566993fd6753b3034ee784d447be1fd67dbed701c693f1e9",
-    )
-    applied = apply_source_profile("KURT($return) + SMA($close, 14, 1)", source_profile=previous)
-
-    assert resolve_source_profile(previous).fingerprint == previous.fingerprint
-    assert ALPHALOOP_FUNCTION_LIB_V1.fingerprint != previous.fingerprint
-    assert applied.profiled_expression == "KURT($return) + SMA_EWM_ADJUSTED($close, 14, 1)"
-    assert applied.applied_mappings == ("SMA/3->SMA_EWM_ADJUSTED",)
-
-
 def test_source_profile_does_not_rewrite_fields_or_wrong_arity_calls() -> None:
     applied = apply_source_profile(
         "$WMA + WMA($close, 5, 0.9) + TS_PCTCHANGE($close)",
-        source_profile="alphaloop_function_lib_v1",
+        source_profile=LEGACY_PROFILE,
     )
 
     assert applied.profiled_expression == "$WMA + WMA($close, 5, 0.9) + TS_PCTCHANGE($close)"
@@ -248,7 +128,7 @@ def test_execution_plan_applies_profile_after_normalizing_source_operator_aliase
     expected: str,
     mapping_id: str,
 ) -> None:
-    plan = build_execution_plan(expression, source_profile="alphaloop_function_lib_v1")
+    plan = build_execution_plan(expression, source_profile=LEGACY_PROFILE)
 
     assert plan.normalized_expression == expected
     assert plan.source_profile_mappings == (mapping_id,)
@@ -257,17 +137,17 @@ def test_execution_plan_applies_profile_after_normalizing_source_operator_aliase
 def test_execution_plan_records_source_profile_and_mappings() -> None:
     plan = build_execution_plan(
         "RANK(WMA(LOG($close), 5))",
-        source_profile="alphaloop_function_lib_v1",
+        source_profile=LEGACY_PROFILE,
     )
 
     assert plan.raw_expression == "RANK(WMA(LOG($close), 5))"
     assert plan.normalized_expression == "RANK(WMA_EXP_DECAY_0P9(LOG1P($close), 5))"
-    assert plan.source_profile == "alphaloop_function_lib_v1"
+    assert plan.source_profile == "legacy_function_lib_v1"
     assert plan.source_profile_version == "1"
-    assert plan.source_profile_fingerprint == ALPHALOOP_FUNCTION_LIB_V1.fingerprint
+    assert plan.source_profile_fingerprint == LEGACY_PROFILE.fingerprint
     assert plan.source_profile_mappings == ("LOG/1->LOG1P", "WMA/2->WMA_EXP_DECAY_0P9")
     assert plan.plan_version == "execution_plan_v7"
-    assert plan.to_dict()["source_profile_fingerprint"] == ALPHALOOP_FUNCTION_LIB_V1.fingerprint
+    assert plan.to_dict()["source_profile_fingerprint"] == LEGACY_PROFILE.fingerprint
     assert plan.to_dict()["source_profile_mappings"] == [
         "LOG/1->LOG1P",
         "WMA/2->WMA_EXP_DECAY_0P9",
@@ -275,9 +155,7 @@ def test_execution_plan_records_source_profile_and_mappings() -> None:
 
 
 def test_operator_plan_analyzes_profiled_operators() -> None:
-    plan = build_operator_plan(
-        "TS_PCTCHANGE($close, 5)", source_profile="alphaloop_function_lib_v1"
-    )
+    plan = build_operator_plan("TS_PCTCHANGE($close, 5)", source_profile=LEGACY_PROFILE)
 
     assert plan.operators == ["TS_PCTCHANGE_ZERO_FILL"]
     assert plan.execution_status == "hybrid"
@@ -285,7 +163,7 @@ def test_operator_plan_analyzes_profiled_operators() -> None:
 
 
 def test_translation_consumes_the_profiled_expression_once() -> None:
-    translated = translate_expression("LOG($close)", source_profile="alphaloop_function_lib_v1")
+    translated = translate_expression("LOG($close)", source_profile=LEGACY_PROFILE)
 
     assert translated.execution_plan.normalized_expression == "LOG1P($close)"
     assert translated.qlib_expression == "Log(($close) + 1)"
@@ -331,13 +209,7 @@ def test_builtin_profile_latest_revisions_are_additive_supersets() -> None:
             assert set(revision.call_mappings).issubset(latest.call_mappings)
 
 
-def test_profile_latest_revision_preserves_persisted_history(monkeypatch) -> None:
-    import factor_kernel.factors.expr.source_profiles as profiles
-
-    monkeypatch.setattr(profiles, "SOURCE_PROFILES", profiles.SOURCE_PROFILES.copy())
-    monkeypatch.setattr(
-        profiles, "_SOURCE_PROFILE_REVISIONS", profiles._SOURCE_PROFILE_REVISIONS.copy()
-    )
+def test_profile_latest_revision_preserves_persisted_history(profiles) -> None:
     initial = SourceProfile(
         name="revisioned_library_v1",
         version="1",
@@ -371,13 +243,57 @@ def test_profile_latest_revision_preserves_persisted_history(monkeypatch) -> Non
     )
 
 
-def test_profile_revision_requires_explicit_latest_replacement(monkeypatch) -> None:
-    import factor_kernel.factors.expr.source_profiles as profiles
+def test_persisted_declaration_resolves_its_own_revision_among_several(profiles) -> None:
+    """A serialized declaration picks its revision by fingerprint, not by name.
 
-    monkeypatch.setattr(profiles, "SOURCE_PROFILES", profiles.SOURCE_PROFILES.copy())
-    monkeypatch.setattr(
-        profiles, "_SOURCE_PROFILE_REVISIONS", profiles._SOURCE_PROFILE_REVISIONS.copy()
+    Three additive revisions of one name: the name resolves to the latest,
+    while the middle revision's persisted declaration, read back from factor
+    metadata or a bundle manifest, resolves to the middle one and rewrites only
+    what that revision mapped.
+    """
+    first = SourceProfile(
+        "multi_revision_v1", "1", (SourceProfileCallMapping("LEGACY_LOG", 1, "LOG1P"),)
     )
+    middle = SourceProfile(
+        first.name,
+        first.version,
+        (*first.call_mappings, SourceProfileCallMapping("LEGACY_SQRT", 1, "SQRT")),
+    )
+    latest = SourceProfile(
+        first.name,
+        first.version,
+        (*middle.call_mappings, SourceProfileCallMapping("LEGACY_EXP", 1, "EXP")),
+    )
+    profiles.register_source_profile(first)
+    profiles.register_source_profile(middle, replace=True)
+    profiles.register_source_profile(latest, replace=True)
+    persisted = json.loads(json.dumps(middle.declaration().to_dict()))
+
+    spec = FactorSpec(
+        factor_id="demo",
+        factor_name="demo",
+        expression="LEGACY_SQRT($close) + LEGACY_EXP($close)",
+        metadata={"source_profile": persisted},
+    )
+    context = resolve_factor_spec_execution_context(spec)
+    bundle_profile = resolve_bundle_source_profile(
+        {"expression_language": "canonical", "source_profile": persisted}
+    )
+
+    assert len({first.fingerprint, middle.fingerprint, latest.fingerprint}) == 3
+    assert resolve_source_profile(first.name) == latest
+    assert context.source_profile == middle
+    assert bundle_profile == middle
+    assert resolve_source_profile(first.declaration()) == first
+    assert (
+        apply_source_profile(
+            "LEGACY_SQRT($close) + LEGACY_EXP($close)", source_profile=context.source_profile
+        ).profiled_expression
+        == "SQRT($close) + LEGACY_EXP($close)"
+    )
+
+
+def test_profile_revision_requires_explicit_latest_replacement(profiles) -> None:
     initial = SourceProfile("explicit_revision_v1", "1", ())
     extended = SourceProfile(
         initial.name,
@@ -390,13 +306,7 @@ def test_profile_revision_requires_explicit_latest_replacement(monkeypatch) -> N
         profiles.register_source_profile(extended)
 
 
-def test_profile_latest_revision_cannot_roll_back_to_registered_history(monkeypatch) -> None:
-    import factor_kernel.factors.expr.source_profiles as profiles
-
-    monkeypatch.setattr(profiles, "SOURCE_PROFILES", profiles.SOURCE_PROFILES.copy())
-    monkeypatch.setattr(
-        profiles, "_SOURCE_PROFILE_REVISIONS", profiles._SOURCE_PROFILE_REVISIONS.copy()
-    )
+def test_profile_latest_revision_cannot_roll_back_to_registered_history(profiles) -> None:
     initial = SourceProfile("no_rollback_v1", "1", ())
     extended = SourceProfile(
         initial.name,
@@ -410,13 +320,7 @@ def test_profile_latest_revision_cannot_roll_back_to_registered_history(monkeypa
         profiles.register_source_profile(initial, replace=True)
 
 
-def test_same_version_revision_must_be_additive(monkeypatch) -> None:
-    import factor_kernel.factors.expr.source_profiles as profiles
-
-    monkeypatch.setattr(profiles, "SOURCE_PROFILES", profiles.SOURCE_PROFILES.copy())
-    monkeypatch.setattr(
-        profiles, "_SOURCE_PROFILE_REVISIONS", profiles._SOURCE_PROFILE_REVISIONS.copy()
-    )
+def test_same_version_revision_must_be_additive(profiles) -> None:
     initial = SourceProfile(
         "additive_only_v1",
         "1",
@@ -433,13 +337,7 @@ def test_same_version_revision_must_be_additive(monkeypatch) -> None:
         profiles.register_source_profile(incompatible, replace=True)
 
 
-def test_unknown_profile_revision_fingerprint_still_fails_closed(monkeypatch) -> None:
-    import factor_kernel.factors.expr.source_profiles as profiles
-
-    monkeypatch.setattr(profiles, "SOURCE_PROFILES", profiles.SOURCE_PROFILES.copy())
-    monkeypatch.setattr(
-        profiles, "_SOURCE_PROFILE_REVISIONS", profiles._SOURCE_PROFILE_REVISIONS.copy()
-    )
+def test_unknown_profile_revision_fingerprint_still_fails_closed(profiles) -> None:
     profile = SourceProfile("closed_revision_v1", "1", ())
     profiles.register_source_profile(profile)
     declaration = profile.declaration().to_dict()
@@ -450,7 +348,7 @@ def test_unknown_profile_revision_fingerprint_still_fails_closed(monkeypatch) ->
 
 
 def test_factor_spec_accepts_a_verified_serialized_source_profile_declaration() -> None:
-    declaration = source_profile_declaration("alphaloop_function_lib_v1").to_dict()
+    declaration = source_profile_declaration(GTJA191_NAME).to_dict()
     spec = FactorSpec(
         factor_id="demo",
         factor_name="demo",
@@ -461,11 +359,11 @@ def test_factor_spec_accepts_a_verified_serialized_source_profile_declaration() 
     context = resolve_factor_spec_execution_context(spec)
 
     assert context.expression_language == "canonical"
-    assert context.source_profile == ALPHALOOP_FUNCTION_LIB_V1
+    assert context.source_profile == GTJA191_DOLPHINDB_V1
 
 
 def test_factor_spec_rejects_a_stale_source_profile_fingerprint() -> None:
-    declaration = source_profile_declaration("alphaloop_function_lib_v1").to_dict()
+    declaration = source_profile_declaration(GTJA191_NAME).to_dict()
     declaration["fingerprint"] = "0" * 64
     spec = FactorSpec(
         factor_id="demo",
@@ -485,7 +383,7 @@ def test_factor_spec_rejects_source_profile_on_qlib_passthrough_expression() -> 
         expression="STD($close)",
         metadata={
             "expression_language": "qlib",
-            "source_profile": source_profile_declaration("alphaloop_function_lib_v1").to_dict(),
+            "source_profile": source_profile_declaration(GTJA191_NAME).to_dict(),
         },
     )
 
@@ -503,32 +401,32 @@ def test_factor_spec_accepts_canonical_language_aliases_with_source_profile(
         expression="LOG($close)",
         metadata={
             "expression_language": expression_language,
-            "source_profile": source_profile_declaration("alphaloop_function_lib_v1").to_dict(),
+            "source_profile": source_profile_declaration(GTJA191_NAME).to_dict(),
         },
     )
 
     context = resolve_factor_spec_execution_context(spec)
 
     assert context.expression_language == "canonical"
-    assert context.source_profile == ALPHALOOP_FUNCTION_LIB_V1
+    assert context.source_profile == GTJA191_DOLPHINDB_V1
 
 
 @pytest.mark.parametrize("expression_language", ["canonical", "alphaloop", "alphaend_formula/v1"])
 def test_bundle_profile_declaration_is_verified_for_canonical_language_aliases(
     expression_language: str,
 ) -> None:
-    declaration = source_profile_declaration("alphaloop_function_lib_v1").to_dict()
+    declaration = source_profile_declaration(GTJA191_NAME).to_dict()
 
     assert (
         resolve_bundle_source_profile(
             {"expression_language": expression_language, "source_profile": declaration}
         )
-        == ALPHALOOP_FUNCTION_LIB_V1
+        == GTJA191_DOLPHINDB_V1
     )
 
 
 def test_bundle_profile_declaration_rejects_noncanonical_language() -> None:
-    declaration = source_profile_declaration("alphaloop_function_lib_v1").to_dict()
+    declaration = source_profile_declaration(GTJA191_NAME).to_dict()
 
     with pytest.raises(ValueError, match="source profiles require canonical"):
         resolve_bundle_source_profile(
@@ -560,16 +458,16 @@ def test_cache_manifest_records_selected_source_profile(tmp_path, monkeypatch) -
     evaluate_factor_expression(
         "$close",
         run_spec,
-        source_profile="alphaloop_function_lib_v1",
+        source_profile=GTJA191_NAME,
         cache_dir=tmp_path,
     )
 
     manifest = json.loads(next(tmp_path.glob("*.json")).read_text(encoding="utf-8"))
     assert manifest["source_profiles"] == [
         {
-            "name": "alphaloop_function_lib_v1",
+            "name": GTJA191_NAME,
             "version": "1",
-            "fingerprint": ALPHALOOP_FUNCTION_LIB_V1.fingerprint,
+            "fingerprint": GTJA191_DOLPHINDB_V1.fingerprint,
         }
     ]
 
@@ -728,7 +626,7 @@ def test_unwritable_or_damaged_manifest_never_fails_a_cache_hit(
             cached = evaluate_factor_expression(
                 "$close",
                 run_spec,
-                source_profile="alphaloop_function_lib_v1",
+                source_profile=GTJA191_NAME,
                 cache_dir=tmp_path,
             )
     finally:
@@ -756,12 +654,12 @@ def test_read_only_manifest_file_is_still_updated_through_the_atomic_rename(
     evaluate_factor_expression(
         "$close",
         run_spec,
-        source_profile="alphaloop_function_lib_v1",
+        source_profile=GTJA191_NAME,
         cache_dir=tmp_path,
     )
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert [entry["name"] for entry in manifest["source_profiles"]] == ["alphaloop_function_lib_v1"]
+    assert [entry["name"] for entry in manifest["source_profiles"]] == [GTJA191_NAME]
 
 
 def test_incomplete_provenance_argument_still_raises(tmp_path) -> None:
@@ -771,7 +669,7 @@ def test_incomplete_provenance_argument_still_raises(tmp_path) -> None:
     with pytest.raises(ValueError, match="must be complete"):
         evaluator._append_cache_source_profile(
             tmp_path / "missing.parquet",
-            source_profile="alphaloop_function_lib_v1",
+            source_profile=GTJA191_NAME,
             source_profile_version=None,
             source_profile_fingerprint=None,
         )
@@ -795,38 +693,12 @@ def test_cache_manifest_is_never_observed_half_written(tmp_path, monkeypatch) ->
         evaluate_factor_expression(
             "$close",
             run_spec,
-            source_profile="alphaloop_function_lib_v1",
+            source_profile=GTJA191_NAME,
             cache_dir=tmp_path,
         )
 
     assert json.loads(manifest_path.read_text(encoding="utf-8")) == before
     assert list(tmp_path.glob("*.tmp")) == []
-
-
-def test_alphaloop_latest_v1_revision_maps_three_argument_sma_to_adjusted_variant() -> None:
-    applied = apply_source_profile(
-        "SMA($close, 6, 2)",
-        source_profile="alphaloop_function_lib_v1",
-    )
-    plan = build_execution_plan("SMA($close, 6, 2)", source_profile="alphaloop_function_lib_v1")
-
-    assert applied.profiled_expression == "SMA_EWM_ADJUSTED($close, 6, 2)"
-    assert applied.applied_mappings == ("SMA/3->SMA_EWM_ADJUSTED",)
-    assert plan.normalized_expression == "SMA_EWM_ADJUSTED($close, 6, 2)"
-    assert plan.evaluation_status == "ready"
-
-
-def test_alphaloop_latest_v1_revision_maps_two_argument_sma_to_equal_weight_mean() -> None:
-    """The source two-argument overload is rolling(p).mean(), not smoothing."""
-    applied = apply_source_profile(
-        "SMA($close, 20)",
-        source_profile="alphaloop_function_lib_v1",
-    )
-    plan = build_execution_plan("SMA($close, 20)", source_profile="alphaloop_function_lib_v1")
-
-    assert applied.profiled_expression == "TS_MEAN($close, 20)"
-    assert applied.applied_mappings == ("SMA/2->TS_MEAN",)
-    assert plan.evaluation_status == "ready"
 
 
 def test_canonical_sma_is_untouched_without_an_explicit_source_profile() -> None:
