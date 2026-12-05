@@ -1236,6 +1236,8 @@ def _bind_node_definedness(
     rule = definedness_rule(handler_key, node.missing_semantics)
     if rule == "passthrough":
         return result
+    if rule == "select":
+        return _bind_select_definedness(node, consumed, result, ctx)
     inputs = [consumed[id(child)] for child in node.children if id(child) in consumed]
     domain = result.domain
     membership = ctx.universe_membership if rule == "cross_sectional" else None
@@ -1266,6 +1268,64 @@ def _bind_node_definedness(
     values = result.values.copy()
     values[~defined] = np.nan
     return PanelValue(domain, values, ctx.definedness_masks.intern(defined))
+
+
+def _bind_select_definedness(
+    node: ExecutionPlanNode,
+    consumed: dict[int, PanelValue],
+    result: PanelValue,
+    ctx: _EvalContext,
+) -> PanelValue:
+    """``IF(c, t, f)``: defined where ``c`` is and the branch it selects is.
+
+    A true condition requires only ``t`` and a false one only ``f``.  A defined
+    NaN condition selects ``f`` under ``two_valued_false``; under ``propagate``
+    the output is a defined NaN that requires neither branch.  A scalar branch
+    is defined everywhere.
+    """
+    condition = consumed[id(node.children[0])]
+    true_value = consumed.get(id(node.children[1]))
+    false_value = consumed.get(id(node.children[2]))
+    domain = result.domain
+    branches = [value for value in (true_value, false_value) if value is not None]
+    if result.defined_mask is None and all(
+        value.domain is domain and value.defined_mask is None for value in (condition, *branches)
+    ):
+        return result
+    condition_defined = _defined_on_domain(condition, domain)
+    raw = _values_on_domain(condition, domain)
+    known = condition_defined & ~np.isnan(raw)
+    selects_true = known & (raw != 0.0)
+    selects_false = known & (raw == 0.0)
+    missing = condition_defined & np.isnan(raw)
+    if ctx.run_spec.evaluation_policy.condition_missing == "two_valued_false":
+        selects_false |= missing
+        missing = np.zeros_like(missing)
+    true_defined = _defined_on_domain(true_value, domain) if true_value is not None else True
+    false_defined = _defined_on_domain(false_value, domain) if false_value is not None else True
+    defined = (selects_true & true_defined) | (selects_false & false_defined) | missing
+    defined &= domain.observation_mask
+    if np.array_equal(defined, domain.observation_mask):
+        return result if result.defined_mask is None else PanelValue(domain, result.values)
+    values = result.values.copy()
+    values[~defined] = np.nan
+    return PanelValue(domain, values, ctx.definedness_masks.intern(defined))
+
+
+def _values_on_domain(value: PanelValue, domain: PanelDomain) -> np.ndarray:
+    """``value``'s values at every key of ``domain``; absent keys hold NaN."""
+    if value.domain is domain:
+        return value.values
+    out = np.full(domain.shape, np.nan)
+    rows = value.domain.instruments.get_indexer(domain.instruments)
+    columns = value.domain.dates.get_indexer(domain.dates)
+    keep_rows = np.flatnonzero(rows >= 0)
+    keep_columns = np.flatnonzero(columns >= 0)
+    if keep_rows.size and keep_columns.size:
+        out[np.ix_(keep_rows, keep_columns)] = value.values[
+            np.ix_(rows[keep_rows], columns[keep_columns])
+        ]
+    return out
 
 
 def _defined_on_domain(value: PanelValue, domain: PanelDomain) -> np.ndarray:

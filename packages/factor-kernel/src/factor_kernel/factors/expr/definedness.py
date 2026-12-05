@@ -38,6 +38,7 @@ from ..specs import RecursiveMissingSemantics, RollingDropMissingSemantics
 DefinednessRule = Literal[
     "passthrough",
     "elementwise",
+    "select",
     "cross_sectional",
     "lag",
     "lag_and_current",
@@ -52,7 +53,6 @@ _ELEMENTWISE_HANDLERS = frozenset(
         "binary",
         "comparison",
         "logical",
-        "ternary",
         "unary",
         "elementwise_unary",
         "elementwise_binary",
@@ -82,7 +82,8 @@ class DefinednessRuleError(RuntimeError):
 def definedness_rule(handler_key: str, missing_semantics: object) -> DefinednessRule:
     """Resolve the one definedness rule of an executable primitive.
 
-    Elementwise and cross-sectional handlers are identified by their handler.
+    Elementwise, select (``IF``) and cross-sectional handlers are identified by
+    their handler.
     Every other local handler is a time-series primitive, and its rule follows
     from the missing semantics the plan already resolved for it:
 
@@ -95,6 +96,10 @@ def definedness_rule(handler_key: str, missing_semantics: object) -> Definedness
         return "passthrough"
     if handler_key in _ELEMENTWISE_HANDLERS:
         return "elementwise"
+    if handler_key == "ternary":
+        # ``IF`` reads one branch per key: only the branch the condition
+        # selects must be defined there.
+        return "select"
     if handler_key in _CROSS_SECTIONAL_HANDLERS:
         return "cross_sectional"
     lag_rule = _LAG_HANDLERS.get(handler_key)

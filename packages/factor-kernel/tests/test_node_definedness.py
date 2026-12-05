@@ -253,7 +253,7 @@ def test_every_panel_primitive_resolves_one_definedness_rule() -> None:
     assert resolved[("pandas_rolling", "EMA")] == "cumulative_any"
     assert resolved[("wilder_rma", "RMA")] == "current"
     assert resolved[("cross_sectional", "RANK")] == "cross_sectional"
-    assert resolved[("ternary", "IF")] == "elementwise"
+    assert resolved[("ternary", "IF")] == "select"
 
 
 def test_an_unknown_time_series_contract_has_no_rule() -> None:
@@ -473,3 +473,133 @@ def test_outer_union_no_longer_reads_a_missing_side_as_defined(backend: str) -> 
 
     inner = run("$close * 1000 < $volume", panel_alignment="inner_intersection")
     assert not any(key in inner.index for key in gap)
+
+
+# --- IF reads only the branch its condition selects ----------------------------------
+
+_GAP = [(DATES[3], "B"), (DATES[4], "B")]
+
+
+def _branch_evaluator():
+    """``$volume`` lacks the gap keys; ``$flag`` is observed there but NaN."""
+    volume = _split_domain_evaluator(_GAP)
+    flag = _long(pd.DataFrame(1.0, index=DATES, columns=INSTRUMENTS), "value")
+    flag.loc[
+        [(d, n) in set(_GAP) for d, n in zip(flag.datetime, flag.instrument, strict=True)],
+        "value",
+    ] = np.nan
+
+    def evaluate(expression: str, run_spec: FactorRunSpec) -> pd.DataFrame:
+        if expression.strip() == "$flag":
+            return flag.reset_index(drop=True)
+        return volume(expression, run_spec)
+
+    return evaluate
+
+
+def _root_value(
+    expression: str, backend: str, condition_missing: str, monkeypatch: pytest.MonkeyPatch
+) -> tuple[pd.Series, pd.Series]:
+    """The root's values and definedness at the gap keys."""
+    from factor_kernel.factors.expr import evaluator as evaluator_module
+
+    captured: list[PanelValue] = []
+    restrict = evaluator_module._restrict_root_to_universe
+
+    def capture(value: PanelValue, ctx) -> PanelValue:
+        captured.append(value)
+        return restrict(value, ctx)
+
+    monkeypatch.setattr(evaluator_module, "_restrict_root_to_universe", capture)
+    run_spec = _run_spec(
+        backend, evaluation_policy=FactorEvaluationPolicy(condition_missing=condition_missing)
+    )
+    evaluate_factor_expression(expression, run_spec, qlib_evaluator=_branch_evaluator())
+    (value,) = captured
+    domain = value.domain
+    index = pd.MultiIndex.from_tuples(_GAP)
+    rows = domain.instruments.get_indexer([name for _, name in _GAP])
+    columns = domain.dates.get_indexer([date for date, _ in _GAP])
+    return (
+        pd.Series(value.values[rows, columns], index=index),
+        pd.Series(value.defined[rows, columns], index=index),
+    )
+
+
+_CLOSE_AT_GAP = [CLOSE.at[date, name] for date, name in _GAP]
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("condition_missing", ["two_valued_false", "propagate"])
+@pytest.mark.parametrize(
+    ("expression", "defined", "close"),
+    [
+        # A known condition requires only the branch it selects.
+        ("IF($close < 0, $volume, $close)", True, True),
+        ("IF($close > 0, $volume, $close)", False, False),
+        ("IF($close > 0, $close, $volume)", True, True),
+        ("IF($close < 0, $close, $volume)", False, False),
+        # An undefined condition leaves the output undefined.
+        ("IF($volume > 0, $close, $close)", False, False),
+    ],
+)
+def test_if_requires_only_the_selected_branch(
+    expression: str,
+    defined: bool,
+    close: bool,
+    backend: str,
+    condition_missing: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    values, definedness = _root_value(expression, backend, condition_missing, monkeypatch)
+    assert definedness.tolist() == [defined] * len(_GAP)
+    if close:
+        assert values.tolist() == _CLOSE_AT_GAP
+    else:
+        assert values.isna().all()
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize(
+    ("expression", "condition_missing", "defined", "close"),
+    [
+        # ``two_valued_false`` reads a defined NaN condition as false.
+        ("IF($flag, $volume, $close)", "two_valued_false", True, True),
+        ("IF($flag, $close, $volume)", "two_valued_false", False, False),
+        # ``propagate`` yields a defined NaN that requires neither branch.
+        ("IF($flag, $volume, $close)", "propagate", True, False),
+        ("IF($flag, $close, $volume)", "propagate", True, False),
+    ],
+)
+def test_if_on_a_missing_condition_follows_condition_missing(
+    expression: str,
+    condition_missing: str,
+    defined: bool,
+    close: bool,
+    backend: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    values, definedness = _root_value(expression, backend, condition_missing, monkeypatch)
+    assert definedness.tolist() == [defined] * len(_GAP)
+    if close:
+        assert values.tolist() == _CLOSE_AT_GAP
+    else:
+        assert values.isna().all()
+
+
+def test_membership_fingerprint_follows_dates_instruments_and_mask() -> None:
+    dates = DATES[:3]
+    base = UniverseMembership(dates, ["A", "B"], [[True, False, True], [True, True, False]])
+    same = UniverseMembership(
+        list(dates), pd.Index(["A", "B"]), np.array([[1, 0, 1], [1, 1, 0]], dtype=bool)
+    )
+    assert same.fingerprint == base.fingerprint
+    changed = [
+        UniverseMembership(DATES[1:4], ["A", "B"], base.mask),
+        UniverseMembership(dates, ["A", "C"], base.mask),
+        UniverseMembership(dates, ["A", "B"], [[True, False, True], [True, True, True]]),
+        # Same mask bits, another shape: the axes keep the identities apart.
+        UniverseMembership(dates[:2], ["A", "B", "C"], [[True, False], [True, True], [True, True]]),
+    ]
+    fingerprints = {base.fingerprint, *(item.fingerprint for item in changed)}
+    assert len(fingerprints) == 1 + len(changed)
