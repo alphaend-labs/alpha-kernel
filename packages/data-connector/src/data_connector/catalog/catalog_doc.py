@@ -1,45 +1,156 @@
-"""Render the dataset catalog as readable Markdown.
+"""Render the dataset catalog as readable Markdown, in English or Simplified Chinese.
 
 The YAML is the source of truth; this renderer exists so reviewers can read the
-contract without parsing YAML, and the generated file is drift-tested so the
-readable copy can never disagree with it.
+contract without parsing YAML, and the generated files are drift-tested so the
+readable copies can never disagree with it.
+
+The Chinese rendering translates the prose (titles, descriptions, coverage
+notes, column descriptions) and the surrounding labels, taking the prose from
+``catalog_doc_zh``. Every value that code reads (dataset and column names,
+dtypes, time semantics, materialization, connectors, statuses) stays as
+written, so both files carry the same identifiers.
 """
 
 from __future__ import annotations
 
 from . import DatasetCatalog, load_catalog
+from .catalog_doc_zh import DATASET_TEXT_ZH, DatasetTextZh
+
+LANGUAGES = ("en", "zh-CN")
 
 _STATUS_MARK = {"available": "✅", "planned": "🕒"}
 
+_SOURCE_PATH = "packages/data-connector/src/data_connector/catalog/datasets.yaml"
 
-def render_dataset_catalog_markdown(catalog: DatasetCatalog | None = None) -> str:
+_SWITCH_LINES = {
+    "en": "English | [简体中文](dataset_catalog.zh-CN.md)",
+    "zh-CN": "[English](dataset_catalog.md) | 简体中文",
+}
+
+_LABELS: dict[str, dict[str, str]] = {
+    "en": {
+        "title": "# Canonical dataset catalog",
+        "version": "Catalog version `{version}`. Source of truth: `{source}`.",
+        "conventions": "## Conventions",
+        "conventions_intro": "These hold for every dataset below, so no dataset repeats them.",
+        "conventions_header": "| Convention | Value |",
+        "index": "Index",
+        "symbol_format": "Symbol format",
+        "timezone": "Timezone",
+        "timezone_value": "`{timezone}`, stored `{storage}`",
+        "datasets": "## Datasets",
+        "datasets_header": "| Dataset | Time semantics | PIT | Materialization | Sources | Status |",
+        "yes": "yes",
+        "no": "no",
+        "spec_id": "Spec id",
+        "produced_by": "Produced by",
+        "consumed_by": "Consumed by",
+        "row_key": "Row key",
+        "validity_bounds": "Validity bounds",
+        "inclusive_end": "(inclusive end)",
+        "exclusive_end": "(exclusive end)",
+        "sep": ": ",
+        "known_coverage": "Known coverage",
+        "coverage_from": "from `{start}`",
+        "not_ingested": "**not ingested yet**",
+        "columns_header": "| Column | Type | Nullable | Unit | Description |",
+        "sources_header": "| Source | Locator | Priority | Status |",
+    },
+    "zh-CN": {
+        "title": "# 规范数据集目录",
+        "version": "目录版本 `{version}`。唯一的事实来源：`{source}`。",
+        "conventions": "## 约定",
+        "conventions_intro": "下面每个数据集都遵守这些约定，各数据集不再重复。",
+        "conventions_header": "| 约定 | 取值 |",
+        "index": "索引",
+        "symbol_format": "代码格式",
+        "timezone": "时区",
+        "timezone_value": "`{timezone}`，存储为 `{storage}`",
+        "datasets": "## 数据集",
+        "datasets_header": "| 数据集 | 时间语义 | 时点（PIT） | 物化 | 来源 | 状态 |",
+        "yes": "是",
+        "no": "否",
+        "spec_id": "规格 id",
+        "produced_by": "生产方",
+        "consumed_by": "消费方",
+        "row_key": "行键",
+        "validity_bounds": "有效区间",
+        "inclusive_end": "（含结束日）",
+        "exclusive_end": "（不含结束日）",
+        "sep": "：",
+        "known_coverage": "已知覆盖",
+        "coverage_from": "从 `{start}` 起",
+        "not_ingested": "**尚未导入**",
+        "columns_header": "| 列 | 类型 | 可空 | 单位 | 说明 |",
+        "sources_header": "| 来源 | 位置 | 优先级 | 状态 |",
+    },
+}
+
+_INTRO = {
+    "en": [],
+    "zh-CN": [
+        "说明文字是英文版的翻译，含义以英文版为准，翻译放在 "
+        "`data_connector.catalog.catalog_doc_zh`。表格里代码会读取的值（数据集名、列名、类型、"
+        "时间语义、物化方式、连接器、状态）保持原样，和英文版完全一致，便于对照代码和 SPEC-0008：",
+        "",
+        "- 时间语义：`snapshot` 每个日期一行，按 `datetime` 取窗口；`interval` 每行一个有效区间，"
+        "按区间与窗口是否相交或按 `as_of` 取，只向后看、不回填；`event` 是比日更细的事件流。",
+        "- 物化：`required` 写进 `model-bench dataset materialize` 产出的冻结 parquet 库；"
+        "`direct_ok` 体量太大，直接读源。",
+        "- 状态：`available` 已接入；`planned` 已声明、尚未接入，读取时报告「未接入」而不是返回空表。",
+    ],
+}
+
+
+def render_dataset_catalog_markdown(
+    catalog: DatasetCatalog | None = None, language: str = "en"
+) -> str:
     """Render the whole catalog. Generated file — edit datasets.yaml instead."""
+    if language not in LANGUAGES:
+        raise ValueError(f"Unknown language {language!r}; expected one of {LANGUAGES}.")
     resolved = catalog if catalog is not None else load_catalog()
+    text = _chinese_text(resolved) if language == "zh-CN" else None
+    labels = _LABELS[language]
     conventions = resolved.conventions
 
+    sep = labels["sep"]
+
+    def yes_no(value: bool) -> str:
+        return labels["yes"] if value else labels["no"]
+
     lines: list[str] = [
-        "# Canonical dataset catalog",
+        _SWITCH_LINES[language],
+        "",
+        labels["title"],
         "",
         "<!-- Generated by scripts/build_dataset_catalog_doc.py. Do not edit by hand. -->",
         "",
-        f"Catalog version `{resolved.catalog_version}`. Source of truth: "
-        "`packages/data-connector/src/data_connector/catalog/datasets.yaml`.",
+        labels["version"].format(version=resolved.catalog_version, source=_SOURCE_PATH),
         "",
-        "## Conventions",
-        "",
-        "These hold for every dataset below, so no dataset repeats them.",
-        "",
-        "| Convention | Value |",
-        "|---|---|",
-        f"| Index | {', '.join(f'`{item}`' for item in conventions.index)} |",
-        f"| Symbol format | `{conventions.symbol_format}` (SH600000 / SZ000001) |",
-        f"| Timezone | `{conventions.timezone}`, stored `{conventions.timezone_storage}` |",
-        "",
-        "## Datasets",
-        "",
-        "| Dataset | Time semantics | PIT | Materialization | Sources | Status |",
-        "|---|---|---|---|---|---|",
     ]
+    if _INTRO[language]:
+        lines.extend([*_INTRO[language], ""])
+    timezone = labels["timezone_value"].format(
+        timezone=conventions.timezone, storage=conventions.timezone_storage
+    )
+    lines.extend(
+        [
+            labels["conventions"],
+            "",
+            labels["conventions_intro"],
+            "",
+            labels["conventions_header"],
+            "|---|---|",
+            f"| {labels['index']} | {', '.join(f'`{item}`' for item in conventions.index)} |",
+            f"| {labels['symbol_format']} | `{conventions.symbol_format}` (SH600000 / SZ000001) |",
+            f"| {labels['timezone']} | {timezone} |",
+            "",
+            labels["datasets"],
+            "",
+            labels["datasets_header"],
+            "|---|---|---|---|---|---|",
+        ]
+    )
 
     for dataset in resolved.datasets:
         sources = ", ".join(f"`{item.connector}`" for item in dataset.sources)
@@ -47,46 +158,53 @@ def render_dataset_catalog_markdown(catalog: DatasetCatalog | None = None) -> st
         lines.append(
             f"| [`{dataset.spec_id}`](#{_anchor(dataset.name)}) "
             f"| {dataset.temporal_semantics} "
-            f"| {'yes' if dataset.point_in_time else 'no'} "
+            f"| {yes_no(dataset.point_in_time)} "
             f"| {dataset.materialization} "
             f"| {sources} "
             f"| {_STATUS_MARK[status]} {status} |"
         )
 
     for dataset in resolved.datasets:
-        lines.extend(["", f"### {dataset.name}", "", f"**{dataset.title}**", ""])
-        lines.append(dataset.description.strip())
+        zh = text[dataset.name] if text is not None else None
+        title = zh["title"] if zh else dataset.title
+        description = zh["description"] if zh else dataset.description.strip()
+        note = zh["coverage_note"] if zh else dataset.known_coverage.note.strip()
+        lines.extend(["", f"### {dataset.name}", "", f"**{title}**", "", description])
+        consumers = ", ".join(f"`{item}`" for item in dataset.consumers) or "—"
+        key = ", ".join(f"`{item}`" for item in dataset.key_columns)
         lines.extend(
             [
                 "",
-                f"- Spec id: `{dataset.spec_id}`",
-                f"- Produced by: `{dataset.producer}`",
-                f"- Consumed by: {', '.join(f'`{item}`' for item in dataset.consumers) or '—'}",
+                f"- {labels['spec_id']}{sep}`{dataset.spec_id}`",
+                f"- {labels['produced_by']}{sep}`{dataset.producer}`",
+                f"- {labels['consumed_by']}{sep}{consumers}",
+                f"- {labels['row_key']}{sep}{key}",
             ]
         )
-        lines.append(f"- Row key: {', '.join(f'`{item}`' for item in dataset.key_columns)}")
         if dataset.interval is not None:
-            bound = "inclusive" if dataset.interval.end_inclusive else "exclusive"
+            bound = labels["inclusive_end" if dataset.interval.end_inclusive else "exclusive_end"]
             lines.append(
-                f"- Validity bounds: `{dataset.interval.start_column}` → "
-                f"`{dataset.interval.end_column}` ({bound} end)"
+                f"- {labels['validity_bounds']}{sep}`{dataset.interval.start_column}` → "
+                f"`{dataset.interval.end_column}` {bound}"
             )
         coverage = dataset.known_coverage
-        lines.append(
-            f"- Known coverage: {f'from `{coverage.start}`' if coverage.start else '**not ingested yet**'}"
-            f" — {coverage.note.strip()}"
+        start = (
+            labels["coverage_from"].format(start=coverage.start)
+            if coverage.start
+            else labels["not_ingested"]
         )
+        lines.append(f"- {labels['known_coverage']}{sep}{start} — {note}")
 
-        lines.extend(
-            ["", "| Column | Type | Nullable | Unit | Description |", "|---|---|---|---|---|"]
-        )
+        lines.extend(["", labels["columns_header"], "|---|---|---|---|---|"])
         for column in dataset.columns:
+            column_text = zh["columns"][column.name] if zh else column.description.strip()
+            unit = f"`{column.unit}`" if column.unit else "—"
             lines.append(
-                f"| `{column.name}` | `{column.dtype}` | {'yes' if column.nullable else 'no'} "
-                f"| {f'`{column.unit}`' if column.unit else '—'} | {column.description.strip()} |"
+                f"| `{column.name}` | `{column.dtype}` | {yes_no(column.nullable)} "
+                f"| {unit} | {column_text} |"
             )
 
-        lines.extend(["", "| Source | Locator | Priority | Status |", "|---|---|---|---|"])
+        lines.extend(["", labels["sources_header"], "|---|---|---|---|"])
         for source in sorted(dataset.sources, key=lambda item: item.priority):
             lines.append(
                 f"| `{source.connector}` | {source.locator} | {source.priority} "
@@ -96,5 +214,27 @@ def render_dataset_catalog_markdown(catalog: DatasetCatalog | None = None) -> st
     return "\n".join(lines) + "\n"
 
 
+def _chinese_text(catalog: DatasetCatalog) -> dict[str, DatasetTextZh]:
+    """Return the Chinese text, refusing a dataset or column that has none."""
+    missing: list[str] = []
+    for dataset in catalog.datasets:
+        entry = DATASET_TEXT_ZH.get(dataset.name)
+        if entry is None:
+            missing.append(dataset.name)
+            continue
+        missing.extend(
+            f"{dataset.name}.{column.name}"
+            for column in dataset.columns
+            if column.name not in entry["columns"]
+        )
+    if missing:
+        raise ValueError(
+            f"No Chinese text in catalog_doc_zh.py for: {', '.join(missing)}. "
+            "Add it before rendering the zh-CN catalog."
+        )
+    return DATASET_TEXT_ZH
+
+
 def _anchor(name: str) -> str:
-    return name.replace("_", "-").lower()
+    """GitHub's heading anchor: lowercased, underscores kept (``### daily_bar`` → ``#daily_bar``)."""
+    return name.lower()

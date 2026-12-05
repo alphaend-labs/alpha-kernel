@@ -17,7 +17,7 @@
 2. **能和 Qlib 对账的回测，再加上账户需要的东西。** 同一份带版本的请求可以在两个后端上运行：Qlib 原生的日频回测，以及本地的 `portfolio_v1` 引擎。在一次固定配置的对账中（CSI300 日频、966 个交易日、Top50 Drop5、固定费用、开盘成交），选股截断处没有并列分数时，同一指标口径下的对应字段相差约 1e-15（[核对方式与适用范围](docs/decisions/0002-qlib-reconciliation-metrics.md)）。结果会标明这次请求能否与 Qlib 对账（`qlib_reconcilable`），并附带 Qlib 口径的指标。`portfolio_v1` 另外提供交易所级的 ST、停牌和涨跌停状态、可配置的交易延迟、周期调仓、平方根冲击模型，以及两种记账口径；口径属于 `contract_digest`，两种口径的结果会落进不同的对比组。见[持仓回测](docs/guides/portfolio_backtest_v1.zh-CN.md)和[因子表现 API](docs/guides/factor_performance_api_v1.zh-CN.md)。
 3. **前视偏差防护按 fail-closed 设计。** 开盘价涨跌停门控（`causal_open`）、拒绝未知交易状态的 `required` 参考模式，以及把每一项可得性声明分开记录的审计记录。开盘数据在开盘时是否已经可得，目前只做记录，还没有做到按时点验证。见[配置参考](docs/reference/portfolio_backtest_v1_config_reference.zh-CN.md)。
 4. **为机器写因子设计的内核。** 一份算子注册表（[103 个算子](docs/generated/operator_registry.zh-CN.md)），配一个能力查询，回答每个算子在哪个后端、什么条件下能执行；五个公开因子库统一到一种公式语言（990 条记录、958 条唯一公式），并能编译回 Qlib 表达式。下游代码只导入 [`factor_kernel.api` 门面](packages/factor-kernel/README.zh-CN.md)。
-5. **以数据集目录作为数据边界。** [8 个声明的数据集](docs/generated/dataset_catalog.md)，各自有带类型的列、行键和时间语义；每次读取都盖上来源记录，回测可以读冻结的、物化的 parquet 库。见 [data-connector](packages/data-connector/README.zh-CN.md)。
+5. **以数据集目录作为数据边界。** [8 个声明的数据集](docs/generated/dataset_catalog.zh-CN.md)，各自有带类型的列、行键和时间语义；每次读取都盖上来源记录，回测可以读冻结的、物化的 parquet 库。见 [data-connector](packages/data-connector/README.zh-CN.md)。
 6. **由 adapter 组装的模型评测台。** 模型族通过 adapter 接入，三个训练后端（PyTorch、表格 estimator、Kronos）写出同一种预测表，各个 stage 只通过盘上的产物通信。见[使用指南](docs/guides/usage.zh-CN.md)。
 
 ## 包
