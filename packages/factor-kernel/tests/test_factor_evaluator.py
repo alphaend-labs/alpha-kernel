@@ -6,6 +6,7 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
+from factor_kernel.data.qlib import QlibMarketUniverse
 from factor_kernel.factors import (
     FactorEvaluationPolicy,
     FactorRunSpec,
@@ -23,6 +24,26 @@ from factor_kernel.factors import (
 from factor_kernel.factors.expr import evaluator as evaluator_module
 from factor_kernel.factors.expr.capabilities import NUMERIC_BACKEND_CAPABILITIES
 from factor_kernel.factors.panel import PanelValue
+
+
+@pytest.fixture(autouse=True)
+def _fixed_instrument_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The provider fakes here serve a fixed instrument set with no membership spans.
+
+    Membership-aware provider behaviour is pinned in ``test_node_definedness.py``.
+    """
+
+    def universe(run_spec: FactorRunSpec, state=None):
+        empty = QlibMarketUniverse(
+            run_spec.market,
+            str(run_spec.start_time),
+            str(run_spec.end_time),
+            pd.DatetimeIndex([]),
+            {},
+        )
+        return empty, None
+
+    monkeypatch.setattr(evaluator_module, "_provider_universe", universe)
 
 
 def _run_spec() -> FactorRunSpec:

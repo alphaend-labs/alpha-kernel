@@ -16,8 +16,10 @@ This module owns three things:
 - the mask arithmetic on an instrument's own observation rows (the rolling
   clock) and the interning that lets nodes share equal masks.
 
-Membership is an internal input for now; ``universe_membership_scope`` is the
-entry point tests use.  It is not exported through ``factor_kernel.api``.
+The production Qlib provider sets the membership from the market's spans
+(SPEC-0005 2.0.0).  ``universe_membership_scope`` sets one for an injected
+evaluator, which has none otherwise; it is not exported through
+``factor_kernel.api``.
 """
 
 from __future__ import annotations
@@ -181,6 +183,26 @@ class UniverseMembership:
         rows = instruments.get_indexer(frame[instrument_col].astype(str).str.strip())
         columns = dates.get_indexer(pd.DatetimeIndex(pd.to_datetime(frame[date_col])))
         mask[rows, columns] = True
+        return cls(dates, instruments, mask)
+
+    @classmethod
+    def from_spans(
+        cls,
+        calendar: pd.DatetimeIndex,
+        spans: dict[str, tuple[tuple[pd.Timestamp, pd.Timestamp], ...]],
+    ) -> UniverseMembership:
+        """Build membership from inclusive ``(start, end)`` spans over a calendar.
+
+        Adjacent spans need no merging: membership is read per trading day.
+        """
+        dates = pd.DatetimeIndex(calendar)
+        instruments = pd.Index(sorted(spans))
+        mask = np.zeros((len(instruments), len(dates)), dtype=bool)
+        for row, instrument in enumerate(instruments):
+            for start, end in spans[instrument]:
+                first = dates.searchsorted(pd.Timestamp(start), side="left")
+                stop = dates.searchsorted(pd.Timestamp(end), side="right")
+                mask[row, first:stop] = True
         return cls(dates, instruments, mask)
 
     def on_domain(self, domain: PanelDomain) -> np.ndarray:

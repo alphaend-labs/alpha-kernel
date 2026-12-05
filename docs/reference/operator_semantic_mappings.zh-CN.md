@@ -23,6 +23,11 @@
    由 `scripts/build_semantic_golden.py` 生成）。对账证明「与来源一致」，golden 证明「自那以后没变」——
    对账跑不进 CI，两者互不替代。漏掉基线会让 `test_every_mapped_operator_has_a_baseline` 失败。
 
+**对账记录的历史口径。** 2026-12（SPEC-0005 2.0.0）之前，生产 provider 把 market 配置交给
+Qlib，每个标的的行被裁到成分区间内：本地时序节点在调入或重新调入成分的标的上从调入日重新累计。
+下表此前日期的对账都在这个口径下完成，原文保留；写明"在每只股票完整历史上计算"的记录不受影响。
+2.0.0 起 provider 读成员的完整历史，成分只约束横截面与输出键（见 SPEC-0005「节点定义域」）。
+
 建议的 source profile 命名格式为 `<producer>_<implementation>_v<major>`，例如
 `gtja191_dolphindb_v1`。映射器应按解析后的 call node 进行替换，而不是对原始字符串做
 全局正则替换，并在运行 manifest 中保存 profile 和映射版本。

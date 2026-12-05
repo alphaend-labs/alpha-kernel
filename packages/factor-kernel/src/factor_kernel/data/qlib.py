@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
@@ -54,6 +56,63 @@ def init_qlib(
     )
 
 
+@dataclass(frozen=True)
+class QlibMarketUniverse:
+    """A market's members over one time range, as the provider declares them.
+
+    ``spans`` holds each instrument's membership spans clipped to the range;
+    ``calendar`` is the provider's trading calendar over the same range.
+    ``instruments`` lists every instrument that was a member at any time in the
+    range, which is the set whose full histories an evaluation reads.
+    """
+
+    market: str
+    start_time: str
+    end_time: str
+    calendar: pd.DatetimeIndex
+    spans: dict[str, tuple[tuple[pd.Timestamp, pd.Timestamp], ...]]
+
+    @property
+    def instruments(self) -> tuple[str, ...]:
+        return tuple(sorted(self.spans))
+
+
+def load_qlib_universe(
+    *,
+    provider_uri: str,
+    region: str,
+    market: str,
+    start_time: str,
+    end_time: str,
+    freq: str,
+) -> QlibMarketUniverse:
+    """Resolve the market's membership spans and trading calendar over a range."""
+    init_qlib(provider_uri=provider_uri, region=region)
+    from qlib.data import D
+
+    raw_spans = D.list_instruments(
+        _market_config(D, market),
+        start_time=start_time,
+        end_time=end_time,
+        freq=freq,
+        as_list=False,
+    )
+    spans = {
+        str(instrument): tuple(
+            (pd.Timestamp(start), pd.Timestamp(end)) for start, end in instrument_spans
+        )
+        for instrument, instrument_spans in raw_spans.items()
+        if instrument_spans
+    }
+    if not spans:
+        raise ValueError(f"Qlib market {market!r} has no members in {start_time}..{end_time}.")
+    calendar = pd.DatetimeIndex(
+        pd.to_datetime(D.calendar(start_time=start_time, end_time=end_time, freq=freq)),
+        name="datetime",
+    )
+    return QlibMarketUniverse(market, str(start_time), str(end_time), calendar, spans)
+
+
 def load_qlib_features(
     *,
     provider_uri: str,
@@ -63,8 +122,15 @@ def load_qlib_features(
     start_time: str,
     end_time: str,
     freq: str,
+    instruments: Sequence[str] | None = None,
 ) -> pd.DataFrame:
-    """Load one or more Qlib expressions into a normalized wide frame."""
+    """Load one or more Qlib expressions into a normalized wide frame.
+
+    With ``instruments`` the provider reads exactly those instruments over the
+    whole range; Qlib then returns each one's full history.  Without it the
+    market config is passed, and Qlib crops every instrument to its membership
+    spans.
+    """
 
     requested_fields = [str(field).strip() for field in fields]
     if not requested_fields or any(not field for field in requested_fields):
@@ -73,13 +139,10 @@ def load_qlib_features(
     init_qlib(provider_uri=provider_uri, region=region)
     from qlib.data import D
 
-    try:
-        instruments = D.instruments(market=market)
-    except TypeError:
-        instruments = D.instruments(market)
+    selected = list(instruments) if instruments is not None else _market_config(D, market)
 
     frame = D.features(
-        instruments=instruments,
+        instruments=selected,
         fields=requested_fields,
         start_time=start_time,
         end_time=end_time,
@@ -88,6 +151,13 @@ def load_qlib_features(
     if frame is None or frame.empty:
         raise ValueError(f"Qlib returned empty result for expressions: {requested_fields!r}")
     return _flatten_columns(_normalize_index(frame))
+
+
+def _market_config(D, market: str):  # noqa: N803 - Qlib's data facade is named D
+    try:
+        return D.instruments(market=market)
+    except TypeError:
+        return D.instruments(market)
 
 
 def _normalize_index(df: pd.DataFrame) -> pd.DataFrame:

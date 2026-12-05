@@ -2,7 +2,7 @@
 id: SPEC-0005
 title: 因子评估 policy
 status: active
-version: 1.4.0
+version: 2.0.0
 owner: factor-kernel
 implementation:
   - packages/factor-kernel/src/factor_kernel/semantics.py
@@ -13,6 +13,7 @@ implementation:
   - packages/factor-kernel/src/factor_kernel/factors/expr/evaluator.py
   - packages/factor-kernel/src/factor_kernel/factors/expr/definedness.py
   - packages/factor-kernel/src/factor_kernel/factors/panel.py
+  - packages/factor-kernel/src/factor_kernel/data/qlib.py
   - packages/factor-kernel/src/factor_kernel/factors/expr/pandas_panel_materializer.py
   - packages/factor-kernel/src/factor_kernel/factors/external_fields.py
   - packages/factor-kernel/src/factor_kernel/registry/field_registry.yaml
@@ -30,6 +31,7 @@ verification:
   - packages/factor-kernel/tests/test_reference_oracles.py
   - packages/factor-kernel/tests/test_external_fields.py
   - packages/factor-kernel/tests/test_node_definedness.py
+  - packages/factor-kernel/tests/test_membership_provider.py
 reconciliation:
   - docs/reference/operator_semantic_mappings.md
   - packages/factor-kernel/tests/golden/operator_semantic_baseline.json
@@ -198,10 +200,19 @@ pandas 路径；另有直接 Qlib 依赖探针和真实 CSI300 对账为默认�
 **对齐**只决定输出键，即上层滚动节点的时钟。`outer_union` 下只在一侧存在的键，在另一侧
 **未定义**，不再是另一侧的"缺失值"；`inner_intersection` 照旧丢掉这些键。
 
-**成分**目前是内部输入（`definedness.universe_membership_scope`），不经 `factor_kernel.api`
-导出，缺省时没有成分约束，横截面在所有有定义的键上计算。设置成分后，横截面节点只在当天成员上
-计算，根节点只输出成员键；成分须覆盖 run 读取的整段 provider 历史。带成分的结果不读写磁盘
-表达式缓存，因为缓存键不含它。
+**成分**由生产 provider 给出（2.0.0 起）。provider 先列出 `market` 在
+[provider 历史起点, `end_time`] 内任一天是成分的全部标的及其成分区间
+（`data.qlib.load_qlib_universe`），再按**标的列表**读这些标的的完整历史，不再把 market 配置
+交给 Qlib：后者会把每个标的的行裁到成分区间内，使本地时序节点从调入日才开始累计，而同一节点
+整体下推给 Qlib 时读的是完整历史，两条路由结果不同。成分区间按交易日历展开成
+`UniverseMembership`，首尾相接的相邻区间自然连成一段。两种 history policy 一起切换，
+policy 只决定历史从哪天开始读，不决定读哪些行。整个表达式交给 Qlib 的 `qlib` 语言路径同样
+只保留成员键。
+
+调用方注入的取数函数（`qlib_evaluator=`）没有成分声明，缺省不受约束，横截面在所有有定义的键上
+计算；内部的 `definedness.universe_membership_scope` 可以为它设置成分，不经
+`factor_kernel.api` 导出。设置成分后，横截面节点只在当天成员上计算，根节点只输出成员键；成分须
+覆盖 run 读取的整段 provider 历史。带成分的结果不读写磁盘表达式缓存，因为缓存键不含它。
 
 **变化边界**（1.4.0）：所有输入共用同一观测域、且没有成分时，每个节点都不产生定义域掩码，
 数值与此前完全一致。Qlib provider 路径属于这种情况：同一标的的各字段来自同一次请求，
@@ -210,6 +221,17 @@ pandas 路径；另有直接 Qlib 依赖探针和真实 CSI300 对账为默认�
 分支缺这个键时未定义，没被选中的分支缺键不影响输出。为此升了
 `execution_plan_v8` 与表达式缓存版本 `factor_evaluator_v9`。相等的掩码在一次 batch 内共享，
 其驻留字节计入 batch stats（`definedness_mask_count` / `definedness_mask_resident_bytes`）。
+
+**变化边界**（2.0.0，破坏性）：生产 provider 路径的数值变化。
+
+- 本地时序节点在新调入或重新调入成分的标的上，读到调入前的历史，不再从调入日重新累计；
+  因此与同一节点整体下推给 Qlib 的结果一致（`test_membership_provider.py` 用伪造的 Qlib
+  门面固定这一点，真实数据上的对账见映射表）。
+- 横截面节点只在当天成员上计算。
+- 输出键不变，仍是成分区间内的键。
+- provider 读取的行数增加：成员调入前、调出后的历史都会读入；读取范围仍是同一个时间段。
+
+升 `execution_plan_v9` 与表达式缓存版本 `factor_evaluator_v10`，旧缓存不再命中。
 
 ## 为什么 policy 与 capability 是两层
 
