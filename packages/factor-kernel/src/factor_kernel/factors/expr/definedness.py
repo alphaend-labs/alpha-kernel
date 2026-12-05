@@ -191,17 +191,24 @@ class UniverseMembership:
         calendar: pd.DatetimeIndex,
         spans: dict[str, tuple[tuple[pd.Timestamp, pd.Timestamp], ...]],
     ) -> UniverseMembership:
-        """Build membership from inclusive ``(start, end)`` spans over a calendar.
+        """Build membership from inclusive, day-granular ``(start, end)`` spans.
 
-        Adjacent spans need no merging: membership is read per trading day.
+        Qlib's index spans name trading dates, stored as midnight.  A span
+        covers every calendar position on its dates, so on an intraday calendar
+        the end date includes all of that day's bars, not only a bar at
+        midnight.  Adjacent spans need no merging: membership is read per
+        calendar position.
         """
         dates = pd.DatetimeIndex(calendar)
+        if not dates.is_monotonic_increasing:
+            raise ValueError("UniverseMembership.from_spans needs a sorted calendar.")
         instruments = pd.Index(sorted(spans))
         mask = np.zeros((len(instruments), len(dates)), dtype=bool)
+        one_day = pd.Timedelta(days=1)
         for row, instrument in enumerate(instruments):
             for start, end in spans[instrument]:
-                first = dates.searchsorted(pd.Timestamp(start), side="left")
-                stop = dates.searchsorted(pd.Timestamp(end), side="right")
+                first = dates.searchsorted(pd.Timestamp(start).normalize(), side="left")
+                stop = dates.searchsorted(pd.Timestamp(end).normalize() + one_day, side="left")
                 mask[row, first:stop] = True
         return cls(dates, instruments, mask)
 

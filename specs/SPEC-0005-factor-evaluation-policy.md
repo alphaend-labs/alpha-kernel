@@ -205,7 +205,8 @@ pandas 路径；另有直接 Qlib 依赖探针和真实 CSI300 对账为默认�
 （`data.qlib.load_qlib_universe`），再按**标的列表**读这些标的的完整历史，不再把 market 配置
 交给 Qlib：后者会把每个标的的行裁到成分区间内，使本地时序节点从调入日才开始累计，而同一节点
 整体下推给 Qlib 时读的是完整历史，两条路由结果不同。成分区间按交易日历展开成
-`UniverseMembership`，首尾相接的相邻区间自然连成一段。两种 history policy 一起切换，
+`UniverseMembership`，首尾相接的相邻区间自然连成一段。Qlib 的区间端点是按天记录的日期，
+展开时覆盖这些日期上的全部日历位置：日内日历下，区间最后一天的每个 bar 都是成员。两种 history policy 一起切换，
 policy 只决定历史从哪天开始读，不决定读哪些行。整个表达式交给 Qlib 的 `qlib` 语言路径同样
 只保留成员键。
 

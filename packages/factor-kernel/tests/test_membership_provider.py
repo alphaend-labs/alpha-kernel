@@ -47,10 +47,13 @@ MARKET = CLOSE.stack().rename("$close").reset_index()
 MARKET.columns = ["datetime", "instrument", "$close"]
 
 
-def _clip(start: str, end: str) -> dict[str, tuple[tuple[pd.Timestamp, pd.Timestamp], ...]]:
+def _clip(
+    start: str, end: str, spans_by_name=SPANS
+) -> dict[str, tuple[tuple[pd.Timestamp, pd.Timestamp], ...]]:
+    # Qlib clips day-granular spans against the query range as timestamps.
     lo, hi = pd.Timestamp(start), pd.Timestamp(end)
     out = {}
-    for name, spans in SPANS.items():
+    for name, spans in spans_by_name.items():
         kept = tuple((max(a, lo), min(b, hi)) for a, b in spans if max(a, lo) <= min(b, hi))
         if kept:
             out[name] = kept
@@ -60,26 +63,30 @@ def _clip(start: str, end: str) -> dict[str, tuple[tuple[pd.Timestamp, pd.Timest
 class _FakeD:
     """The slice of ``qlib.data.D`` the provider uses."""
 
-    def __init__(self) -> None:
+    def __init__(self, market=MARKET, spans=SPANS, dates=DATES) -> None:
         self.features_instruments: list[object] = []
+        self.market, self.spans, self.dates = market, spans, dates
 
     def instruments(self, market: str) -> dict[str, str]:
         return {"market": market}
 
     def list_instruments(self, config, start_time, end_time, freq, as_list):
         assert config == {"market": "csi300"} and not as_list
-        return {name: list(spans) for name, spans in _clip(start_time, end_time).items()}
+        clipped = _clip(start_time, end_time, self.spans)
+        return {name: list(spans) for name, spans in clipped.items()}
 
     def calendar(self, start_time=None, end_time=None, freq="day"):
-        lo = pd.Timestamp(start_time) if start_time is not None else DATES[0]
-        hi = pd.Timestamp(end_time) if end_time is not None else DATES[-1]
-        return list(DATES[(DATES >= lo) & (DATES <= hi)])
+        dates = self.dates
+        lo = pd.Timestamp(start_time) if start_time is not None else dates[0]
+        hi = pd.Timestamp(end_time) if end_time is not None else dates[-1]
+        return list(dates[(dates >= lo) & (dates <= hi)])
 
     def features(self, instruments, fields, start_time, end_time, freq):
         self.features_instruments.append(instruments)
-        rows = MARKET[MARKET["datetime"].between(pd.Timestamp(start_time), pd.Timestamp(end_time))]
+        market = self.market
+        rows = market[market["datetime"].between(pd.Timestamp(start_time), pd.Timestamp(end_time))]
         if isinstance(instruments, dict):
-            spans = _clip(start_time, end_time)
+            spans = _clip(start_time, end_time, self.spans)
             keep = [
                 any(a <= date <= b for a, b in spans.get(name, ()))
                 for date, name in zip(rows["datetime"], rows["instrument"], strict=True)
@@ -145,6 +152,67 @@ def test_membership_from_spans_reads_adjacent_spans_as_one() -> None:
     assert member["C"].tolist() == [True] * 8 + [False] * 4
     assert member["B"].tolist() == [False] * 5 + [True] * 7
     assert member["D"].tolist() == [True] * 2 + [False] * 10
+
+
+# Three trading days of three bars each; Qlib stores the spans as midnight dates.
+BARS = pd.DatetimeIndex(
+    [
+        f"{day} {time}"
+        for day in ("2024-01-02", "2024-01-03", "2024-01-04")
+        for time in ("09:31", "10:00", "15:00")
+    ],
+    name="datetime",
+)
+DAY = [pd.Timestamp(day) for day in ("2024-01-02", "2024-01-03", "2024-01-04")]
+
+
+def test_membership_from_spans_covers_every_bar_of_the_span_dates() -> None:
+    spans = {"A": ((DAY[0], DAY[2]),), "B": ((DAY[0], DAY[1]),), "C": ((DAY[1], DAY[1]),)}
+    membership = UniverseMembership.from_spans(BARS, spans)
+    member = pd.DataFrame(membership.mask.T, index=BARS, columns=list(membership.instruments))
+    assert member["A"].all()
+    # B's span ends on day 1 (midnight): all three bars of that day are members.
+    assert member["B"].tolist() == [True] * 6 + [False] * 3
+    assert member["C"].tolist() == [False] * 3 + [True] * 3 + [False] * 3
+    with pytest.raises(ValueError, match="sorted calendar"):
+        UniverseMembership.from_spans(BARS[::-1], spans)
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_intraday_provider_keeps_the_last_membership_day(
+    monkeypatch: pytest.MonkeyPatch, backend: str
+) -> None:
+    close = pd.DataFrame(
+        np.random.default_rng(3).uniform(5.0, 15.0, size=(len(BARS), 3)),
+        index=BARS,
+        columns=["A", "B", "C"],
+    )
+    market = close.stack().rename("$close").reset_index()
+    market.columns = ["datetime", "instrument", "$close"]
+    spans = {"A": ((DAY[0], DAY[2]),), "B": ((DAY[0], DAY[1]),), "C": ((DAY[0], DAY[2]),)}
+    fake = _FakeD(market, spans, BARS)
+    monkeypatch.setattr(qlib_data, "init_qlib", lambda **_: None)
+    monkeypatch.setattr(evaluator_module, "init_qlib", lambda **_: None)
+    monkeypatch.setattr("qlib.data.D", fake)
+    run_spec = FactorRunSpec(
+        provider_uri="/tmp/qlib",
+        market="csi300",
+        start_time=str(BARS[0]),
+        end_time=str(BARS[-1]),
+        freq="1min",
+        history_policy="instrument_observation_continuity",
+        history_start_time=str(BARS[0]),
+        execution_backend=backend,
+    )
+    (panel,) = _batch(["RANK($close)"], run_spec)
+    keys = set(zip(panel["datetime"], panel["instrument"], strict=True))
+    member_b = {(bar, "B") for bar in BARS[:6]}
+    assert member_b <= keys
+    assert not any((bar, "B") in keys for bar in BARS[6:])
+    # On its last membership day B still ranks inside the cross-section.
+    ranks = panel.set_index(["datetime", "instrument"])["factor_value"]
+    expected = close.loc[BARS[3:6]].rank(axis=1, pct=True)["B"]
+    assert [ranks[(bar, "B")] for bar in BARS[3:6]] == expected.tolist()
 
 
 def _batch(expressions: list[str], run_spec: FactorRunSpec, **kwargs):
