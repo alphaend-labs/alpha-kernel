@@ -301,9 +301,13 @@ an independent FP64 oracle cover missing values, a degenerate regressor, near-co
 typically by language models prompted with Qlib examples. It renames each Qlib function to the canonical operator with the same
 definition; the rows marked `qlib_formula_v1` above list every mapping. Matching is case-insensitive, so `REF` and `ref` are accepted too.
 
-It does not adopt Qlib's run semantics. Precision, whether a short window emits a value, and missing-value handling stay with the
-run's `FactorEvaluationPolicy` and history policy, exactly as for canonical formulas; Qlib itself computes in float32 with
-`min_periods=1`. The name says `formula` for that reason: the profile matches Qlib's spelling and operator definitions, not a Qlib run.
+The profile owns only that mapping, from source spelling to canonical AST. Where the resulting canonical formula runs is decided
+afterwards, exactly as for a formula written canonically: the planner, the history policy and the backend capabilities choose
+between Qlib and the local materializers. Under the default `provider_extended_window`, a formula whose operators all have a Qlib
+form, such as the example above (`DELAY(...) / TS_CORR(...)`), is still delegated to Qlib whole and so computed in Qlib's float32;
+a policy that requires local evaluation, such as `instrument_observation_continuity`, runs it on pandas or NumPy. Forcing local
+execution is not a profile concern; if it is ever needed it belongs in a separate execution policy. The name says `formula` because
+the profile matches Qlib's spelling and operator definitions, not a Qlib run.
 
 Some Qlib spellings need no profile, because the shared normalizer already owns them and applies them to every formula:
 

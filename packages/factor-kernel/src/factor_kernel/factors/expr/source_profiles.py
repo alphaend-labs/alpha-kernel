@@ -152,8 +152,11 @@ GTJA191_DOLPHINDB_V1 = SourceProfile(
 
 # Qlib's expression language, as language models write it from Qlib-style
 # prompts. The profile renames Qlib functions to the canonical operator with
-# the same definition; it does not adopt Qlib's run semantics (float32,
-# ``min_periods=1``), which stay with the run's evaluation and history policy.
+# the same definition, and nothing more: where the canonical formula then runs
+# is decided by the planner, history policy and backend capabilities, as for
+# any canonical formula. Under the default history policy a formula made only of
+# Qlib-backed operators is still delegated to Qlib whole (float32). Forcing
+# local execution would be an execution policy, not a source profile.
 #
 # Not mapped here, because the shared normalizer already owns them:
 # - ``Add`` / ``Sub`` / ``Mul`` / ``Div`` are source-call syntax, lowered to

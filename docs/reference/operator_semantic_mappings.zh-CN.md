@@ -301,9 +301,12 @@ observation / policy-sensitive 路径统一使用矩阵化 sequence-regression �
 通常来自按 Qlib 示例提示的语言模型。它把每个 Qlib 函数改名为定义相同的 canonical 算子；上表中标为
 `qlib_formula_v1` 的行列出了全部映射。匹配不区分大小写，所以 `REF`、`ref` 也会被接受。
 
-它不采用 Qlib 的运行语义。精度、不满窗口是否出值、缺失值处理仍由 run 的 `FactorEvaluationPolicy`
-和 history policy 决定，与 canonical 公式完全相同；Qlib 自身用 float32 计算、`min_periods=1`。
-名字里写 `formula` 正是这个原因：profile 对齐的是 Qlib 的写法和算子定义，不是一次 Qlib 运行。
+profile 只负责这一步映射，即从来源写法到 canonical AST。映射后的 canonical 公式在哪里计算，与直接用
+canonical 写的公式完全一样，由 planner、history policy 和后端能力决定是交给 Qlib 还是本地 materializer。
+默认的 `provider_extended_window` 下，所有算子都有 Qlib 形式的公式（如上例 `DELAY(...) / TS_CORR(...)`）
+仍会整体交给 Qlib，因此按 Qlib 的 float32 计算；要求本地物化的 policy（如 `instrument_observation_continuity`）
+才走 pandas 或 NumPy。强制本地执行不属于 profile 的职责，如果将来需要，应作为独立的 execution policy。
+名字里写 `formula`，是因为 profile 对齐的是 Qlib 的写法和算子定义，不是一次 Qlib 运行。
 
 有些 Qlib 写法不需要 profile，因为共享的 normalizer 已经负责，并对所有公式生效：
 
