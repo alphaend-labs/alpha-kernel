@@ -2,7 +2,7 @@
 id: SPEC-0005
 title: 因子评估 policy
 status: active
-version: 1.3.0
+version: 1.4.0
 owner: factor-kernel
 implementation:
   - packages/factor-kernel/src/factor_kernel/semantics.py
@@ -11,6 +11,8 @@ implementation:
   - packages/factor-kernel/src/factor_kernel/factors/expr/capabilities.py
   - packages/factor-kernel/src/factor_kernel/factors/expr/execution_plan.py
   - packages/factor-kernel/src/factor_kernel/factors/expr/evaluator.py
+  - packages/factor-kernel/src/factor_kernel/factors/expr/definedness.py
+  - packages/factor-kernel/src/factor_kernel/factors/panel.py
   - packages/factor-kernel/src/factor_kernel/factors/expr/pandas_panel_materializer.py
   - packages/factor-kernel/src/factor_kernel/factors/external_fields.py
   - packages/factor-kernel/src/factor_kernel/registry/field_registry.yaml
@@ -27,6 +29,7 @@ verification:
   - packages/factor-kernel/tests/test_matrix_harness.py
   - packages/factor-kernel/tests/test_reference_oracles.py
   - packages/factor-kernel/tests/test_external_fields.py
+  - packages/factor-kernel/tests/test_node_definedness.py
 reconciliation:
   - docs/reference/operator_semantic_mappings.md
   - packages/factor-kernel/tests/golden/operator_semantic_baseline.json
@@ -157,6 +160,54 @@ pandas 路径；另有直接 Qlib 依赖探针和真实 CSI300 对账为默认�
 递归算子的 query-start 初始化问题。
 当前 Qlib 扩窗只取 `n - 1` 行，属于独立的 history boundary；真实数据审计用 2018 年 history、
 2019 年起输出隔离了这一边界。
+
+## 节点定义域：观测、成分与定义是三件事
+
+一个键（日期 × 标的）上有三个互不替代的事实：
+
+1. **观测**：provider 有这一行（`PanelDomain.observation_mask`）。值可以是 NaN，比如停牌。
+   它是滚动算子的时钟：窗口按标的自己的观测行推进。
+2. **成分**：标的当天属于 run 的 universe（`UniverseMembership`，整个 run 共用一份）。
+3. **定义**：当前表达式节点在这个键上有定义（`PanelValue.defined_mask`，缺省等于观测）。
+
+未定义的键也存 NaN，但它不是"观测到的缺失值"：任何缺失值 policy 都不得把它变成值。
+`condition_missing=two_valued_false` 只把**有定义的** NaN 读成 false；未定义键上的比较、
+逻辑与 `IF` 仍未定义，滚动窗口也不把它算作成员。否则一个节点无定义的地方会被编成真实的
+`0`，再被外层时序节点当作历史消费。
+
+**规则归属**沿用上一节：每个 executable primitive 的定义域规则由它已有的 handler、
+`window_semantics` 与缺失语义推导（`definedness.definedness_rule`），不另设按算子名的平行表；
+每个 runnable primitive 都必须能推出唯一一条规则，推不出就显式失败（`test_node_definedness.py`
+遍历全部 panel capability）。成员行是"该节点读取的所有 panel 输入都有定义"的键：
+
+| 结构 | 输出有定义 |
+|---|---|
+| 逐元素（算术、比较、逻辑、`IF`、逐元素函数） | 成员行 |
+| 横截面 | 成员行且当天是 universe 成员；截面只由这些键组成 |
+| lag（`DELAY`） | 被引用的那一行是成员行 |
+| lag 且读当前行（`DELTA`、百分比变化） | 当前行与被引用行都是成员行 |
+| rolling `emit_reduction` | 窗口内存在成员行 |
+| rolling `require_current`；recursive `output=mask` | 当前行是成员行 |
+| recursive `output=emit_state` | 此前（含当前）出现过成员行，即状态已建立 |
+
+被引用位置早于标的第一条观测行时没有可引用的行；只要当前行有定义，它就按"有定义的缺失"
+处理，和原始字段在历史起点的表现一致。`min_periods` 只决定有定义的键上有没有数值，不决定
+是否有定义。
+
+**对齐**只决定输出键，即上层滚动节点的时钟。`outer_union` 下只在一侧存在的键，在另一侧
+**未定义**，不再是另一侧的"缺失值"；`inner_intersection` 照旧丢掉这些键。
+
+**成分**目前是内部输入（`definedness.universe_membership_scope`），不经 `factor_kernel.api`
+导出，缺省时没有成分约束，横截面在所有有定义的键上计算。设置成分后，横截面节点只在当天成员上
+计算，根节点只输出成员键；成分须覆盖 run 读取的整段 provider 历史。带成分的结果不读写磁盘
+表达式缓存，因为缓存键不含它。
+
+**变化边界**（1.4.0）：所有输入共用同一观测域、且没有成分时，每个节点都不产生定义域掩码，
+数值与此前完全一致。Qlib provider 路径属于这种情况：同一标的的各字段来自同一次请求，
+观测键相同。只有在输入观测键不同的路径上（调用方注入的取数函数），`outer_union` 下单侧键的
+比较、逻辑与 `IF` 由真实的 `0`/`1` 变为未定义，滚动窗口不再把它们算作成员。为此升了
+`execution_plan_v8` 与表达式缓存版本 `factor_evaluator_v9`。相等的掩码在一次 batch 内共享，
+其驻留字节计入 batch stats（`definedness_mask_count` / `definedness_mask_resident_bytes`）。
 
 ## 为什么 policy 与 capability 是两层
 

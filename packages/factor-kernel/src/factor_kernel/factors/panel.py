@@ -3,6 +3,16 @@
 The native factor engine uses an explicit ``N instruments x T dates`` panel
 instead of letting each operator deal with long dataframes.  Missing entries
 stay as ``NaN``; masks carry universe and tradability semantics.
+
+Three different facts about a key are kept apart (SPEC-0005):
+
+- the provider observed it (``PanelDomain.observation_mask``, the rolling
+  clock; an observed key may still hold NaN, such as a suspended day);
+- the instrument belonged to the run's universe that day (a run-level
+  ``UniverseMembership``, applied by cross-sectional nodes and the root);
+- the expression node is defined there (``PanelValue.defined_mask``).  An
+  undefined key holds NaN like a missing value, but no missing-value policy
+  turns it into a value: a condition on it is not ``false``.
 """
 
 from __future__ import annotations
@@ -144,10 +154,17 @@ class PanelDomain:
 
 @dataclass(frozen=True, eq=False)
 class PanelValue:
-    """One immutable fp64 expression value on a factual keyed domain."""
+    """One immutable fp64 expression value on a factual keyed domain.
+
+    ``defined_mask`` marks the keys on which this node is defined.  ``None``
+    means every observed key, the common case, which is stored without a
+    matrix of its own.  An explicit mask must lie inside the observation mask,
+    and every observed key outside it must hold NaN.
+    """
 
     domain: PanelDomain
     values: np.ndarray
+    defined_mask: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         values = _as_float_matrix(
@@ -157,10 +174,35 @@ class PanelValue:
         )
         values.setflags(write=False)
         object.__setattr__(self, "values", values)
+        if self.defined_mask is None:
+            return
+        defined = _as_bool_matrix(
+            self.defined_mask,
+            name="defined_mask",
+            expected_shape=self.domain.shape,
+        )
+        observation_mask = self.domain.observation_mask
+        if np.any(defined & ~observation_mask):
+            raise ValueError("defined_mask must lie inside the domain's observation mask.")
+        undefined_observed = observation_mask & ~defined
+        if not undefined_observed.any():
+            object.__setattr__(self, "defined_mask", None)
+            return
+        if not np.isnan(values[undefined_observed]).all():
+            raise ValueError("Every observed key outside defined_mask must hold NaN.")
+        if defined.flags.writeable:
+            defined = defined.copy()
+            defined.setflags(write=False)
+        object.__setattr__(self, "defined_mask", defined)
 
     @property
     def observation_mask(self) -> np.ndarray:
         return self.domain.observation_mask
+
+    @property
+    def defined(self) -> np.ndarray:
+        """Keys on which this node is defined: ``defined_mask`` or every observed key."""
+        return self.observation_mask if self.defined_mask is None else self.defined_mask
 
     @property
     def observed_positions(self) -> tuple[np.ndarray, ...]:
@@ -206,6 +248,8 @@ class AlignedPanelValues:
     right_values: np.ndarray
     left_observation_mask: np.ndarray
     right_observation_mask: np.ndarray
+    left_defined_mask: np.ndarray
+    right_defined_mask: np.ndarray
 
     def __post_init__(self) -> None:
         for name in ("left_values", "right_values"):
@@ -214,7 +258,12 @@ class AlignedPanelValues:
             )
             values.setflags(write=False)
             object.__setattr__(self, name, values)
-        for name in ("left_observation_mask", "right_observation_mask"):
+        for name in (
+            "left_observation_mask",
+            "right_observation_mask",
+            "left_defined_mask",
+            "right_defined_mask",
+        ):
             mask = _as_bool_matrix(getattr(self, name), name=name, expected_shape=self.domain.shape)
             mask.setflags(write=False)
             object.__setattr__(self, name, mask)
@@ -453,7 +502,13 @@ def align_panel_values(
     how: Literal["outer_union", "inner_intersection"],
     interner: PanelDomainInterner | None = None,
 ) -> AlignedPanelValues:
-    """Align two immutable values under the run-level panel policy."""
+    """Align two immutable values under the run-level panel policy.
+
+    The alignment policy decides the output keys, which become the clock of
+    any rolling node above.  It never makes a side defined where it was not:
+    each side keeps its own definedness, false on keys it lacks, so an
+    ``outer_union`` key present on one side only is undefined on the other.
+    """
     if how not in {"outer_union", "inner_intersection"}:
         raise ValueError(f"Unsupported panel alignment: {how!r}.")
     if left.domain is right.domain:
@@ -463,6 +518,8 @@ def align_panel_values(
             right.values,
             left.observation_mask,
             right.observation_mask,
+            left.defined,
+            right.defined,
         )
 
     if how == "outer_union":
@@ -478,13 +535,15 @@ def align_panel_values(
             name="instrument",
         )
 
-    left_values, left_mask = _reindex_panel_value(left, dates, instruments)
-    right_values, right_mask = _reindex_panel_value(right, dates, instruments)
+    left_values, left_mask, left_defined = _reindex_panel_value(left, dates, instruments)
+    right_values, right_mask, right_defined = _reindex_panel_value(right, dates, instruments)
     output_mask = left_mask | right_mask if how == "outer_union" else left_mask & right_mask
     left_values[~output_mask] = np.nan
     right_values[~output_mask] = np.nan
     left_mask &= output_mask
     right_mask &= output_mask
+    left_defined &= output_mask
+    right_defined &= output_mask
     domain = PanelDomain(dates, instruments, output_mask)
     if interner is not None:
         domain = interner.intern(domain)
@@ -494,6 +553,8 @@ def align_panel_values(
         right_values,
         left_mask,
         right_mask,
+        left_defined,
+        right_defined,
     )
 
 
@@ -517,7 +578,8 @@ def crop_panel_value(
     )
     if interner is not None:
         domain = interner.intern(domain)
-    return PanelValue(domain, value.values[:, selected])
+    defined = None if value.defined_mask is None else value.defined_mask[:, selected]
+    return PanelValue(domain, value.values[:, selected], defined)
 
 
 def fixed_panel_from_long(
@@ -602,9 +664,10 @@ def _reindex_panel_value(
     value: PanelValue,
     dates: pd.DatetimeIndex,
     instruments: pd.Index,
-) -> tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     values = np.full((len(instruments), len(dates)), np.nan, dtype=np.float64)
     mask = np.zeros(values.shape, dtype=bool)
+    defined = np.zeros(values.shape, dtype=bool)
     target_rows = instruments.get_indexer(value.domain.instruments)
     target_columns = dates.get_indexer(value.domain.dates)
     source_rows = np.flatnonzero(target_rows >= 0)
@@ -614,7 +677,8 @@ def _reindex_panel_value(
         source_index = np.ix_(source_rows, source_columns)
         values[output_index] = value.values[source_index]
         mask[output_index] = value.observation_mask[source_index]
-    return values, mask
+        defined[output_index] = value.defined[source_index]
+    return values, mask, defined
 
 
 def _same_panel_domain(left: PanelDomain, right: PanelDomain) -> bool:
