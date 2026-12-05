@@ -63,7 +63,8 @@
 | packages/factor-kernel/src/factor\_kernel/factors/expr/pandas\_panel\_materializer.py    |       95 |        7 |     93% |73, 76, 97, 132, 149, 158, 176 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/panel\_materializer.py            |       92 |        8 |     91% |16, 43, 48, 88, 126, 134, 144, 150 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/provider\_batch.py                |       36 |        0 |    100% |           |
-| packages/factor-kernel/src/factor\_kernel/factors/expr/registry\_doc.py                  |       32 |        1 |     97% |        57 |
+| packages/factor-kernel/src/factor\_kernel/factors/expr/registry\_doc.py                  |       43 |        1 |     98% |       101 |
+| packages/factor-kernel/src/factor\_kernel/factors/expr/registry\_doc\_zh.py              |        2 |        0 |    100% |           |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/source\_profiles.py               |      206 |       17 |     92% |32, 34, 53, 105, 107, 132, 226, 261, 266, 310, 336, 359, 406-408, 432, 437 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/translator.py                     |      289 |       45 |     84% |66, 69, 87, 94, 126, 142, 164, 180, 198, 200, 215, 230, 250, 262-277, 286, 303, 316, 319, 327, 333, 341, 351, 378, 395-399, 410, 416 |
 | packages/factor-kernel/src/factor\_kernel/factors/external\_fields.py                    |      179 |        8 |     96% |56, 61, 64, 68, 72, 288, 298, 302 |
@@ -222,7 +223,7 @@
 | packages/model-bench/src/model\_bench/training/tabular\_pipeline.py                      |      382 |       56 |     85% |104-105, 109, 113, 117, 150, 159, 205-221, 232, 240, 282, 385-389, 401-405, 410, 430, 442-445, 452, 470, 472, 476, 480, 511, 517, 537, 561, 565-567, 580, 582, 584, 596, 614, 621, 624, 639, 642, 663, 687, 693, 699, 741, 786-787 |
 | packages/model-bench/src/model\_bench/training/train\_check.py                           |       82 |       82 |      0% |     3-167 |
 | packages/model-bench/src/model\_bench/training/trainer.py                                |      231 |       56 |     76% |145, 148-153, 212-213, 285, 340, 357-363, 383-387, 390-401, 406-410, 417, 424-426, 432-433, 444-446, 454-457, 461-470 |
-| **TOTAL**                                                                                | **27989** | **5009** | **82%** |           |
+| **TOTAL**                                                                                | **28002** | **5009** | **82%** |           |
 
 
 ## Setup coverage badge
