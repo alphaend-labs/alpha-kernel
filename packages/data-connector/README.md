@@ -82,7 +82,7 @@ also serves sub-daily and event datasets (`materialization: direct_ok`, read liv
 by timestamp window), though none is declared here today.
 `list_dataset_dates(name, connector=…, start, end)` answers "which trading days
 does this dataset hold" from partitions without reading rows.
-`docs/generated/dataset_catalog.md` is the readable, drift-tested listing.
+`docs/generated/dataset_catalog.md` is the readable, drift-tested listing (Simplified Chinese: `dataset_catalog.zh-CN.md`).
 
 ## Why the catalog is packaged YAML
 
@@ -103,7 +103,7 @@ behind `clickhouse`.
 `datasets.yaml` is the source of truth. After editing it:
 
 ```bash
-uv run python scripts/build_dataset_catalog_doc.py   # regenerate docs/generated/dataset_catalog.md
+uv run python scripts/build_dataset_catalog_doc.py   # regenerate docs/generated/dataset_catalog{,.zh-CN}.md
 uv run pytest packages/data-connector/tests
 ```
 
@@ -112,7 +112,9 @@ A new dataset also needs its column binding in
 catalog entry ClickHouse claims to serve but no binding can read, and a binding
 that produces columns the catalog does not declare. The generated doc is
 drift-tested, so a catalog change that skips the regeneration fails CI rather
-than shipping a stale readable copy.
+than shipping a stale readable copy. The Chinese copy takes its prose from
+`data_connector/catalog/catalog_doc_zh.py`: a dataset or column without Chinese
+text, or English text changed without its Chinese text, fails the tests too.
 
 Contract: [`specs/SPEC-0008-dataset-catalog.md`](https://github.com/alphaend-labs/alpha-kernel/blob/main/specs/SPEC-0008-dataset-catalog.md).
 Scope boundary (decided 2026-10-10): the qlib `.bin`

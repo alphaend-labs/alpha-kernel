@@ -72,7 +72,7 @@ REFERENCE = (
 REPORTS = ("null_baselines",)
 # Generated documents: both languages come from one renderer, and a drift test compares
 # each with the renderer output.
-GENERATED = ("operator_registry",)
+GENERATED = ("operator_registry", "dataset_catalog")
 
 USER_DOCS = (
     tuple(f"docs/guides/{name}.md" for name in GUIDES)
