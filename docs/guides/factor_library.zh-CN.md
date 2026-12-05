@@ -107,11 +107,11 @@ public/<bundle>/
 
 ## 注册表
 
-算子元数据记录在 `packages/factor-kernel/src/factor_kernel/registry/operator_registry.yaml`，并由 `factor_kernel.factors.expr.operators` 里的运行时注册表镜像。字段元数据记录在 `packages/factor-kernel/src/factor_kernel/registry/field_registry.yaml`。有歧义的字段或算子不会被悄悄猜测；原始表达式会保留，因子被标为未解决，并写明原因。
+算子元数据只在 Python 注册表里：`factor_kernel.factors.expr.operators` 的 `DEFAULT_OPERATOR_REGISTRY`；`packages/factor-kernel/src/factor_kernel/registry/operator_registry.yaml` 不列任何算子，只指向它。字段元数据记录在 `packages/factor-kernel/src/factor_kernel/registry/field_registry.yaml`。有歧义的字段或算子不会被悄悄猜测；原始表达式会保留，因子被标为未解决，并写明原因。
 
 当某个来源框架有意给同名算子赋予不同语义时，它的导入映射和任何显式的兼容变体都记录在 [`operator_semantic_mappings.zh-CN.md`](../reference/operator_semantic_mappings.zh-CN.md) 里。这样来源兼容性不会混进规范归一化器，它的选择也能在 run manifest 里审计。
 
-生成的可读算子表是 `docs/generated/operator_registry.md`。
+生成的可读算子表是 `docs/generated/operator_registry.zh-CN.md`（英文版 `docs/generated/operator_registry.md`）。
 
 ## 外部字段：行业和基准
 

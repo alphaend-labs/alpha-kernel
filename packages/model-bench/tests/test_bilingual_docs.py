@@ -70,11 +70,15 @@ REFERENCE = (
     "data_root_layout",
 )
 REPORTS = ("null_baselines",)
+# Generated documents: both languages come from one renderer, and a drift test compares
+# each with the renderer output.
+GENERATED = ("operator_registry",)
 
 USER_DOCS = (
     tuple(f"docs/guides/{name}.md" for name in GUIDES)
     + tuple(f"docs/reference/{name}.md" for name in REFERENCE)
     + tuple(f"docs/reports/{name}.md" for name in REPORTS)
+    + tuple(f"docs/generated/{name}.md" for name in GENERATED)
 )
 
 # docs/internal/ is left out of the public repository (internal #461); its bilingual documents

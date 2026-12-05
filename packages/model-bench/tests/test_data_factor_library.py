@@ -402,19 +402,29 @@ def test_factor_library_config_and_schema_assets_exist() -> None:
     assert "panel_status" in bundle_schema["properties"]
     assert (REPO_ROOT / "docs/guides/factor_library.md").is_file()
     assert (REPO_ROOT / "docs/generated/operator_registry.md").is_file()
+    assert (REPO_ROOT / "docs/generated/operator_registry.zh-CN.md").is_file()
 
 
 @pytest.mark.spec("SPEC-0005")
-def test_generated_operator_registry_doc_is_up_to_date() -> None:
-    """The checked-in doc must equal the renderer output (regenerate via
+@pytest.mark.parametrize(
+    ("language", "file_name", "constraints_header"),
+    [
+        ("en", "operator_registry.md", "| Constraints |"),
+        ("zh-CN", "operator_registry.zh-CN.md", "| 约束 |"),
+    ],
+)
+def test_generated_operator_registry_doc_is_up_to_date(
+    language: str, file_name: str, constraints_header: str
+) -> None:
+    """Each checked-in doc must equal the renderer output (regenerate via
     scripts/build_operator_registry_doc.py), so it cannot silently drift from the
     Python registry that is now the single source of truth."""
     from factor_kernel.factors.expr.registry_doc import render_operator_registry_markdown
 
-    doc_path = REPO_ROOT / "docs/generated/operator_registry.md"
-    rendered = render_operator_registry_markdown()
+    doc_path = REPO_ROOT / "docs/generated" / file_name
+    rendered = render_operator_registry_markdown(language)
     assert doc_path.read_text(encoding="utf-8") == rendered
-    assert "| Constraints |" in rendered
+    assert constraints_header in rendered
     rows = {
         line.split(" | ", 1)[0]: line for line in rendered.splitlines() if line.startswith("| `")
     }

@@ -165,7 +165,7 @@ public/<bundle>/
 
 ## Registries
 
-Operator metadata is tracked in `packages/factor-kernel/src/factor_kernel/registry/operator_registry.yaml` and mirrored by the runtime registry in `factor_kernel.factors.expr.operators`. Field metadata is tracked in `packages/factor-kernel/src/factor_kernel/registry/field_registry.yaml`. Ambiguous fields or operators are not guessed silently; the raw expression is preserved and the factor is marked unresolved with an explicit reason.
+Operator metadata lives only in the Python registry `DEFAULT_OPERATOR_REGISTRY` in `factor_kernel.factors.expr.operators`; `packages/factor-kernel/src/factor_kernel/registry/operator_registry.yaml` lists no operators and only points there. Field metadata is tracked in `packages/factor-kernel/src/factor_kernel/registry/field_registry.yaml`. Ambiguous fields or operators are not guessed silently; the raw expression is preserved and the factor is marked unresolved with an explicit reason.
 
 When a source framework intentionally assigns different semantics to a same-spelled
 operator, its import mapping and any explicit compatibility variant are recorded in
