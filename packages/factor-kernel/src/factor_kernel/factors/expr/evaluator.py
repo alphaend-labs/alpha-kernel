@@ -49,6 +49,15 @@ from .capabilities import (
     frame_materializer_for,
     numeric_backend_capability_for,
 )
+from .definedness import (
+    DefinednessMaskInterner,
+    UniverseMembership,
+    active_universe_membership,
+    cumulative_any,
+    definedness_rule,
+    lagged,
+    window_any,
+)
 from .execution_plan import (
     ExecutionPlan,
     ExecutionPlanNode,
@@ -127,7 +136,7 @@ from .translator import translate_to_qlib_expression
 
 QlibExpressionEvaluator = Callable[[str, FactorRunSpec], pd.DataFrame]
 
-_FACTOR_EVALUATOR_CACHE_VERSION = "factor_evaluator_v8"
+_FACTOR_EVALUATOR_CACHE_VERSION = "factor_evaluator_v9"
 
 
 class ExpressionEvaluationBlockedError(ValueError):
@@ -258,6 +267,7 @@ class _BatchEvaluationState:
     provider_history_start_times: dict[int, str] = field(default_factory=dict)
     expression_cache_miss_paths: set[Path] = field(default_factory=set)
     domain_interner: PanelDomainInterner = field(default_factory=PanelDomainInterner)
+    definedness_masks: DefinednessMaskInterner = field(default_factory=DefinednessMaskInterner)
     panel_crop_domains: dict[tuple[int, int, int], PanelDomain] = field(default_factory=dict)
     execution_graph: _BatchExecutionGraph | None = None
     shared_node_candidates: set[_BatchNodeCandidateKey] = field(default_factory=set)
@@ -431,6 +441,9 @@ def _evaluate_execution_plan(
     # reading them neither reads nor writes the cache.
     if _plan_uses_external_fields(execution_plan):
         cache_dir = None
+    # Neither is the run's universe membership, an internal input for now.
+    if active_universe_membership() is not None:
+        cache_dir = None
     if cache_dir is not None and qlib_evaluator is None:
         cache_path = _expression_cache_path(
             normalized_expression,
@@ -480,7 +493,10 @@ def _evaluate_execution_plan(
         value_df = _apply_evaluation_policy(value_df, run_spec)
         output = _ExecutionOutput(value_df)
     else:
-        root_value = _evaluate_panel_plan_node(resolved_plan.root, ctx)
+        root_value = _restrict_root_to_universe(
+            _evaluate_panel_plan_node(resolved_plan.root, ctx),
+            ctx,
+        )
         public_index = _panel_policy_output_index(root_value, run_spec)
         value = _apply_panel_evaluation_policy(
             root_value,
@@ -794,6 +810,8 @@ def evaluate_factor_batch(
             "provider_query_seconds": batch_state.provider_query_seconds,
             "provider_response_bytes": batch_state.provider_response_bytes,
             "provider_domain_builds": batch_state.provider_domain_builds,
+            "definedness_mask_count": batch_state.definedness_masks.mask_count,
+            "definedness_mask_resident_bytes": batch_state.definedness_masks.resident_bytes,
             "provider_domain_cache_hits": batch_state.provider_domain_cache_hits,
             "provider_domain_cache_misses": batch_state.provider_domain_cache_misses,
             "provider_domain_build_seconds": batch_state.provider_domain_build_seconds,
@@ -1098,6 +1116,22 @@ def _execute_batch_graph_root(
 
 
 def _evaluate_panel_plan_node(node: ExecutionPlanNode, ctx: _EvalContext) -> PanelValue:
+    """Evaluate one node and record its value for the parent being materialized.
+
+    The parent's definedness is derived from the values its handler actually
+    consumed, so each panel value a handler reads is recorded under the child
+    node that produced it.
+    """
+    value = _evaluate_panel_plan_node_unrecorded(node, ctx)
+    if ctx.child_value_frames:
+        ctx.child_value_frames[-1][id(node)] = value
+    return value
+
+
+def _evaluate_panel_plan_node_unrecorded(
+    node: ExecutionPlanNode,
+    ctx: _EvalContext,
+) -> PanelValue:
     """Evaluate one resolved canonical AST with a panel-native local contract.
 
     The resolved plan selects NumPy, pandas, or a Qlib provider boundary for
@@ -1153,6 +1187,8 @@ def _evaluate_panel_plan_node_uncached(
     if node.node_kind == "group":
         return _materialize_matrix_group(node, ctx)
     if node.numeric_backend == "qlib":
+        # A provider boundary computes on the raw fields' full histories: it is
+        # defined on every key it returns.
         qlib_expr = translate_to_qlib_expression(node.raw_expression)
         return _evaluate_qlib_panel_boundary(qlib_expr, ctx.qlib_run_spec, ctx)
     backend = node.numeric_backend or ""
@@ -1173,7 +1209,188 @@ def _evaluate_panel_plan_node_uncached(
         raise RuntimeError(
             f"No panel handler is registered for capability {capability.handler_key!r}."
         ) from exc
-    return handler(node, ctx)
+    ctx.child_value_frames.append({})
+    try:
+        result = handler(node, ctx)
+    finally:
+        consumed = ctx.child_value_frames.pop()
+    return _bind_node_definedness(node, capability.handler_key, consumed, result, ctx)
+
+
+def _bind_node_definedness(
+    node: ExecutionPlanNode,
+    handler_key: str,
+    consumed: dict[int, PanelValue],
+    result: PanelValue,
+    ctx: _EvalContext,
+) -> PanelValue:
+    """Attach the node's definedness and clear values on its undefined keys.
+
+    The rule comes from the executable primitive (``definedness_rule``).  The
+    member rows are the keys where every panel input the handler read is
+    defined; numeric arguments are defined everywhere.  Undefined inputs
+    already hold NaN, so kernels drop them as window members; this step only
+    makes sure no handler turned an undefined key into a value, such as a
+    ``two_valued_false`` comparison writing 0 there.
+    """
+    rule = definedness_rule(handler_key, node.missing_semantics)
+    if rule == "passthrough":
+        return result
+    if rule == "select":
+        return _bind_select_definedness(node, consumed, result, ctx)
+    inputs = [consumed[id(child)] for child in node.children if id(child) in consumed]
+    domain = result.domain
+    membership = ctx.universe_membership if rule == "cross_sectional" else None
+    if (
+        membership is None
+        and result.defined_mask is None
+        and all(value.domain is domain and value.defined_mask is None for value in inputs)
+    ):
+        return result
+    member = result.defined.copy()
+    for value in inputs:
+        member &= _defined_on_domain(value, domain)
+    if membership is not None:
+        member &= membership.on_domain(domain)
+    if rule == "window_any":
+        defined = window_any(member, domain, _definedness_window(node))
+    elif rule == "lag":
+        defined = lagged(member, domain, _definedness_lag(node))
+    elif rule == "lag_and_current":
+        defined = member & lagged(member, domain, _definedness_lag(node))
+    elif rule == "cumulative_any":
+        defined = cumulative_any(member, domain)
+    else:
+        defined = member
+    defined &= domain.observation_mask
+    if np.array_equal(defined, domain.observation_mask):
+        return result if result.defined_mask is None else PanelValue(domain, result.values)
+    values = result.values.copy()
+    values[~defined] = np.nan
+    return PanelValue(domain, values, ctx.definedness_masks.intern(defined))
+
+
+def _bind_select_definedness(
+    node: ExecutionPlanNode,
+    consumed: dict[int, PanelValue],
+    result: PanelValue,
+    ctx: _EvalContext,
+) -> PanelValue:
+    """``IF(c, t, f)``: defined where ``c`` is and the branch it selects is.
+
+    A true condition requires only ``t`` and a false one only ``f``.  A defined
+    NaN condition selects ``f`` under ``two_valued_false``; under ``propagate``
+    the output is a defined NaN that requires neither branch.  A scalar branch
+    is defined everywhere.
+    """
+    condition = consumed[id(node.children[0])]
+    true_value = consumed.get(id(node.children[1]))
+    false_value = consumed.get(id(node.children[2]))
+    domain = result.domain
+    branches = [value for value in (true_value, false_value) if value is not None]
+    if result.defined_mask is None and all(
+        value.domain is domain and value.defined_mask is None for value in (condition, *branches)
+    ):
+        return result
+    condition_defined = _defined_on_domain(condition, domain)
+    raw = _values_on_domain(condition, domain)
+    known = condition_defined & ~np.isnan(raw)
+    selects_true = known & (raw != 0.0)
+    selects_false = known & (raw == 0.0)
+    missing = condition_defined & np.isnan(raw)
+    if ctx.run_spec.evaluation_policy.condition_missing == "two_valued_false":
+        selects_false |= missing
+        missing = np.zeros_like(missing)
+    true_defined = _defined_on_domain(true_value, domain) if true_value is not None else True
+    false_defined = _defined_on_domain(false_value, domain) if false_value is not None else True
+    defined = (selects_true & true_defined) | (selects_false & false_defined) | missing
+    defined &= domain.observation_mask
+    if np.array_equal(defined, domain.observation_mask):
+        return result if result.defined_mask is None else PanelValue(domain, result.values)
+    values = result.values.copy()
+    values[~defined] = np.nan
+    return PanelValue(domain, values, ctx.definedness_masks.intern(defined))
+
+
+def _values_on_domain(value: PanelValue, domain: PanelDomain) -> np.ndarray:
+    """``value``'s values at every key of ``domain``; absent keys hold NaN."""
+    if value.domain is domain:
+        return value.values
+    out = np.full(domain.shape, np.nan)
+    rows = value.domain.instruments.get_indexer(domain.instruments)
+    columns = value.domain.dates.get_indexer(domain.dates)
+    keep_rows = np.flatnonzero(rows >= 0)
+    keep_columns = np.flatnonzero(columns >= 0)
+    if keep_rows.size and keep_columns.size:
+        out[np.ix_(keep_rows, keep_columns)] = value.values[
+            np.ix_(rows[keep_rows], columns[keep_columns])
+        ]
+    return out
+
+
+def _defined_on_domain(value: PanelValue, domain: PanelDomain) -> np.ndarray:
+    """``value``'s definedness at every key of ``domain``; absent keys are undefined."""
+    if value.domain is domain:
+        return value.defined
+    out = np.zeros(domain.shape, dtype=bool)
+    rows = value.domain.instruments.get_indexer(domain.instruments)
+    columns = value.domain.dates.get_indexer(domain.dates)
+    keep_rows = np.flatnonzero(rows >= 0)
+    keep_columns = np.flatnonzero(columns >= 0)
+    if keep_rows.size and keep_columns.size:
+        out[np.ix_(keep_rows, keep_columns)] = value.defined[
+            np.ix_(rows[keep_rows], columns[keep_columns])
+        ]
+    return out
+
+
+def _definedness_window(node: ExecutionPlanNode) -> int:
+    return _parse_window_arg(_argument_of_kind(node, "window").raw_expression)
+
+
+def _definedness_lag(node: ExecutionPlanNode) -> int:
+    return _parse_positive_integer_literal(
+        _argument_of_kind(node, "positive_integer").raw_expression,
+        label="Lag periods",
+    )
+
+
+def _argument_of_kind(node: ExecutionPlanNode, kind: str) -> ExecutionPlanNode:
+    spec = DEFAULT_OPERATOR_REGISTRY.get(node.operator or "")
+    kinds = spec.argument_kinds if spec is not None else ()
+    if kind not in kinds or kinds.index(kind) >= len(node.children):
+        raise RuntimeError(f"{node.operator!r} declares no {kind!r} argument for definedness.")
+    return node.children[kinds.index(kind)]
+
+
+def _cross_section_source(source: PanelValue, ctx: _EvalContext) -> PanelValue:
+    """Restrict a cross-sectional input to the day's universe members."""
+    membership = ctx.universe_membership
+    if membership is None:
+        return source
+    keep = source.defined & membership.on_domain(source.domain)
+    if np.array_equal(keep, source.defined):
+        return source
+    values = source.values.copy()
+    values[~keep] = np.nan
+    return PanelValue(source.domain, values, ctx.definedness_masks.intern(keep))
+
+
+def _restrict_root_to_universe(value: PanelValue, ctx: _EvalContext) -> PanelValue:
+    """Emit only universe-member keys; without a membership every key stays."""
+    membership = ctx.universe_membership
+    if membership is None:
+        return value
+    member = membership.on_domain(value.domain)
+    if np.array_equal(member, value.observation_mask):
+        return value
+    domain = ctx.domain_interner.intern(
+        PanelDomain(value.domain.dates, value.domain.instruments, member)
+    )
+    values = value.values.copy()
+    values[~member] = np.nan
+    defined = value.defined & member
+    return PanelValue(domain, values, defined)
 
 
 def _materialize_matrix_literal_node(
@@ -1310,8 +1527,8 @@ def _align_matrix_values(
         ctx.batch_state.panel_alignment_materialized += 1
         ctx.batch_state.panel_alignment_seconds += time.perf_counter() - started
     return (
-        PanelValue(aligned.domain, aligned.left_values),
-        PanelValue(aligned.domain, aligned.right_values),
+        PanelValue(aligned.domain, aligned.left_values, aligned.left_defined_mask),
+        PanelValue(aligned.domain, aligned.right_values, aligned.right_defined_mask),
     )
 
 
@@ -1338,7 +1555,7 @@ def _materialize_matrix_cross_sectional_call(
     if capability is None:
         raise RuntimeError(f"No frame materializer capability registered for {operator!r}.")
     handler_operator = capability.handler_operator_for(operator)
-    source = _evaluate_panel_plan_node(node.children[0], ctx)
+    source = _cross_section_source(_evaluate_panel_plan_node(node.children[0], ctx), ctx)
     if handler_operator == "RANK":
         return matrix_cross_sectional_rank(source)
     if handler_operator == "MEAN":
@@ -1372,7 +1589,7 @@ def _materialize_matrix_cross_sectional_scale_call(
     node: ExecutionPlanNode,
     ctx: _EvalContext,
 ) -> PanelValue:
-    source = _evaluate_panel_plan_node(node.children[0], ctx)
+    source = _cross_section_source(_evaluate_panel_plan_node(node.children[0], ctx), ctx)
     target_sum = 1.0
     if len(node.children) == 2:
         target_sum = _parse_finite_number_arg(
@@ -1386,7 +1603,7 @@ def _materialize_matrix_cross_sectional_quantile_call(
     node: ExecutionPlanNode,
     ctx: _EvalContext,
 ) -> PanelValue:
-    source = _evaluate_panel_plan_node(node.children[0], ctx)
+    source = _cross_section_source(_evaluate_panel_plan_node(node.children[0], ctx), ctx)
     quantile = _parse_quantile_arg(node.children[1].raw_expression)
     return matrix_cross_sectional_quantile(source, quantile)
 
@@ -1853,7 +2070,7 @@ def _materialize_matrix_industry_neutralize_call(
     ctx: _EvalContext,
 ) -> PanelValue:
     """INDUSTRY_NEUTRALIZE(x, g): the group labels follow x's domain, never widen it."""
-    source = _evaluate_panel_plan_node(node.children[0], ctx)
+    source = _cross_section_source(_evaluate_panel_plan_node(node.children[0], ctx), ctx)
     groups = _evaluate_panel_plan_node(node.children[1], ctx)
     return matrix_cross_sectional_group_demean(
         source,
@@ -3011,7 +3228,7 @@ def _apply_panel_evaluation_policy(
         return out
     values = out.values.copy()
     values[np.isinf(values)] = np.nan
-    return PanelValue(out.domain, values)
+    return PanelValue(out.domain, values, out.defined_mask)
 
 
 def _crop_panel_value_for_run(
@@ -3036,7 +3253,8 @@ def _crop_panel_value_for_run(
             )
         )
         ctx.panel_crop_domains[cache_key] = domain
-    return PanelValue(domain, value.values[:, start_idx:stop_idx])
+    defined = None if value.defined_mask is None else value.defined_mask[:, start_idx:stop_idx]
+    return PanelValue(domain, value.values[:, start_idx:stop_idx], defined)
 
 
 def _panel_policy_output_index(value: PanelValue, run_spec: FactorRunSpec) -> pd.RangeIndex:
@@ -3099,6 +3317,11 @@ class _EvalContext:
         )
         self.panel_crop_domains = batch_state.panel_crop_domains if batch_state is not None else {}
         self.node_value_cache: dict[str, PanelValue] = {}
+        self.child_value_frames: list[dict[int, PanelValue]] = []
+        self.definedness_masks = (
+            batch_state.definedness_masks if batch_state is not None else DefinednessMaskInterner()
+        )
+        self.universe_membership: UniverseMembership | None = active_universe_membership()
         self.uses_observation_continuity = (
             run_spec.history_policy == "instrument_observation_continuity"
         )
