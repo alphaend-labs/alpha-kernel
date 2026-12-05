@@ -72,7 +72,9 @@ from .matrix_materializer import (
     matrix_linear_decay,
     matrix_pair_regression,
     matrix_rolling_argmax,
+    matrix_rolling_argmax_from_start,
     matrix_rolling_argmin,
+    matrix_rolling_argmin_from_start,
     matrix_rolling_max,
     matrix_rolling_mean,
     matrix_rolling_min,
@@ -1930,6 +1932,14 @@ _PANEL_MATERIALIZER_HANDLERS: dict[str, Callable[[ExecutionPlanNode, _EvalContex
     ),
     "rolling_argmax": partial(_materialize_matrix_rolling_call, materializer=matrix_rolling_argmax),
     "rolling_argmin": partial(_materialize_matrix_rolling_call, materializer=matrix_rolling_argmin),
+    "rolling_argmax_from_start": partial(
+        _materialize_matrix_rolling_call,
+        materializer=matrix_rolling_argmax_from_start,
+    ),
+    "rolling_argmin_from_start": partial(
+        _materialize_matrix_rolling_call,
+        materializer=matrix_rolling_argmin_from_start,
+    ),
     "delay": _materialize_matrix_delay_call,
     "delta": _materialize_matrix_delta_call,
 }

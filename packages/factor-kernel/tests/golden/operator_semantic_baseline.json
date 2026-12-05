@@ -5342,6 +5342,755 @@
         "value": 3.0
       }
     ],
+    "TS_ARGMAX_FROM_START($close, 3)": [
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-02",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-03",
+        "value": 2.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-04",
+        "value": 2.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-05",
+        "value": 3.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-08",
+        "value": 3.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-09",
+        "value": 2.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-10",
+        "value": 3.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-02",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-03",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-04",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-05",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-08",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-09",
+        "value": 3.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-10",
+        "value": 2.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-02",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-03",
+        "value": 2.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-04",
+        "value": 3.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-05",
+        "value": 2.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-08",
+        "value": 3.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-09",
+        "value": 3.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-10",
+        "value": 2.0
+      }
+    ],
+    "TS_ARGMIN_FROM_START($close, 3)": [
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-02",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-03",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-04",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-05",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-08",
+        "value": 2.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-09",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-10",
+        "value": 2.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-02",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-03",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-04",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-05",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-08",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-09",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-10",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-02",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-03",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-04",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-05",
+        "value": 3.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-08",
+        "value": 2.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-09",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-10",
+        "value": 1.0
+      }
+    ],
+    "TS_COVARIANCE($close, $open, 3)": [
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-03",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-04",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-05",
+        "value": 0.5
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-08",
+        "value": 11.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-09",
+        "value": 5.416666666667
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-10",
+        "value": 1.75
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-03",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-04",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-05",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-08",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-09",
+        "value": 2.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-10",
+        "value": 3.5
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-03",
+        "value": 0.35
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-04",
+        "value": 0.7
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-05",
+        "value": 1.666666666667
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-08",
+        "value": 3.75
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-09",
+        "value": 16.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-10",
+        "value": 9.0
+      }
+    ],
+    "TS_SLOPE($close, 3)": [
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-03",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-04",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-05",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-08",
+        "value": 4.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-09",
+        "value": 1.5
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-10",
+        "value": 0.5
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-03",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-04",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-05",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-08",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-09",
+        "value": 1.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-10",
+        "value": 2.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-03",
+        "value": 0.5
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-04",
+        "value": 1.25
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-05",
+        "value": -0.5
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-08",
+        "value": 0.5
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-09",
+        "value": 4.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-10",
+        "value": 4.0
+      }
+    ],
+    "TS_RSQUARE($close, 3)": [
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-03",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-04",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-05",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-08",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-09",
+        "value": 0.519230769231
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-10",
+        "value": 0.25
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-03",
+        "value": null
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-04",
+        "value": null
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-05",
+        "value": null
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-08",
+        "value": null
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-09",
+        "value": 0.75
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-10",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-03",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-04",
+        "value": 0.892857142857
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-05",
+        "value": 0.107142857143
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-08",
+        "value": 0.057692307692
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-09",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-10",
+        "value": 1.0
+      }
+    ],
+    "TS_RESI($close, 3)": [
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-03",
+        "value": 0.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-04",
+        "value": null
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-05",
+        "value": 0.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-08",
+        "value": 0.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-09",
+        "value": -0.833333333333
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-10",
+        "value": 0.5
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-03",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-04",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-05",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-08",
+        "value": 0.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-09",
+        "value": 0.333333333333
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-10",
+        "value": null
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-02",
+        "value": null
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-03",
+        "value": 0.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-04",
+        "value": 0.25
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-05",
+        "value": -0.833333333333
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-08",
+        "value": 1.166666666667
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-09",
+        "value": 0.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-10",
+        "value": null
+      }
+    ],
+    "POW($close, 2)": [
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-02",
+        "value": 1.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-03",
+        "value": 4.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-04",
+        "value": null
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-05",
+        "value": 16.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-08",
+        "value": 64.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-09",
+        "value": 49.0
+      },
+      {
+        "instrument": "AAA",
+        "datetime": "2024-01-10",
+        "value": 81.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-02",
+        "value": 25.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-03",
+        "value": 25.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-04",
+        "value": 25.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-05",
+        "value": 25.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-08",
+        "value": 25.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-09",
+        "value": 49.0
+      },
+      {
+        "instrument": "BBB",
+        "datetime": "2024-01-10",
+        "value": null
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-02",
+        "value": 0.25
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-03",
+        "value": 0.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-04",
+        "value": 4.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-05",
+        "value": 1.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-08",
+        "value": 9.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-09",
+        "value": 49.0
+      },
+      {
+        "instrument": "CCC",
+        "datetime": "2024-01-10",
+        "value": null
+      }
+    ],
     "DELAY($close, 1)": [
       {
         "instrument": "AAA",

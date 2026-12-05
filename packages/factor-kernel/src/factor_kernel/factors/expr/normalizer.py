@@ -26,8 +26,11 @@ _QLIB_CASE_SENSITIVE_ALIASES = {
 
 _SOURCE_CALL_SYNTAX_EXPRESSIONS = {
     "ADD": "$0 + $1",
+    "SUB": "$0 - $1",
     "SUBTRACT": "$0 - $1",
+    "MUL": "$0 * $1",
     "MULTIPLY": "$0 * $1",
+    "DIV": "$0 / $1",
     "DIVIDE": "$0 / $1",
     "GT": "$0 > $1",
     "LT": "$0 < $1",

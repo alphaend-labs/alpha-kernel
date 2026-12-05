@@ -72,6 +72,7 @@ from .expr.operators import (
 )
 from .expr.source_profiles import (
     GTJA191_DOLPHINDB_V1,
+    QLIB_FORMULA_V1,
     SOURCE_PROFILES,
     SourceProfile,
     SourceProfileApplication,
@@ -176,6 +177,7 @@ __all__ = [
     "CanonicalRewriteTemplate",
     "CanonicalRewriteTernary",
     "GTJA191_DOLPHINDB_V1",
+    "QLIB_FORMULA_V1",
     "CANONICAL_DAILY_V1",
     "DEFAULT_FACTOR_PERFORMANCE_METRIC_NAMES",
     "DEFAULT_LAYERED_PERFORMANCE_METRIC_NAMES",

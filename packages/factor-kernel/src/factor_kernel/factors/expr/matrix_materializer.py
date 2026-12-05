@@ -360,6 +360,61 @@ def matrix_rolling_argmin(
     return _matrix_rolling(source, window, min_periods=min_periods, operation="argmin")
 
 
+def matrix_rolling_argmax_from_start(
+    source: PanelValue,
+    window: int,
+    *,
+    min_periods: int,
+) -> PanelValue:
+    """Return the one-based position of the oldest rolling maximum from the window start."""
+    return _matrix_rolling_arg_position_from_start(
+        source, window, min_periods=min_periods, maximum=True
+    )
+
+
+def matrix_rolling_argmin_from_start(
+    source: PanelValue,
+    window: int,
+    *,
+    min_periods: int,
+) -> PanelValue:
+    """Return the one-based position of the oldest rolling minimum from the window start."""
+    return _matrix_rolling_arg_position_from_start(
+        source, window, min_periods=min_periods, maximum=False
+    )
+
+
+def _matrix_rolling_arg_position_from_start(
+    source: PanelValue,
+    window: int,
+    *,
+    min_periods: int,
+    maximum: bool,
+) -> PanelValue:
+    """Count the extreme's position from the oldest row of the window actually used.
+
+    The window holds ``min(window, rows observed so far)`` rows, so a short
+    window admitted by the run policy is counted from its own first row rather
+    than from a virtual row ``window - 1`` periods back. That keeps the value
+    in ``1..rows`` and makes ``rows - TS_ARGMAX`` exact for every window length,
+    where ``window - TS_ARGMAX`` is only exact once the window is full.
+    """
+    _validate_window(window, min_periods)
+    packed = pack_observed_history(source)
+    periods_since = _rolling_dense(
+        packed,
+        window,
+        min_periods=min_periods,
+        mean=False,
+        operation="argmax" if maximum else "argmin",
+    )
+    rows_in_window = np.minimum(
+        np.arange(1.0, packed.shape[1] + 1.0, dtype=np.float64),
+        float(window),
+    )
+    return panel_value_from_packed_history(source.domain, rows_in_window[None, :] - periods_since)
+
+
 def matrix_sequence_rolling(
     source: PanelValue,
     window: int,

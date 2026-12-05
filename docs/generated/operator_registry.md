@@ -72,7 +72,9 @@ Generated from `factor_kernel.factors.expr.operators.DEFAULT_OPERATOR_REGISTRY` 
 | `SUMIF` | logical | ternary | rewrite | lowered |  | native |  | lowered DAG | Rolling sum where a condition is true. |
 | `TALIB` | time_series | variable | talib |  |  | planned |  |  | Invoke a named TA-Lib function. |
 | `TS_ARGMAX` | time_series | binary | pandas | numpy+pandas |  | pandas_post |  | rolling: factual_rows / drop_missing / emit_reduction | Zero-based periods since the oldest rolling maximum. |
+| `TS_ARGMAX_FROM_START` | time_series | binary | pandas | numpy+pandas |  | pandas_post |  | rolling: factual_rows / drop_missing / emit_reduction | One-based position of the oldest rolling maximum, counted from the window start. |
 | `TS_ARGMIN` | time_series | binary | pandas | numpy+pandas |  | pandas_post |  | rolling: factual_rows / drop_missing / emit_reduction | Zero-based periods since the oldest rolling minimum. |
+| `TS_ARGMIN_FROM_START` | time_series | binary | pandas | numpy+pandas |  | pandas_post |  | rolling: factual_rows / drop_missing / emit_reduction | One-based position of the oldest rolling minimum, counted from the window start. |
 | `TS_CORR` | time_series | ternary | qlib | pandas | Corr | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling correlation. |
 | `TS_CORR_SEQUENCE` | time_series | binary | pandas | numpy+pandas |  | pandas_post | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | Rolling correlation against per-instrument observation ordinals. |
 | `TS_COVARIANCE` | time_series | ternary | qlib | pandas | Cov | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling covariance. |

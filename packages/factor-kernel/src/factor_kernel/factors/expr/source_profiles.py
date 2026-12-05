@@ -150,8 +150,47 @@ GTJA191_DOLPHINDB_V1 = SourceProfile(
     ),
 )
 
+# Qlib's expression language, as language models write it from Qlib-style
+# prompts. The profile renames Qlib functions to the canonical operator with
+# the same definition; it does not adopt Qlib's run semantics (float32,
+# ``min_periods=1``), which stay with the run's evaluation and history policy.
+#
+# Not mapped here, because the shared normalizer already owns them:
+# - ``Add`` / ``Sub`` / ``Mul`` / ``Div`` are source-call syntax, lowered to
+#   infix arithmetic before any profile runs;
+# - ``Max`` / ``Min`` / ``Rank`` / ``Mad`` are rolling only in title case, while
+#   ``MAX`` / ``MIN`` / ``RANK`` are canonical elementwise or cross-sectional
+#   operators. A case-insensitive profile cannot tell them apart, so the
+#   case-sensitive normalizer resolves them first.
+# ``Skew`` / ``Kurt`` reach the profile as ``SKEW`` / ``KURT``; only their
+# two-argument rolling shape is mapped, so cross-sectional ``SKEW(x)`` is kept.
+# ``IdxMax`` / ``IdxMin`` count from the window start, the opposite direction of
+# ``TS_ARGMAX`` / ``TS_ARGMIN``, so they map to dedicated from-start operators.
+QLIB_FORMULA_V1 = SourceProfile(
+    name="qlib_formula_v1",
+    version="1",
+    call_mappings=(
+        SourceProfileCallMapping("REF", 2, "DELAY"),
+        SourceProfileCallMapping("CORR", 3, "TS_CORR"),
+        SourceProfileCallMapping("COV", 3, "TS_COVARIANCE"),
+        SourceProfileCallMapping("QUANTILE", 3, "TS_QUANTILE"),
+        SourceProfileCallMapping("SLOPE", 2, "TS_SLOPE"),
+        SourceProfileCallMapping("RSQUARE", 2, "TS_RSQUARE"),
+        SourceProfileCallMapping("RESI", 2, "TS_RESI"),
+        SourceProfileCallMapping("SKEW", 2, "TS_SKEW"),
+        SourceProfileCallMapping("KURT", 2, "TS_KURT"),
+        SourceProfileCallMapping("MED", 2, "TS_MEDIAN"),
+        SourceProfileCallMapping("POWER", 2, "POW"),
+        SourceProfileCallMapping("GREATER", 2, "MAX"),
+        SourceProfileCallMapping("LESS", 2, "MIN"),
+        SourceProfileCallMapping("IDXMAX", 2, "TS_ARGMAX_FROM_START"),
+        SourceProfileCallMapping("IDXMIN", 2, "TS_ARGMIN_FROM_START"),
+    ),
+)
+
 SOURCE_PROFILES: dict[str, SourceProfile] = {
     GTJA191_DOLPHINDB_V1.name: GTJA191_DOLPHINDB_V1,
+    QLIB_FORMULA_V1.name: QLIB_FORMULA_V1,
 }
 
 
@@ -410,6 +449,7 @@ def _split_top_level_arguments(arguments: str) -> list[str]:
 
 __all__ = [
     "GTJA191_DOLPHINDB_V1",
+    "QLIB_FORMULA_V1",
     "SOURCE_PROFILES",
     "SourceProfile",
     "SourceProfileDeclaration",

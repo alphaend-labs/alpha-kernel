@@ -23,8 +23,11 @@ def test_source_call_syntax_aliases_are_public_and_complete() -> None:
     assert SOURCE_CALL_SYNTAX_ALIASES == frozenset(
         {
             "ADD",
+            "SUB",
             "SUBTRACT",
+            "MUL",
             "MULTIPLY",
+            "DIV",
             "DIVIDE",
             "GT",
             "LT",

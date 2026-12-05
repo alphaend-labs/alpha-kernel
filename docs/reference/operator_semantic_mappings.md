@@ -38,6 +38,7 @@ NaN rule; they obey `FactorEvaluationPolicy` together with every other rolling o
 - a strict-window profile sets `min_periods` to the full window length. A NaN in the window leaves too few valid values,
   so that point outputs NaN until the missing row leaves the window;
 - `HIGHDAY` / `LOWDAY` just add 1 to the corresponding 0-based arg-position result and never reinterpret or override the rules above.
+- `TS_ARGMAX_FROM_START` / `TS_ARGMIN_FROM_START` (Qlib `IdxMax` / `IdxMin`) pick the same row under the same rules and count it from the oldest row of the window instead.
 
 AlphaLoop's current `function_lib` passes the raw window straight to `numpy.argmax` / `numpy.argmin`. NumPy does not
 ignore NaN automatically here, so the first NaN can be chosen as the extremum and return a finite position. factor-kernel does not copy this
@@ -261,6 +262,21 @@ Rows labelled AlphaLoop function_lib record reconciliations against alpha-loop's
 | AlphaLoop function_lib: `SMA(x, p)` | `TS_MEAN(x, p)` | the source's two-argument overload falls into the `rolling(p, min_periods=1).mean()` branch, an equal-weight rolling mean unrelated to the three-argument smoothing semantics; a two-argument canonical call without the profile is rejected because its arity is illegal | declarative mapping before planning, no new kernel | 2026-08-24 CSI300 same-input FP64 reconciliation: the two windows above × pandas / NumPy backends, four groups, each 17,700 / 35,100 common keys, **max abs diff always `0`**, 0 NaN shape diff. The window with missing values also has 0 shape diff: the source's `rolling(p, min_periods=1).mean()` and the run-wide `skip_available` both give finite values while the window still has valid values, so the two agree to begin with |
 | `gtja191_dolphindb_v1`: `SMA(x, n, m)` | `SMA_EWM_ADJUSTED(x, n, m)` | same target as the AlphaLoop function_lib three-argument `SMA` row above: the bundled `gtja191Alpha.dos` body runs `ewmMean(A, alpha=m\n)` (adjusted EWM); see the SMA semantic boundary | applied to the GTJA191 DolphinDB bundle; the bundle manifest records the profile's version and fingerprint, and a missing or mismatched declaration blocks execution instead of falling back to canonical `SMA` | weights checked against the bundled DolphinDB body and on a synthetic series (SMA semantic boundary); numbers pinned by the golden baseline through the shared target. No run against a DolphinDB server |
 | `gtja191_dolphindb_v1`: `SMA(x, p)` | `TS_MEAN(x, p)` | same target as the AlphaLoop function_lib two-argument `SMA` row above: an equal-weight rolling mean, unrelated to the three-argument smoothing | as the row above | as the row above |
+| `qlib_formula_v1`: `REF(x, p)` | `DELAY(x, p)` | Qlib `Ref`. Only a positive lag runs: `Ref(x, 0)` and a negative (future) lag fail at evaluation. Canonical `DELAY(x, 0)` is reduced to `x` by the normalizer, which runs before the profile, so the profiled `Ref(x, 0)` does not get that treatment | plan-time rename; the target's registry `qlib_name` is `Ref`, so the default path still delegates to Qlib | golden baseline through the target |
+| `qlib_formula_v1`: `CORR(x, y, p)` | `TS_CORR(x, y, p)` | Qlib `Corr` | plan-time rename onto the operator whose `qlib_name` is `Corr` | golden baseline through the target |
+| `qlib_formula_v1`: `COV(x, y, p)` | `TS_COVARIANCE(x, y, p)` | Qlib `Cov` | plan-time rename onto the operator whose `qlib_name` is `Cov` | golden baseline through the target |
+| `qlib_formula_v1`: `QUANTILE(x, p, q)` | `TS_QUANTILE(x, p, q)` | Qlib `Quantile`; same argument order | plan-time rename onto the operator whose `qlib_name` is `Quantile` | golden baseline through the target |
+| `qlib_formula_v1`: `SLOPE(x, p)` | `TS_SLOPE(x, p)` | Qlib `Slope`; see Qlib rolling regression primitives | plan-time rename | golden baseline through the target |
+| `qlib_formula_v1`: `RSQUARE(x, p)` | `TS_RSQUARE(x, p)` | Qlib `Rsquare`; see Qlib rolling regression primitives | plan-time rename | golden baseline through the target |
+| `qlib_formula_v1`: `RESI(x, p)` | `TS_RESI(x, p)` | Qlib `Resi`; see Qlib rolling regression primitives | plan-time rename | golden baseline through the target |
+| `qlib_formula_v1`: `SKEW(x, p)` | `TS_SKEW(x, p)` | Qlib `Skew(x, p)` reaches the profile as `SKEW` after normalization; only the two-argument shape is mapped, so cross-sectional `SKEW(x)` keeps its meaning | plan-time rename | golden baseline through the target |
+| `qlib_formula_v1`: `KURT(x, p)` | `TS_KURT(x, p)` | Qlib `Kurt(x, p)`, as the row above; cross-sectional `KURT(x)` keeps its meaning | plan-time rename | golden baseline through the target |
+| `qlib_formula_v1`: `MED(x, p)` | `TS_MEDIAN(x, p)` | Qlib `Med` | plan-time rename; computed locally (the target declares no `qlib_name`) | golden baseline through the target |
+| `qlib_formula_v1`: `POWER(x, y)` | `POW(x, y)` | Qlib `Power` | plan-time rename onto the operator whose `qlib_name` is `Power` | golden baseline through the target |
+| `qlib_formula_v1`: `GREATER(x, y)` | `MAX(x, y)` | Qlib `Greater`, the elementwise maximum; not the rolling title-case `Max(x, p)`, which the normalizer resolves to `TS_MAX` first | plan-time rename | golden baseline through the target |
+| `qlib_formula_v1`: `LESS(x, y)` | `MIN(x, y)` | Qlib `Less`, the elementwise minimum; title-case `Min(x, p)` stays `TS_MIN` | plan-time rename | golden baseline through the target |
+| `qlib_formula_v1`: `IDXMAX(x, p)` | `TS_ARGMAX_FROM_START(x, p)` | Qlib `IdxMax` (`rolling(p).apply(argmax + 1)`): the 1-based position of the maximum counted from the oldest row of the window, the opposite direction of `TS_ARGMAX`. Ties take the oldest row. A short window that the run policy admits is counted from its own first row, so the value is `rows - TS_ARGMAX` for every window length; `p - TS_ARGMAX` is exact only for a full window. NaN follows the arg-position NaN policy | local frame primitive on the shared arg-position kernel (pandas and NumPy); not delegated to Qlib, whose float32 values and `min_periods=1` are run semantics the profile does not adopt | the golden baseline pins short windows, ties and a NaN row; unit tests compare against a direct implementation of Qlib's definition. Not yet reconciled against Qlib on market data |
+| `qlib_formula_v1`: `IDXMIN(x, p)` | `TS_ARGMIN_FROM_START(x, p)` | Qlib `IdxMin`, as the row above for the minimum | as the row above | as the row above |
 | AlphaLoop function_lib: `DELAY(x,p)` / `DELTA(x,p)` | same names | lag / diff by each instrument's actual observation rows; a negative lag is rejected, and a zero lag is eliminated in the canonical normalizer | Qlib / frame materializer | 2026-08-12 observation reconciliation: point by point OK |
 | AlphaLoop function_lib: `ZSCORE(x)` | `ZSCORE(x)` / `ZSCORE_SAMPLE(x)` | mean and sample std (`ddof=1`) per date; missing values excluded, a constant or single-point cross-section is naturally missing | local frame materializer | observation reconciliation |
 | AlphaLoop function_lib: `STD(x)` | `CS_STD(x)` / `CS_STD_SAMPLE(x)` | sample std (`ddof=1`) per date; missing values excluded, a constant cross-section gives 0, and a single-point cross-section is naturally missing | local frame materializer | the AlphaLoop `function_lib` definition; explicitly distinct from the canonical rolling `STD(x, window)` |
@@ -279,10 +295,30 @@ Rsquare additionally reproduces Qlib's masking of near-constant windows with a d
 observation / policy-sensitive paths all use the matrixized sequence-regression kernel; the native Qlib kernel and
 an independent FP64 oracle cover missing values, a degenerate regressor, near-constant windows and partial history.
 
+## Qlib formula profile boundary
+
+`qlib_formula_v1` reads formulas written in Qlib's expression language, such as `Ref($close, 1) / Corr($close, $volume, 10)`,
+typically by language models prompted with Qlib examples. It renames each Qlib function to the canonical operator with the same
+definition; the rows marked `qlib_formula_v1` above list every mapping. Matching is case-insensitive, so `REF` and `ref` are accepted too.
+
+It does not adopt Qlib's run semantics. Precision, whether a short window emits a value, and missing-value handling stay with the
+run's `FactorEvaluationPolicy` and history policy, exactly as for canonical formulas; Qlib itself computes in float32 with
+`min_periods=1`. The name says `formula` for that reason: the profile matches Qlib's spelling and operator definitions, not a Qlib run.
+
+Some Qlib spellings need no profile, because the shared normalizer already owns them and applies them to every formula:
+
+- `Add`, `Sub`, `Mul` and `Div` are source-call syntax, lowered to infix arithmetic;
+- `Max`, `Min`, `Rank` and `Mad` are rolling operators only in title case, while `MAX`, `MIN` and `RANK` are canonical
+  elementwise or cross-sectional operators. A case-insensitive profile cannot tell them apart, so the case-sensitive normalizer
+  resolves them before any profile runs.
+
+Names a model invents (`TS_DELTA`, `CS_RANK` and the like) are not Qlib spellings and are not accepted.
+
 ## Profile implementation and use
 
 Source profiles are implemented by
-`factor_kernel.factors.expr.source_profiles`; the only registered one is `gtja191_dolphindb_v1` (see the SMA semantic boundary).
+`factor_kernel.factors.expr.source_profiles`. Two are registered: `gtja191_dolphindb_v1` (see the SMA semantic boundary) and
+`qlib_formula_v1` (see the Qlib formula profile boundary).
 Callers must pass the corresponding `source_profile` explicitly (or set
 `source_profile` in `FactorSpec.metadata`, or declare it in the bundle manifest); canonical formulas submitted directly are still never rewritten.
 

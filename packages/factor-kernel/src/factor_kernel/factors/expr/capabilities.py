@@ -275,6 +275,8 @@ FRAME_MATERIALIZER_CAPABILITIES: tuple[FrameMaterializerCapability, ...] = (
             ("TS_SKEW_BIASED", "BiasedSkew"),
             ("TS_ARGMAX", "ArgMax"),
             ("TS_ARGMIN", "ArgMin"),
+            ("TS_ARGMAX_FROM_START", "ArgMaxFromStart"),
+            ("TS_ARGMIN_FROM_START", "ArgMinFromStart"),
         ),
         min_args=2,
         max_args=2,
@@ -469,6 +471,8 @@ _PANDAS_SHARED_PANEL_CALL_HANDLERS = {
     "RMA": "wilder_rma",
     "TS_ARGMAX": "rolling_argmax",
     "TS_ARGMIN": "rolling_argmin",
+    "TS_ARGMAX_FROM_START": "rolling_argmax_from_start",
+    "TS_ARGMIN_FROM_START": "rolling_argmin_from_start",
     "TS_ZSCORE": "rolling_zscore",
     "DELAY": "delay",
     "DELTA": "delta",
@@ -533,6 +537,12 @@ NUMERIC_BACKEND_CAPABILITIES: tuple[NumericBackendCapability, ...] = (
     NumericBackendCapability("numpy", "call", "rolling_min", ("TS_MIN",), 2, 2),
     NumericBackendCapability("numpy", "call", "rolling_argmax", ("TS_ARGMAX",), 2, 2),
     NumericBackendCapability("numpy", "call", "rolling_argmin", ("TS_ARGMIN",), 2, 2),
+    NumericBackendCapability(
+        "numpy", "call", "rolling_argmax_from_start", ("TS_ARGMAX_FROM_START",), 2, 2
+    ),
+    NumericBackendCapability(
+        "numpy", "call", "rolling_argmin_from_start", ("TS_ARGMIN_FROM_START",), 2, 2
+    ),
     NumericBackendCapability("numpy", "call", "rolling_zscore", ("TS_ZSCORE",), 2, 2),
     NumericBackendCapability("numpy", "call", "delay", ("DELAY",), 2, 2),
     NumericBackendCapability("numpy", "call", "delta", ("DELTA",), 2, 2),
