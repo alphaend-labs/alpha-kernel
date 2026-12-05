@@ -13,7 +13,7 @@
 - `factor_kernel.kernel_capabilities` — `get_kernel_capabilities()`：每个算子在各执行后端上能否执行、需要什么条件，以及 registry / source profile / 能力的内容 fingerprint（`kernel_capabilities/v1`，SPEC-0019）
 - `factor_kernel.conformance` — 一致性对账与性能 harness：参考 oracle、多后端矩阵 harness、后端 adapter（生产因子模块禁止 import；原名 `factor_kernel.benchmarks`）
 - `factor_kernel.config_tree` — 通用 YAML `extends` + 深合并加载器（`model_bench.core.config` 转引它）
-- `factor_kernel.registry` — `operator_registry.yaml` / `field_registry.yaml`（随包分发的算子/字段真值源，经 `registry_path()` 取用）
+- `factor_kernel.registry` — `field_registry.yaml`（随包分发的字段真值源）和 `operator_registry.yaml`（空的标记文件，指向 `DEFAULT_OPERATOR_REGISTRY`），经 `registry_path()` 取用
 - `factor_kernel.artifact_schemas` — 因子库 artifact 的 JSON Schema（经 `schema_path()` 取用）
 
 依赖方向单向：上层（model-bench、AlphaLoop）依赖本包；本包禁止 import 上层。
@@ -101,7 +101,7 @@ assert result.manifest["signal_hash"] == fk.score_hash(fk.scope_score_frame(sign
 
 ## 算子注册表
 
-表达式里能写哪些算子，由随包分发的注册表决定（`DEFAULT_OPERATOR_REGISTRY`，源数据是包内的 `registry/operator_registry.yaml`）。目前共 103 个算子：68 个 `native`，29 个 `pandas_post`（在 kernel 内做后处理），6 个 `planned`（已登记但还不能执行）。可读的全表是生成文档 [`docs/generated/operator_registry.zh-CN.md`](../../docs/generated/operator_registry.zh-CN.md)，有漂移测试守着。
+表达式里能写哪些算子，由随包分发的注册表决定（`factor_kernel.factors.expr.operators` 里的 `DEFAULT_OPERATOR_REGISTRY`，唯一的事实来源；包内的 `registry/operator_registry.yaml` 不列任何算子）。目前共 103 个算子：68 个 `native`，29 个 `pandas_post`（在 kernel 内做后处理），6 个 `planned`（已登记但还不能执行）。可读的全表是生成文档 [`docs/generated/operator_registry.zh-CN.md`](../../docs/generated/operator_registry.zh-CN.md)，有漂移测试守着。
 
 注册表只回答算子本身是什么（参数个数和类型、窗口语义、缺失值语义），**不回答在你的运行条件下能不能执行**。后者要问 `get_kernel_capabilities(run_spec=...)`：同一个算子换一个 `history_policy` 或执行后端，结论可能不同。
 

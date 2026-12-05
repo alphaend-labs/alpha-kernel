@@ -13,7 +13,7 @@ The shared kernel for factor computation, evaluation and backtesting. It is the 
 - `factor_kernel.kernel_capabilities` — `get_kernel_capabilities()`: whether each operator can run on each execution backend and under which conditions, plus content fingerprints of the registry, source profiles and capabilities (`kernel_capabilities/v1`, SPEC-0019)
 - `factor_kernel.conformance` — conformance and performance harness: reference oracles, the multi-backend matrix harness, backend adapters (production factor modules may not import it; formerly `factor_kernel.benchmarks`)
 - `factor_kernel.config_tree` — the generic YAML `extends` + deep-merge loader (re-exported by `model_bench.core.config`)
-- `factor_kernel.registry` — `operator_registry.yaml` / `field_registry.yaml` (the packaged source of truth for operators and fields, accessed through `registry_path()`)
+- `factor_kernel.registry` — `field_registry.yaml` (the packaged source of truth for fields) and `operator_registry.yaml` (an empty marker that points at `DEFAULT_OPERATOR_REGISTRY`), accessed through `registry_path()`
 - `factor_kernel.artifact_schemas` — JSON Schemas for factor-library artifacts (accessed through `schema_path()`)
 
 The dependency is one-way: upper layers (model-bench, AlphaLoop) depend on this package; this package never imports them.
@@ -101,7 +101,7 @@ The complete runnable version is `tests/test_public_api_closed_loop.py`. It impo
 
 ## Operator registry
 
-Which operators an expression may use is decided by the packaged registry (`DEFAULT_OPERATOR_REGISTRY`, sourced from the package's `registry/operator_registry.yaml`). There are currently 103 operators: 68 `native`, 29 `pandas_post` (post-processed inside the kernel), and 6 `planned` (registered but not executable yet). The readable full table is the generated document [`docs/generated/operator_registry.md`](https://github.com/alphaend-labs/alpha-kernel/blob/main/docs/generated/operator_registry.md), guarded by a drift test.
+Which operators an expression may use is decided by the packaged registry (`DEFAULT_OPERATOR_REGISTRY` in `factor_kernel.factors.expr.operators`, the single source of truth; the packaged `registry/operator_registry.yaml` lists no operators). There are currently 103 operators: 68 `native`, 29 `pandas_post` (post-processed inside the kernel), and 6 `planned` (registered but not executable yet). The readable full table is the generated document [`docs/generated/operator_registry.md`](https://github.com/alphaend-labs/alpha-kernel/blob/main/docs/generated/operator_registry.md), guarded by a drift test.
 
 The registry only says what an operator is (argument count and kinds, window semantics, missing-value semantics). **It does not say whether the operator can run under your run conditions.** Ask `get_kernel_capabilities(run_spec=...)` for that: the same operator can get a different answer under another `history_policy` or execution backend.
 
