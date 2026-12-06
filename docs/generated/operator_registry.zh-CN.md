@@ -85,8 +85,8 @@
 | `TS_CORR_SEQUENCE` | time_series | binary | pandas | numpy+pandas |  | pandas_post | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | 与每只标的自己的观测序号做滚动相关。 |
 | `TS_COVARIANCE` | time_series | ternary | qlib | pandas | Cov | native |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动协方差。 |
 | `TS_COVARIANCE_SEQUENCE` | time_series | binary | pandas | numpy+pandas |  | pandas_post | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | 与每只标的自己的观测序号做滚动协方差。 |
-| `TS_KURT` | time_series | binary | qlib | pandas | Kurt | native | `window >= 4` | rolling: factual_rows / drop_missing / emit_reduction | 滚动无偏 Fisher 超额峰度。 |
-| `TS_KURT_BIASED` | time_series | binary | pandas | pandas |  | pandas_post | `window >= 4` | rolling: factual_rows / drop_missing / emit_reduction | 滚动有偏 Fisher 超额峰度；窗口是否可用按运行策略判定。 |
+| `TS_KURT` | time_series | binary | qlib | numpy+pandas | Kurt | native | `window >= 4` | rolling: factual_rows / drop_missing / emit_reduction | 滚动无偏 Fisher 超额峰度。 |
+| `TS_KURT_BIASED` | time_series | binary | pandas | numpy+pandas |  | pandas_post | `window >= 4` | rolling: factual_rows / drop_missing / emit_reduction | 滚动有偏 Fisher 超额峰度；窗口是否可用按运行策略判定。 |
 | `TS_MAD` | time_series | binary | qlib | pandas | Mad | native |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动平均绝对偏差。 |
 | `TS_MAD_MEDIAN` | time_series | binary | pandas | pandas |  | pandas_post |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动中位数绝对偏差；缺失窗口按运行策略处理。 |
 | `TS_MAX` | time_series | binary | qlib | numpy+pandas | Max | native |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动最大值。 |
@@ -101,8 +101,8 @@
 | `TS_RANK` | time_series | binary | qlib | pandas | Rank | native |  | rolling: factual_rows / drop_missing / require_current | 滚动时序排名。 |
 | `TS_RESI` | time_series | binary | qlib | numpy+pandas | Resi | native | `window >= 2` | rolling: factual_rows / drop_missing / require_current | 滚动回归残差。 |
 | `TS_RSQUARE` | time_series | binary | qlib | numpy+pandas | Rsquare | native | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | 滚动回归的 R²。 |
-| `TS_SKEW` | time_series | binary | qlib | pandas | Skew | native | `window >= 3` | rolling: factual_rows / drop_missing / emit_reduction | 滚动样本偏度，含偏差校正。 |
-| `TS_SKEW_BIASED` | time_series | binary | pandas | pandas |  | pandas_post | `window >= 3` | rolling: factual_rows / drop_missing / emit_reduction | 滚动有偏 Fisher-Pearson 偏度；窗口是否可用按运行策略判定。 |
+| `TS_SKEW` | time_series | binary | qlib | numpy+pandas | Skew | native | `window >= 3` | rolling: factual_rows / drop_missing / emit_reduction | 滚动样本偏度，含偏差校正。 |
+| `TS_SKEW_BIASED` | time_series | binary | pandas | numpy+pandas |  | pandas_post | `window >= 3` | rolling: factual_rows / drop_missing / emit_reduction | 滚动有偏 Fisher-Pearson 偏度；窗口是否可用按运行策略判定。 |
 | `TS_SLOPE` | time_series | binary | qlib | numpy+pandas | Slope | native | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | 滚动回归斜率。 |
 | `TS_STD` | time_series | binary | qlib | numpy+pandas | Std | native |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动标准差。 |
 | `TS_SUM` | time_series | binary | qlib | numpy+pandas | Sum | native |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动求和。 |
