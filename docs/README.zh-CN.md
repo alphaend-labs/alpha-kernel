@@ -53,7 +53,7 @@
 - [portfolio_backtest_v1_full_config.yaml](reference/portfolio_backtest_v1_full_config.yaml)、[portfolio_independent_slippage.yaml](reference/portfolio_independent_slippage.yaml)：完整示例配置
 - [operator_semantic_mappings.zh-CN.md](reference/operator_semantic_mappings.zh-CN.md)：跨来源算子语义映射
 - [data_root_layout.zh-CN.md](reference/data_root_layout.zh-CN.md)：数据根目录下有什么
-- [generated/dataset_catalog.md](generated/dataset_catalog.md)：生成的数据集目录
+- [generated/dataset_catalog.zh-CN.md](generated/dataset_catalog.zh-CN.md)：生成的数据集目录
 - [generated/operator_registry.zh-CN.md](generated/operator_registry.zh-CN.md)：生成的算子注册表
 
 ## 报告

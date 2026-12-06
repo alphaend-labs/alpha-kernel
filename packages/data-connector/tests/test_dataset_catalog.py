@@ -17,7 +17,7 @@ from data_connector.catalog import catalog_path, get_dataset_spec, list_datasets
 from data_connector.catalog.catalog_doc import render_dataset_catalog_markdown
 from data_connector.catalog.spec import DatasetCatalog, DatasetSpec
 
-GENERATED_DOC = Path(__file__).resolve().parents[3] / "docs/generated/dataset_catalog.md"
+GENERATED_DIR = Path(__file__).resolve().parents[3] / "docs/generated"
 
 
 @pytest.fixture(scope="module")
@@ -254,12 +254,16 @@ def test_instrument_master_is_the_listing_window_interval() -> None:
 
 
 @pytest.mark.spec("SPEC-0008")
-def test_generated_catalog_doc_is_up_to_date() -> None:
-    """The checked-in doc must equal the renderer output (regenerate via
-    scripts/build_dataset_catalog_doc.py), so the readable copy cannot drift
+@pytest.mark.parametrize(
+    ("language", "file_name"),
+    [("en", "dataset_catalog.md"), ("zh-CN", "dataset_catalog.zh-CN.md")],
+)
+def test_generated_catalog_doc_is_up_to_date(language: str, file_name: str) -> None:
+    """Each checked-in doc must equal the renderer output (regenerate via
+    scripts/build_dataset_catalog_doc.py), so the readable copies cannot drift
     from the YAML that is the single source of truth."""
-    rendered = render_dataset_catalog_markdown()
-    assert GENERATED_DOC.read_text(encoding="utf-8") == rendered
+    rendered = render_dataset_catalog_markdown(language=language)
+    assert (GENERATED_DIR / file_name).read_text(encoding="utf-8") == rendered
     assert "Asia/Shanghai" in rendered
     assert "industry_membership/v1" in rendered
 

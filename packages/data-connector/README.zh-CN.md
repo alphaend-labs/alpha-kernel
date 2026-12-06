@@ -67,7 +67,7 @@ catalog_path()  # the packaged YAML, for producers that validate against it
 `adjustment_factor`、`industry_membership`、`index_membership`、
 `float_market_cap`、`instrument_code_map` 和 `instrument_master`（证券类型和上市区间：「哪些代码是股票」的独立答案）。API 也支持日内和事件级数据集（`materialization: direct_ok`，直接读线上、按时间戳窗口读），只是目前目录里没有登记。
 `list_dataset_dates(name, connector=…, start, end)` 从分区回答「这个数据集有哪些交易日」，不读行。
-`docs/generated/dataset_catalog.md` 是可读的清单，有漂移测试守着。
+`docs/generated/dataset_catalog.zh-CN.md` 是可读的清单（英文版 `dataset_catalog.md`），有漂移测试守着。
 
 ## 为什么目录是随包分发的 YAML
 
@@ -82,12 +82,12 @@ catalog_path()  # the packaged YAML, for producers that validate against it
 `datasets.yaml` 是事实来源。改完以后：
 
 ```bash
-uv run python scripts/build_dataset_catalog_doc.py   # regenerate docs/generated/dataset_catalog.md
+uv run python scripts/build_dataset_catalog_doc.py   # regenerate docs/generated/dataset_catalog{,.zh-CN}.md
 uv run pytest packages/data-connector/tests
 ```
 
 新数据集还需要在
-`data_connector/connectors/clickhouse.py`（`BINDINGS`）里写列绑定；测试会拒绝两种情况：目录声称 ClickHouse 能提供、却没有绑定能读的条目，以及产出目录未声明列的绑定。生成文档有漂移测试，改了目录却没重新生成，CI 会失败，而不是带着过时的可读副本发布出去。
+`data_connector/connectors/clickhouse.py`（`BINDINGS`）里写列绑定；测试会拒绝两种情况：目录声称 ClickHouse 能提供、却没有绑定能读的条目，以及产出目录未声明列的绑定。生成文档有漂移测试，改了目录却没重新生成，CI 会失败，而不是带着过时的可读副本发布出去。中文版的说明文字来自 `data_connector/catalog/catalog_doc_zh.py`：数据集或列缺中文文本，或者改了英文却没改对应的中文，测试同样会失败。
 
 契约：[`specs/SPEC-0008-dataset-catalog.md`](../../specs/SPEC-0008-dataset-catalog.md)。
 范围边界（2026-10-10 决定）：qlib `.bin`

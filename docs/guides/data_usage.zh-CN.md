@@ -287,7 +287,7 @@ reference:
 2. `reference.clickhouse` 或 `reference.highfreq_config_path` 可用，**或** `reference.dataset_store` 指向一个已物化的 parquet 库
 3. 直连时，仓库根 `.env`（模板 `.env.example`）或环境变量提供 `CH_HOST` / `CH_USERNAME` / `CH_PASSWORD`（与上游数据仓库同一套键名）；入库的 YAML 既不放服务器地址也不放凭据。用 `--set` 或本地 overlay 给出的 `clickhouse.host` 仍优先于 `CH_HOST`。地址只说明去哪读、不是语义：从 `CH_HOST` 读到的地址和凭据一样属于部署信息，两个摘要都不进；写进配置的 `clickhouse.host` 进 `config_digest`，不进 `contract_digest`
 
-所有参考数据（日状态 / 原始收盘 / 复权因子 / 行业归属 / 市值 / 指数成分 / 换码表 / 证券主表）都经 `data_connector.get_dataset()` 读取，数据集的列与语义由 [`docs/generated/dataset_catalog.md`](../generated/dataset_catalog.md) 声明。每张表拉取的 provenance（数据集版本、来源、query digest、拉取时间）写进 data stage manifest 的 `reference.tables.*.provenance`。
+所有参考数据（日状态 / 原始收盘 / 复权因子 / 行业归属 / 市值 / 指数成分 / 换码表 / 证券主表）都经 `data_connector.get_dataset()` 读取，数据集的列与语义由 [`docs/generated/dataset_catalog.zh-CN.md`](../generated/dataset_catalog.zh-CN.md) 声明。每张表拉取的 provenance（数据集版本、来源、query digest、拉取时间）写进 data stage manifest 的 `reference.tables.*.provenance`。
 
 #### 物化数据集（可复现回测的推荐路径）
 
