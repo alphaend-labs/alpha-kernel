@@ -15,9 +15,9 @@
 | packages/factor-kernel/src/factor\_kernel/backtest\_api/runner.py                        |      274 |       41 |     85% |49-59, 63, 69, 73, 160, 201, 292, 312, 317, 379-385, 419, 421, 443-448, 471, 474-475, 519, 531, 535, 545, 572, 584, 634-636, 643, 646, 661, 676, 687, 750 |
 | packages/factor-kernel/src/factor\_kernel/config\_tree.py                                |      201 |        9 |     96% |21, 23, 29, 31, 54-55, 234, 389, 420 |
 | packages/factor-kernel/src/factor\_kernel/conformance/\_\_init\_\_.py                    |        4 |        0 |    100% |           |
-| packages/factor-kernel/src/factor\_kernel/conformance/adapters.py                        |      116 |       14 |     88% |44, 49, 107, 112, 115, 125, 133, 138, 142, 144, 152, 220, 236, 240 |
+| packages/factor-kernel/src/factor\_kernel/conformance/adapters.py                        |      121 |       14 |     88% |47, 52, 110, 115, 118, 128, 136, 141, 145, 147, 155, 237, 253, 257 |
 | packages/factor-kernel/src/factor\_kernel/conformance/matrix\_harness.py                 |      598 |       42 |     93% |40, 42, 220-236, 289, 325, 559-573, 645-646, 669-670, 738-740, 745, 754-755, 778-779, 880, 882, 885, 889, 906-910, 990, 1075, 1140, 1211, 1213, 1500-1501, 1522 |
-| packages/factor-kernel/src/factor\_kernel/conformance/reference\_oracles.py              |      159 |       19 |     88% |66, 71, 77-83, 134, 139, 152, 165, 172-173, 177, 189, 231, 277, 289 |
+| packages/factor-kernel/src/factor\_kernel/conformance/reference\_oracles.py              |      187 |       20 |     89% |67, 72, 78-84, 140, 145, 158, 189, 207, 214-215, 219, 231, 273, 319, 331 |
 | packages/factor-kernel/src/factor\_kernel/data/\_\_init\_\_.py                           |        0 |        0 |    100% |           |
 | packages/factor-kernel/src/factor\_kernel/data/config.py                                 |      129 |       25 |     81% |83-84, 115, 117, 121, 125-126, 135, 140, 145, 155, 171, 196, 211, 216, 218, 222, 227-235 |
 | packages/factor-kernel/src/factor\_kernel/data/dolphindb\_factor\_parse.py               |       39 |        0 |    100% |           |
@@ -48,19 +48,19 @@
 | packages/factor-kernel/src/factor\_kernel/factors/eval/reports.py                        |       20 |        0 |    100% |           |
 | packages/factor-kernel/src/factor\_kernel/factors/eval/signal.py                         |      132 |       18 |     86% |33, 91, 107, 146, 149-152, 156, 178, 182, 189, 213, 224-227, 253, 268, 278 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/\_\_init\_\_.py                   |        9 |        0 |    100% |           |
-| packages/factor-kernel/src/factor\_kernel/factors/expr/capabilities.py                   |       77 |        5 |     94% |53, 94, 564, 585, 602 |
+| packages/factor-kernel/src/factor\_kernel/factors/expr/capabilities.py                   |       77 |        5 |     94% |53, 94, 568, 589, 606 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/definedness.py                    |      168 |        2 |     99% |  150, 153 |
-| packages/factor-kernel/src/factor\_kernel/factors/expr/evaluator.py                      |     1404 |      108 |     92% |358, 428, 438, 602-603, 643, 645, 745-746, 782-790, 793, 894, 904, 1004, 1076, 1121, 1151, 1164-1166, 1168, 1173, 1189, 1211, 1217-1218, 1269, 1371, 1393-1398, 1422-1423, 1521, 1549-1550, 1578, 1584, 1607, 1640, 1652, 1681, 1691, 1699, 1783, 1827, 1849, 1874, 1905, 1913, 1940, 1966, 2010, 2191, 2210, 2224, 2239-2243, 2255, 2414, 2425-2434, 2479, 2551, 2594, 2713, 2768-2772, 2844, 2861, 2957-2958, 2967, 3138, 3179, 3197, 3200, 3212-3213, 3215, 3224-3225, 3227, 3236-3237, 3239, 3246, 3249-3253, 3269-3270, 3289, 3341 |
+| packages/factor-kernel/src/factor\_kernel/factors/expr/evaluator.py                      |     1404 |      108 |     92% |362, 432, 442, 606-607, 647, 649, 749-750, 786-794, 797, 898, 908, 1008, 1080, 1125, 1155, 1168-1170, 1172, 1177, 1193, 1215, 1221-1222, 1273, 1375, 1397-1402, 1426-1427, 1525, 1553-1554, 1582, 1588, 1611, 1644, 1656, 1685, 1695, 1703, 1787, 1831, 1853, 1878, 1909, 1917, 1944, 1970, 2014, 2203, 2222, 2236, 2251-2255, 2267, 2426, 2437-2446, 2491, 2563, 2606, 2725, 2780-2784, 2856, 2873, 2969-2970, 2979, 3150, 3191, 3209, 3212, 3224-3225, 3227, 3236-3237, 3239, 3248-3249, 3251, 3258, 3261-3265, 3281-3282, 3301, 3353 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/execution\_plan.py                |      678 |       51 |     92% |203-204, 309, 337, 638-639, 649-650, 657, 661-662, 680-682, 732, 735, 739, 837, 870-871, 929, 945, 955, 985, 1009, 1030, 1057, 1072, 1082, 1127, 1219, 1275, 1330, 1348-1349, 1352, 1388, 1417, 1435-1437, 1442, 1476-1494, 1564, 1566, 1578, 1604-1605, 1615, 1627 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/expression\_language.py           |       10 |        0 |    100% |           |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/field\_frame.py                   |       38 |        0 |    100% |           |
-| packages/factor-kernel/src/factor\_kernel/factors/expr/matrix\_materializer.py           |      632 |       17 |     97% |169, 428, 443, 485, 527, 529, 560, 656, 662, 679, 701, 774, 808, 881, 936-937, 955 |
+| packages/factor-kernel/src/factor\_kernel/factors/expr/matrix\_materializer.py           |      744 |       19 |     97% |169, 428, 443, 485, 527, 529, 560, 656, 662, 679, 701, 774, 808, 881, 936-937, 955, 1453, 1457 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/native\_operators.py              |       99 |       10 |     90% |69, 71, 127-130, 152, 166, 183-184 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/normalizer.py                     |      183 |        5 |     97% |157, 172, 243, 342, 366 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/numeric\_primitives.py            |       36 |        3 |     92% | 29-30, 62 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/operator\_plan.py                 |      100 |        3 |     97% |217, 227, 266 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/operators.py                      |      153 |       18 |     88% |96-97, 99-102, 104-105, 122, 133, 137, 141, 1119, 1122, 1125, 1129, 1131, 1190, 1210, 1215 |
-| packages/factor-kernel/src/factor\_kernel/factors/expr/pandas\_panel\_materializer.py    |       95 |        7 |     93% |73, 76, 97, 132, 149, 158, 176 |
+| packages/factor-kernel/src/factor\_kernel/factors/expr/pandas\_panel\_materializer.py    |       87 |        6 |     93% |74, 77, 98, 133, 168, 181 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/panel\_materializer.py            |       92 |        8 |     91% |16, 43, 48, 88, 126, 134, 144, 150 |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/provider\_batch.py                |       36 |        0 |    100% |           |
 | packages/factor-kernel/src/factor\_kernel/factors/expr/registry\_doc.py                  |       43 |        1 |     98% |       101 |
@@ -223,7 +223,7 @@
 | packages/model-bench/src/model\_bench/training/tabular\_pipeline.py                      |      382 |       56 |     85% |104-105, 109, 113, 117, 150, 159, 205-221, 232, 240, 282, 385-389, 401-405, 410, 430, 442-445, 452, 470, 472, 476, 480, 511, 517, 537, 561, 565-567, 580, 582, 584, 596, 614, 621, 624, 639, 642, 663, 687, 693, 699, 741, 786-787 |
 | packages/model-bench/src/model\_bench/training/train\_check.py                           |       82 |       82 |      0% |     3-167 |
 | packages/model-bench/src/model\_bench/training/trainer.py                                |      231 |       56 |     76% |145, 148-153, 212-213, 285, 340, 357-363, 383-387, 390-401, 406-410, 417, 424-426, 432-433, 444-446, 454-457, 461-470 |
-| **TOTAL**                                                                                | **28002** | **5009** | **82%** |           |
+| **TOTAL**                                                                                | **28139** | **5011** | **82%** |           |
 
 
 ## Setup coverage badge
