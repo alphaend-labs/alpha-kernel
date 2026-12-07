@@ -2,7 +2,7 @@
 id: SPEC-0005
 title: 因子评估 policy
 status: active
-version: 2.1.0
+version: 2.1.1
 owner: factor-kernel
 implementation:
   - packages/factor-kernel/src/factor_kernel/semantics.py
@@ -58,8 +58,7 @@ min-periods 合约：它提供 `min_periods` 阈值、panel alignment 与非有�
 `OperatorSpec.missing_semantics` 声明，不是面向调用方的 run 级旋钮。
 
 数学定义确有差异时，正确做法是**新增带语义后缀的显式变体**（`TS_MAD_MEDIAN`、
-`WMA_EXP_DECAY_0P9`、`TS_PCTCHANGE_ZERO_FILL`），在映射表登记，并由显式 source profile
-触发。反面做法是让同一个 canonical 名在不同上下文下算出不同结果。
+`TS_SKEW_BIASED`），在映射表登记，并由显式 source profile 触发。反面做法是让同一个 canonical 名在不同上下文下算出不同结果。
 
 ## 算子级缺失语义
 
@@ -286,11 +285,9 @@ policy 只决定历史从哪天开始读，不决定读哪些行。整个表达�
 
 `test_every_mapped_operator_has_a_baseline` 把两者绑在一起：**映射表新增一行而没有对应基线，测试直接失败**。
 
-### 基线固化时发现的一处文档缺口
+### 零分母的百分比变化
 
-`TS_PCTCHANGE_ZERO_FILL` 的表述是「仅将缺失结果填为 `0`」，但没说零分母的情况。实测：分母为 0 时 pandas 给出的是 `inf` 而非 `NaN`，填充步骤够不着它，随后被 run-wide `non_finite_output=coerce_to_nan` 转成缺失。
-
-也就是说**零分母在 canonical 与 zero-fill 变体里都是缺失**，只有「输入缺失」才会被填成 `0`。这条已固化在 `test_zero_fill_does_not_cover_a_zero_denominator`。
+`TS_PCTCHANGE` 在分母为 0 时，pandas 给出的是 `inf` 而非 `NaN`，随后被 run-wide `non_finite_output=coerce_to_nan` 转成缺失。基线固化时这一点曾是映射表的缺口，现固化在 `test_zero_denominator_pct_change_is_missing`。
 
 ### 矩阵后端的容差不具不连续算子可组合性
 

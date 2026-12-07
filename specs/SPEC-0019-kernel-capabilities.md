@@ -2,7 +2,7 @@
 id: SPEC-0019
 title: kernel 公共门面、能力声明（kernel_capabilities/v1）与 registry fingerprint
 status: active
-version: 1.1.1
+version: 1.2.0
 owner: factor-kernel
 implementation:
   - packages/factor-kernel/src/factor_kernel/api.py
@@ -90,6 +90,10 @@ environment **从不改写** `operators`，也不进任何 fingerprint，所以�
 
 - 新增算子、字段，或给后端补数值能力：输出变化、相应 fingerprint 变化，属于正常演进，不算破坏性。
 - 新增或删除一个 source profile（删除时连同它的全部 revision）：`source_profiles[]` 多一项或少一项，`source_profiles_fingerprint` 与 `capabilities_fingerprint` 都随之变化；schema、字段含义和 fingerprint 算法不变，仍在 `kernel_capabilities/v1` 内。删除另有一层兼容后果，须单独看待：它在结构上兼容，但不再保证能执行旧产物——仍声明该 profile 的持久化声明从此以 `Unknown source_profile` 失败，要复现只能固定最后一个还支持它的 kernel 提交。`alphaloop_function_lib_v1` 即按此删除，最后一个支持它的提交记在删除它的 issue 里。
+- 删除一个算子：`operators[]` 少一项，`operator_registry_fingerprint`、`registry_fingerprint` 与 `capabilities_fingerprint` 随之变化；payload 结构、字段含义和 fingerprint 算法不变，仍在 `kernel_capabilities/v1` 内。但在公式层面它是破坏性的，同一 PR 里须做到三点：
+  - 引用被删算子的表达式在 planning 期失败，`reason_code` 为 `unknown_operator`，消息为 `unknown_operator: Operator <NAME> is not registered.`，不经别名或自动改写换成别的定义；
+  - 在 `docs/reference/operator_semantic_mappings.md`（及中文版）的「已删除的兼容算子」一节逐个记下删除原因、替代写法或处理建议，以及最后一个仍注册它的 kernel 提交；原有对账记录移到该节保留；
+  - bundle 只记录 `operator_registry_fingerprint`，读取时不核验，所以旧 bundle 照常通过 schema 校验并能加载。这不代表其中的公式都还能执行：引用被删算子的那些按上一条失败，要复现只能固定到记下的那个提交。
 - 改变已有字段的含义、删字段、改 `reason_code` / `conditions` 的已有取值：破坏性变更，`schema` 升到 `kernel_capabilities/v2`。
 - 改 fingerprint 的覆盖范围或规范化方式：破坏性变更，同上，因为下游记录的 fingerprint 会全部失配。
 - 新增 `reason_code` 或条件代码：可以在 v1 内加，但同一 PR 里要更新本文件和测试。

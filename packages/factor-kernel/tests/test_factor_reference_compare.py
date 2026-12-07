@@ -78,7 +78,7 @@ def test_run_factor_reference_compare_writes_performance_report(tmp_path: Path) 
 def test_reference_compare_uses_execution_plan_to_block_planned_operators(tmp_path: Path) -> None:
     library_path = tmp_path / "factors.csv"
     library_path.write_text(
-        'factor_name,factor_expression\nPlanned,"TS_QUANTILE_FULL_DOMAIN($close, 0.5)"\n',
+        'factor_name,factor_expression\nPlanned,"ABS(SEQUENCE(3))"\n',
         encoding="utf-8",
     )
     execution_path = tmp_path / "execution.parquet"

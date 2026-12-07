@@ -38,7 +38,7 @@
 | `INDUSTRY_NEUTRALIZE` | cross_sectional | binary | custom | numpy+pandas |  | native |  |  | 按日减去行业组均值：x 减去当日同一类别标签下有限 x 的均值。标签缺失或 x 非有限时结果缺失；组内只有一只时结果为 0。 |
 | `INV` | elementwise | unary | rewrite | lowered |  | native |  | lowered DAG | 倒数。 |
 | `KURT` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | 截面无偏 Fisher 超额峰度。 |
-| `KURT_BIASED` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | 截面有偏 Fisher 超额峰度，AlphaLoop function_lib 使用的定义。 |
+| `KURT_BIASED` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | 截面有偏 Fisher 超额峰度；日期是否可用按运行策略判定。 |
 | `LOG` | elementwise | unary | qlib | numpy+pandas | Log | native |  |  | 自然对数。 |
 | `LOG1P` | elementwise | unary | rewrite | numpy+pandas |  | native |  |  | 1 加输入后的自然对数，即 ln(1+x)。 |
 | `LOWDAY` | time_series | binary | rewrite | lowered |  | native |  | lowered DAG | 距最早一次滚动最小值的期数，从 1 开始计。 |
@@ -62,7 +62,6 @@
 | `RETURNS` | time_series | unary | rewrite | lowered |  | native |  | lowered DAG | 单期收益率。 |
 | `RMA` | time_series | binary | custom | numpy+pandas |  | native | `window >= 2` | recursive: hold / mask / rolling_valid | Wilder 移动平均：以运行历史中第一个满窗算术均值为种子，此后 alpha = 1/n。 |
 | `RSI` | time_series | binary | rewrite | lowered |  | native | `window >= 2` | lowered DAG | 经典 Wilder RSI：初始用窗口均值，alpha = 1/n。 |
-| `RSI_EMA_SPAN` | time_series | binary | rewrite | lowered |  | native |  | lowered DAG | AlphaLoop 兼容的 RSI：涨跌均值用 span 形式的调整型 EMA（alpha = 2/(n+1)），在来源数据断档处保留递归值。 |
 | `SCALE` | cross_sectional | variable | pandas | numpy+pandas |  | pandas_post |  |  | 截面绝对值和缩放的来源写法（默认目标 1）。 |
 | `SEQUENCE` | time_series | unary | custom |  |  | planned |  |  | 广播一个时间序号序列。 |
 | `SIGN` | elementwise | unary | qlib | numpy+pandas | Sign | native |  |  | 符号。 |
@@ -94,10 +93,8 @@
 | `TS_MEDIAN` | time_series | binary | rewrite | pandas |  | native |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动中位数。 |
 | `TS_MIN` | time_series | binary | qlib | numpy+pandas | Min | native |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动最小值。 |
 | `TS_PCTCHANGE` | time_series | binary | rewrite | pandas |  | native |  |  | 相对滞后值的百分比变化。 |
-| `TS_PCTCHANGE_ZERO_FILL` | time_series | binary | pandas | pandas |  | pandas_post |  |  | AlphaLoop 兼容的百分比变化，缺失的输出补零。 |
 | `TS_PRODUCT` | time_series | binary | custom | numpy+pandas |  | native |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动连乘。 |
 | `TS_QUANTILE` | time_series | ternary | qlib | pandas | Quantile | native |  | rolling: factual_rows / drop_missing / emit_reduction | 滚动分位数。 |
-| `TS_QUANTILE_FULL_DOMAIN` | time_series | binary | custom |  |  | planned |  |  | 非因果的全输入域分位数兼容变体；刻意不允许执行。 |
 | `TS_RANK` | time_series | binary | qlib | pandas | Rank | native |  | rolling: factual_rows / drop_missing / require_current | 滚动时序排名。 |
 | `TS_RESI` | time_series | binary | qlib | numpy+pandas | Resi | native | `window >= 2` | rolling: factual_rows / drop_missing / require_current | 滚动回归残差。 |
 | `TS_RSQUARE` | time_series | binary | qlib | numpy+pandas | Rsquare | native | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | 滚动回归的 R²。 |
@@ -111,7 +108,6 @@
 | `VAR` | time_series | binary | qlib | pandas | Var | native |  | inherits `TS_VAR` | 滚动方差，TS_VAR 的别名。 |
 | `WMA` | time_series | binary | qlib | pandas | WMA | native |  | rolling: factual_rows / drop_missing / emit_reduction | 加权移动平均。 |
 | `WMA_EXP_DECAY` | time_series | ternary | pandas | pandas |  | pandas_post |  | rolling: factual_rows / drop_missing / emit_reduction | 显式指定衰减系数的滚动指数衰减加权均值。 |
-| `WMA_EXP_DECAY_0P9` | time_series | binary | pandas | pandas |  | pandas_post |  | inherits `WMA_EXP_DECAY` | 与 AlphaLoop 权重兼容的指数衰减均值（decay=0.9）；缺失窗口按运行策略处理。 |
 | `ZSCORE` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | 截面 z-score。 |
 | `ZSCORE_POPULATION` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | 用总体标准差的截面 z-score。 |
 | `ZSCORE_SAMPLE` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | 用样本标准差的截面 z-score。 |

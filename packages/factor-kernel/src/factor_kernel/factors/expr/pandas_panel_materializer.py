@@ -92,9 +92,7 @@ def pandas_pct_change(
     frame = _packed_frame(source)
     with np.errstate(divide="ignore", invalid="ignore"):
         result = frame / frame.shift(periods) - 1.0
-    if output_policy == "zero_fill":
-        result = result.fillna(0.0)
-    elif output_policy != "propagate":
+    if output_policy != "propagate":
         raise ValueError(f"Unsupported percentage-change output policy: {output_policy!r}")
     return _from_packed_frame(source, result)
 

@@ -39,7 +39,7 @@ OPERATOR_DESCRIPTIONS_ZH: dict[str, str] = {
     ),
     "INV": "倒数。",
     "KURT": "截面无偏 Fisher 超额峰度。",
-    "KURT_BIASED": "截面有偏 Fisher 超额峰度，AlphaLoop function_lib 使用的定义。",
+    "KURT_BIASED": "截面有偏 Fisher 超额峰度；日期是否可用按运行策略判定。",
     "LOG": "自然对数。",
     "LOG1P": "1 加输入后的自然对数，即 ln(1+x)。",
     "LOWDAY": "距最早一次滚动最小值的期数，从 1 开始计。",
@@ -63,10 +63,6 @@ OPERATOR_DESCRIPTIONS_ZH: dict[str, str] = {
     "RETURNS": "单期收益率。",
     "RMA": "Wilder 移动平均：以运行历史中第一个满窗算术均值为种子，此后 alpha = 1/n。",
     "RSI": "经典 Wilder RSI：初始用窗口均值，alpha = 1/n。",
-    "RSI_EMA_SPAN": (
-        "AlphaLoop 兼容的 RSI：涨跌均值用 span 形式的调整型 EMA（alpha = 2/(n+1)），"
-        "在来源数据断档处保留递归值。"
-    ),
     "SCALE": "截面绝对值和缩放的来源写法（默认目标 1）。",
     "SEQUENCE": "广播一个时间序号序列。",
     "SIGN": "符号。",
@@ -101,10 +97,8 @@ OPERATOR_DESCRIPTIONS_ZH: dict[str, str] = {
     "TS_MEDIAN": "滚动中位数。",
     "TS_MIN": "滚动最小值。",
     "TS_PCTCHANGE": "相对滞后值的百分比变化。",
-    "TS_PCTCHANGE_ZERO_FILL": "AlphaLoop 兼容的百分比变化，缺失的输出补零。",
     "TS_PRODUCT": "滚动连乘。",
     "TS_QUANTILE": "滚动分位数。",
-    "TS_QUANTILE_FULL_DOMAIN": "非因果的全输入域分位数兼容变体；刻意不允许执行。",
     "TS_RANK": "滚动时序排名。",
     "TS_RESI": "滚动回归残差。",
     "TS_RSQUARE": "滚动回归的 R²。",
@@ -118,9 +112,6 @@ OPERATOR_DESCRIPTIONS_ZH: dict[str, str] = {
     "VAR": "滚动方差，TS_VAR 的别名。",
     "WMA": "加权移动平均。",
     "WMA_EXP_DECAY": "显式指定衰减系数的滚动指数衰减加权均值。",
-    "WMA_EXP_DECAY_0P9": (
-        "与 AlphaLoop 权重兼容的指数衰减均值（decay=0.9）；缺失窗口按运行策略处理。"
-    ),
     "ZSCORE": "截面 z-score。",
     "ZSCORE_POPULATION": "用总体标准差的截面 z-score。",
     "ZSCORE_SAMPLE": "用样本标准差的截面 z-score。",

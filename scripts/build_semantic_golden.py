@@ -80,7 +80,6 @@ INDUSTRY: dict[str, list[str | None]] = {
 # next to each other on purpose: the baseline's job is to keep them distinct.
 EXPRESSIONS = [
     "TS_PCTCHANGE($close, 1)",
-    "TS_PCTCHANGE_ZERO_FILL($close, 1)",
     "TS_MAD($close, 3)",
     "TS_MAD_MEDIAN($close, 3)",
     "TS_KURT($close, 4)",
@@ -107,11 +106,9 @@ EXPRESSIONS = [
     "SMA($close, 3, 1)",
     "SMA_EWM_ADJUSTED($close, 3, 2)",
     "RSI($close, 3)",
-    "RSI_EMA_SPAN($close, 3)",
     "EMA($close, 3)",
     "WMA($close, 3)",
     "DECAY_LINEAR($close, 3)",
-    "WMA_EXP_DECAY_0P9($close, 3)",
     "WMA_EXP_DECAY($close, 3, 0.5)",
     "LOG1P($close)",
     "INV($close)",

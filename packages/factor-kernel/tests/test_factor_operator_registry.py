@@ -206,11 +206,6 @@ def test_preplanning_rewrites_compile_from_operator_spec_expressions() -> None:
             "(RMA(MAX(DELTA($0, 1), 0), $1) + "
             "RMA(MAX(0 - DELTA($0, 1), 0), $1)))"
         ),
-        "RSI_EMA_SPAN": (
-            "(100 * EMA(MAX(DELTA($0, 1), 0), $1)) / "
-            "(EMA(MAX(DELTA($0, 1), 0), $1) + "
-            "EMA(MAX(0 - DELTA($0, 1), 0), $1))"
-        ),
         "SIGNED_POWER": "SIGN($0) * POW(ABS($0), $1)",
         "SUMAC": "TS_SUM($0, $1)",
         "SUMIF": "TS_SUM($0 * $2, $1)",
@@ -329,14 +324,6 @@ def test_operator_registry_exposes_complete_prompt_metadata() -> None:
     assert rsi.argument_kinds == ("series", "window")
     assert rsi.description == "Classic Wilder RSI with initial window means and alpha = 1/n."
     assert rsi.window_semantics == "recursive"
-    rsi_ema_span = DEFAULT_OPERATOR_REGISTRY.require("RSI_EMA_SPAN")
-    assert rsi_ema_span.support_level == "native"
-    assert rsi_ema_span.scope == "time_series"
-    assert rsi_ema_span.argument_kinds == ("series", "window")
-    assert rsi_ema_span.description == (
-        "AlphaLoop-compatible RSI from adjusted span-based EMA gain/loss means (alpha = 2/(n+1)), retaining the recursive value across source gaps."
-    )
-    assert rsi_ema_span.window_semantics == "recursive"
 
     assert DEFAULT_OPERATOR_REGISTRY.require("DELAY").window_semantics == "lag"
 
@@ -413,7 +400,6 @@ def test_temporal_primitives_have_a_complete_missing_semantics_contract() -> Non
         ("STD", "TS_STD"),
         ("VAR", "TS_VAR"),
         ("SUM", "TS_SUM"),
-        ("WMA_EXP_DECAY_0P9", "WMA_EXP_DECAY"),
     ],
 )
 def test_primitive_aliases_inherit_one_missing_semantics_declaration(
@@ -430,7 +416,7 @@ def test_primitive_aliases_inherit_one_missing_semantics_declaration(
     )
 
 
-@pytest.mark.parametrize("name", ["ADV", "BB_UPPER", "DECAYLINEAR", "MACD", "RSI", "RSI_EMA_SPAN"])
+@pytest.mark.parametrize("name", ["ADV", "BB_UPPER", "DECAYLINEAR", "MACD", "RSI"])
 def test_lowered_dags_do_not_duplicate_primitive_missing_semantics(name: str) -> None:
     spec = DEFAULT_OPERATOR_REGISTRY.require(name)
 

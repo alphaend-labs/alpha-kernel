@@ -34,7 +34,7 @@ Generated from `factor_kernel.factors.expr.operators.DEFAULT_OPERATOR_REGISTRY` 
 | `INDUSTRY_NEUTRALIZE` | cross_sectional | binary | custom | numpy+pandas |  | native |  |  | Subtract each date's industry-group mean: x minus the mean of finite x sharing the same category label on that date. A missing label or a non-finite x gives a missing value; a group of one gives 0. |
 | `INV` | elementwise | unary | rewrite | lowered |  | native |  | lowered DAG | Reciprocal of a value. |
 | `KURT` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | Cross-sectional unbiased Fisher excess kurtosis. |
-| `KURT_BIASED` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | Cross-sectional biased Fisher excess kurtosis used by AlphaLoop function_lib. |
+| `KURT_BIASED` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | Cross-sectional biased Fisher excess kurtosis; date availability follows run policy. |
 | `LOG` | elementwise | unary | qlib | numpy+pandas | Log | native |  |  | Natural logarithm. |
 | `LOG1P` | elementwise | unary | rewrite | numpy+pandas |  | native |  |  | Natural logarithm of one plus the input. |
 | `LOWDAY` | time_series | binary | rewrite | lowered |  | native |  | lowered DAG | One-based periods since the oldest rolling minimum. |
@@ -58,7 +58,6 @@ Generated from `factor_kernel.factors.expr.operators.DEFAULT_OPERATOR_REGISTRY` 
 | `RETURNS` | time_series | unary | rewrite | lowered |  | native |  | lowered DAG | One-period return. |
 | `RMA` | time_series | binary | custom | numpy+pandas |  | native | `window >= 2` | recursive: hold / mask / rolling_valid | Wilder moving average seeded by the first full-window arithmetic mean in run history, then alpha = 1/n. |
 | `RSI` | time_series | binary | rewrite | lowered |  | native | `window >= 2` | lowered DAG | Classic Wilder RSI with initial window means and alpha = 1/n. |
-| `RSI_EMA_SPAN` | time_series | binary | rewrite | lowered |  | native |  | lowered DAG | AlphaLoop-compatible RSI from adjusted span-based EMA gain/loss means (alpha = 2/(n+1)), retaining the recursive value across source gaps. |
 | `SCALE` | cross_sectional | variable | pandas | numpy+pandas |  | pandas_post |  |  | Source spelling for cross-sectional absolute-sum scaling (default target 1). |
 | `SEQUENCE` | time_series | unary | custom |  |  | planned |  |  | Broadcast a time-ordinal sequence. |
 | `SIGN` | elementwise | unary | qlib | numpy+pandas | Sign | native |  |  | Sign of a value. |
@@ -90,10 +89,8 @@ Generated from `factor_kernel.factors.expr.operators.DEFAULT_OPERATOR_REGISTRY` 
 | `TS_MEDIAN` | time_series | binary | rewrite | pandas |  | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling median. |
 | `TS_MIN` | time_series | binary | qlib | numpy+pandas | Min | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling minimum. |
 | `TS_PCTCHANGE` | time_series | binary | rewrite | pandas |  | native |  |  | Percentage change over a lag. |
-| `TS_PCTCHANGE_ZERO_FILL` | time_series | binary | pandas | pandas |  | pandas_post |  |  | AlphaLoop-compatible percentage change with zero-filled missing outputs. |
 | `TS_PRODUCT` | time_series | binary | custom | numpy+pandas |  | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling product. |
 | `TS_QUANTILE` | time_series | ternary | qlib | pandas | Quantile | native |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling quantile. |
-| `TS_QUANTILE_FULL_DOMAIN` | time_series | binary | custom |  |  | planned |  |  | Non-causal full-input-domain quantile compatibility variant; execution is intentionally blocked. |
 | `TS_RANK` | time_series | binary | qlib | pandas | Rank | native |  | rolling: factual_rows / drop_missing / require_current | Rolling time-series rank. |
 | `TS_RESI` | time_series | binary | qlib | numpy+pandas | Resi | native | `window >= 2` | rolling: factual_rows / drop_missing / require_current | Rolling regression residual. |
 | `TS_RSQUARE` | time_series | binary | qlib | numpy+pandas | Rsquare | native | `window >= 2` | rolling: factual_rows / drop_missing / emit_reduction | Rolling regression R-squared. |
@@ -107,7 +104,6 @@ Generated from `factor_kernel.factors.expr.operators.DEFAULT_OPERATOR_REGISTRY` 
 | `VAR` | time_series | binary | qlib | pandas | Var | native |  | inherits `TS_VAR` | Rolling variance alias for TS_VAR. |
 | `WMA` | time_series | binary | qlib | pandas | WMA | native |  | rolling: factual_rows / drop_missing / emit_reduction | Weighted moving average. |
 | `WMA_EXP_DECAY` | time_series | ternary | pandas | pandas |  | pandas_post |  | rolling: factual_rows / drop_missing / emit_reduction | Rolling exponentially decayed weighted mean with explicit decay. |
-| `WMA_EXP_DECAY_0P9` | time_series | binary | pandas | pandas |  | pandas_post |  | inherits `WMA_EXP_DECAY` | AlphaLoop-weight-compatible exponentially decayed mean (decay=0.9); missing windows follow run policy. |
 | `ZSCORE` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | Cross-sectional z-score. |
 | `ZSCORE_POPULATION` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | Cross-sectional z-score with population standard deviation. |
 | `ZSCORE_SAMPLE` | cross_sectional | unary | pandas | numpy+pandas |  | pandas_post |  |  | Cross-sectional z-score with sample standard deviation. |

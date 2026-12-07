@@ -331,13 +331,6 @@ FRAME_MATERIALIZER_CAPABILITIES: tuple[FrameMaterializerCapability, ...] = (
     ),
     FrameMaterializerCapability(
         "call",
-        "exponential_decay_wma_0p9",
-        (("WMA_EXP_DECAY_0P9", "WMA_EXP_DECAY_0P9"),),
-        min_args=2,
-        max_args=2,
-    ),
-    FrameMaterializerCapability(
-        "call",
         "pair_rolling",
         (("TS_CORR", "corr"), ("TS_COVARIANCE", "cov")),
         min_args=3,
@@ -383,10 +376,7 @@ FRAME_MATERIALIZER_CAPABILITIES: tuple[FrameMaterializerCapability, ...] = (
     FrameMaterializerCapability(
         "call",
         "pct_change",
-        (
-            ("TS_PCTCHANGE", "propagate"),
-            ("TS_PCTCHANGE_ZERO_FILL", "zero_fill"),
-        ),
+        (("TS_PCTCHANGE", "propagate"),),
         2,
         2,
     ),
@@ -496,11 +486,6 @@ NUMERIC_BACKEND_CAPABILITIES: tuple[NumericBackendCapability, ...] = (
     _numeric_capability_from_materializer(
         "pandas",
         "exponential_decay_wma",
-        numeric_handler_key="pandas_exponential_decay_wma",
-    ),
-    _numeric_capability_from_materializer(
-        "pandas",
-        "exponential_decay_wma_0p9",
         numeric_handler_key="pandas_exponential_decay_wma",
     ),
     _numeric_capability_from_materializer(
