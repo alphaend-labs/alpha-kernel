@@ -111,7 +111,7 @@ is illegal. It is not changed automatically to `CS_QUANTILE`, because that would
 
 In a static audit of a 160-factor library mined with AlphaLoop, the three-argument form appears in
 1 factor / 1 call and can go straight to the `TS_QUANTILE` path; the two-argument form appears in 1 factor / 2 calls and is
-blocked explicitly by the legacy variant above. The textual intent of the Leader factor containing those two is a cross-sectional screen; AlphaLoop should rewrite it explicitly
+now rejected for its illegal arity (calling the removed `TS_QUANTILE_FULL_DOMAIN` by name fails as an unknown operator). The textual intent of the Leader factor containing those two is a cross-sectional screen; AlphaLoop should rewrite it explicitly
 as `CS_QUANTILE` and re-validate, rather than have the compatibility layer guess the semantics for it.
 
 ## SMA semantic boundary

@@ -109,8 +109,8 @@ evaluation domain。原先的 `alphaloop_function_lib_v1` source profile 会把�
 二参调用现在因 arity 不合法而拒绝。这里不自动改成 `CS_QUANTILE`，因为这会静默改变已挖因子的数值定义。
 
 对一个用 AlphaLoop 挖出的 160 个因子的因子库做静态审计，三参形态出现在
-1 个因子/1 次调用，可直接进入 `TS_QUANTILE` 路径；二参形态出现在 1 个因子/2 次调用，会被
-上述 legacy 变体明确阻断。后二者所在 Leader 因子的文字意图是截面筛选，后续应由 AlphaLoop 侧显式
+1 个因子/1 次调用，可直接进入 `TS_QUANTILE` 路径；二参形态出现在 1 个因子/2 次调用，现在因
+arity 不合法而拒绝（按名字直接调用已删除的 `TS_QUANTILE_FULL_DOMAIN` 则报 unknown operator）。后二者所在 Leader 因子的文字意图是截面筛选，后续应由 AlphaLoop 侧显式
 改写为 `CS_QUANTILE` 并重新验证，而不是在兼容层替它猜测语义。
 
 ## SMA 语义边界
