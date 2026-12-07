@@ -163,9 +163,8 @@ def test_every_source_profile_mapping_is_in_the_table() -> None:
     mapping, and its target cell holds the target called with the same arguments
     (a profile rewrite renames the operator and keeps the arguments). Compound
     rows (`A(x) / B(x, p)`) do not count, so a row cannot vouch for a call shape
-    it does not spell out. Targets still `planned` (blocked, e.g.
-    `TS_QUANTILE_FULL_DOMAIN`) are not implemented and are documented in their
-    own sections instead.
+    it does not spell out. Targets still `planned` are not implemented and are
+    documented in their own sections instead.
     """
     documented = set()
     for source, target in mapping_rows(MAPPINGS_DOC):
@@ -198,11 +197,8 @@ def test_compatibility_variants_stay_distinct_from_canonical(baseline: dict) -> 
     numbers would still look plausible; only a row-by-row comparison catches it.
     """
     pairs = [
-        ("TS_PCTCHANGE($close, 1)", "TS_PCTCHANGE_ZERO_FILL($close, 1)"),
         ("TS_MAD($close, 3)", "TS_MAD_MEDIAN($close, 3)"),
-        ("WMA($close, 3)", "WMA_EXP_DECAY_0P9($close, 3)"),
-        ("WMA_EXP_DECAY($close, 3, 0.5)", "WMA_EXP_DECAY_0P9($close, 3)"),
-        ("RSI($close, 3)", "RSI_EMA_SPAN($close, 3)"),
+        ("WMA($close, 3)", "WMA_EXP_DECAY($close, 3, 0.5)"),
     ]
     for canonical, variant in pairs:
         left = [row["value"] for row in baseline["results"][canonical]]
@@ -276,32 +272,22 @@ def test_documented_edge_semantics_are_pinned(
 def test_missing_values_are_null_not_zero(baseline: dict) -> None:
     """`None` and `0.0` must stay distinguishable in the serialized baseline.
 
-    TS_PCTCHANGE_ZERO_FILL exists precisely to turn one into the other; if the
-    encoding collapsed them, the baseline could not tell the two apart.
+    A percentage change of zero and a missing percentage change are different
+    answers; if the encoding collapsed them, the baseline could not tell a
+    "no change" from "no data".
     """
-    canonical = baseline["results"]["TS_PCTCHANGE($close, 1)"]
-    filled = baseline["results"]["TS_PCTCHANGE_ZERO_FILL($close, 1)"]
+    values = [row["value"] for row in baseline["results"]["TS_PCTCHANGE($close, 1)"]]
 
-    assert any(row["value"] is None for row in canonical)
-    assert any(row["value"] == 0.0 for row in filled)
+    assert None in values
+    assert 0.0 in values
 
 
-def test_zero_fill_does_not_cover_a_zero_denominator(baseline: dict) -> None:
-    """The zero-fill variant fills *missing* results, not *non-finite* ones.
+def test_zero_denominator_pct_change_is_missing(baseline: dict) -> None:
+    """A zero denominator gives a missing value, not `inf` and not `0`.
 
-    CCC goes 0.0 -> 2.0 on 2024-01-04, so pct_change divides by zero and yields
-    inf rather than NaN. The fill step therefore does not touch it, and the
-    run-wide `non_finite_output=coerce_to_nan` policy turns it into a missing
-    value afterwards.
-
-    The mapping table's prose ("仅将缺失结果填为 0") does not spell this case
-    out, so the distinction is pinned here: a zero denominator stays missing in
-    both the canonical operator and its zero-fill variant.
+    CCC goes 0.0 -> 2.0 on 2024-01-04, so the division yields inf, which the
+    run-wide `non_finite_output=coerce_to_nan` policy turns into a missing
+    value. AAA has no 2024-01-04 observation, so the next row is missing too.
     """
     assert value_at(baseline, "TS_PCTCHANGE($close, 1)", "2024-01-04", "CCC") is None
-    assert value_at(baseline, "TS_PCTCHANGE_ZERO_FILL($close, 1)", "2024-01-04", "CCC") is None
-
-    # A genuinely missing input, by contrast, does get filled: AAA has no
-    # 2024-01-04 observation, and the following row is filled to 0.0.
     assert value_at(baseline, "TS_PCTCHANGE($close, 1)", "2024-01-05", "AAA") is None
-    assert value_at(baseline, "TS_PCTCHANGE_ZERO_FILL($close, 1)", "2024-01-05", "AAA") == 0.0

@@ -31,10 +31,10 @@ LEGACY_PROFILE = SourceProfile(
     name="legacy_function_lib_v1",
     version="1",
     call_mappings=(
-        SourceProfileCallMapping("TS_PCTCHANGE", 2, "TS_PCTCHANGE_ZERO_FILL"),
+        SourceProfileCallMapping("TS_KURT", 2, "TS_KURT_BIASED"),
         SourceProfileCallMapping("TS_MAD", 2, "TS_MAD_MEDIAN"),
         SourceProfileCallMapping("LOG", 1, "LOG1P"),
-        SourceProfileCallMapping("WMA", 2, "WMA_EXP_DECAY_0P9"),
+        SourceProfileCallMapping("TS_SKEW", 2, "TS_SKEW_BIASED"),
         SourceProfileCallMapping("STD", 1, "CS_STD_SAMPLE"),
     ),
 )
@@ -75,29 +75,29 @@ def test_removed_alphaloop_profile_is_no_longer_resolvable() -> None:
 
 def test_source_profile_rewrites_only_exact_nested_call_shapes() -> None:
     applied = apply_source_profile(
-        "TS_MAD(LOG($close), 20) + WMA($volume, 5) + STD($return) + TS_STD($return, 5)",
+        "TS_MAD(LOG($close), 20) + TS_SKEW($volume, 5) + STD($return) + TS_STD($return, 5)",
         source_profile=LEGACY_PROFILE,
     )
 
     assert applied.profiled_expression == (
-        "TS_MAD_MEDIAN(LOG1P($close), 20) + WMA_EXP_DECAY_0P9($volume, 5) + "
+        "TS_MAD_MEDIAN(LOG1P($close), 20) + TS_SKEW_BIASED($volume, 5) + "
         "CS_STD_SAMPLE($return) + TS_STD($return, 5)"
     )
     assert applied.applied_mappings == (
         "LOG/1->LOG1P",
         "TS_MAD/2->TS_MAD_MEDIAN",
-        "WMA/2->WMA_EXP_DECAY_0P9",
+        "TS_SKEW/2->TS_SKEW_BIASED",
         "STD/1->CS_STD_SAMPLE",
     )
 
 
 def test_source_profile_does_not_rewrite_fields_or_wrong_arity_calls() -> None:
     applied = apply_source_profile(
-        "$WMA + WMA($close, 5, 0.9) + TS_PCTCHANGE($close)",
+        "$TS_SKEW + TS_SKEW($close, 5, 0.9) + TS_KURT($close)",
         source_profile=LEGACY_PROFILE,
     )
 
-    assert applied.profiled_expression == "$WMA + WMA($close, 5, 0.9) + TS_PCTCHANGE($close)"
+    assert applied.profiled_expression == "$TS_SKEW + TS_SKEW($close, 5, 0.9) + TS_KURT($close)"
     assert not applied.applied_mappings
 
 
@@ -105,9 +105,9 @@ def test_source_profile_does_not_rewrite_fields_or_wrong_arity_calls() -> None:
     ("expression", "expected", "mapping_id"),
     [
         (
-            "ts_pctchange($close, 20)",
-            "TS_PCTCHANGE_ZERO_FILL($close, 20)",
-            "TS_PCTCHANGE/2->TS_PCTCHANGE_ZERO_FILL",
+            "ts_kurt($close, 20)",
+            "TS_KURT_BIASED($close, 20)",
+            "TS_KURT/2->TS_KURT_BIASED",
         ),
         (
             "Mad($close, 20)",
@@ -116,9 +116,9 @@ def test_source_profile_does_not_rewrite_fields_or_wrong_arity_calls() -> None:
         ),
         ("Log($close)", "LOG1P($close)", "LOG/1->LOG1P"),
         (
-            "Wma($close, 5)",
-            "WMA_EXP_DECAY_0P9($close, 5)",
-            "WMA/2->WMA_EXP_DECAY_0P9",
+            "Ts_Skew($close, 5)",
+            "TS_SKEW_BIASED($close, 5)",
+            "TS_SKEW/2->TS_SKEW_BIASED",
         ),
         ("Std($close)", "CS_STD_SAMPLE($close)", "STD/1->CS_STD_SAMPLE"),
     ],
@@ -136,28 +136,28 @@ def test_execution_plan_applies_profile_after_normalizing_source_operator_aliase
 
 def test_execution_plan_records_source_profile_and_mappings() -> None:
     plan = build_execution_plan(
-        "RANK(WMA(LOG($close), 5))",
+        "RANK(TS_SKEW(LOG($close), 5))",
         source_profile=LEGACY_PROFILE,
     )
 
-    assert plan.raw_expression == "RANK(WMA(LOG($close), 5))"
-    assert plan.normalized_expression == "RANK(WMA_EXP_DECAY_0P9(LOG1P($close), 5))"
+    assert plan.raw_expression == "RANK(TS_SKEW(LOG($close), 5))"
+    assert plan.normalized_expression == "RANK(TS_SKEW_BIASED(LOG1P($close), 5))"
     assert plan.source_profile == "legacy_function_lib_v1"
     assert plan.source_profile_version == "1"
     assert plan.source_profile_fingerprint == LEGACY_PROFILE.fingerprint
-    assert plan.source_profile_mappings == ("LOG/1->LOG1P", "WMA/2->WMA_EXP_DECAY_0P9")
+    assert plan.source_profile_mappings == ("LOG/1->LOG1P", "TS_SKEW/2->TS_SKEW_BIASED")
     assert plan.plan_version == "execution_plan_v10"
     assert plan.to_dict()["source_profile_fingerprint"] == LEGACY_PROFILE.fingerprint
     assert plan.to_dict()["source_profile_mappings"] == [
         "LOG/1->LOG1P",
-        "WMA/2->WMA_EXP_DECAY_0P9",
+        "TS_SKEW/2->TS_SKEW_BIASED",
     ]
 
 
 def test_operator_plan_analyzes_profiled_operators() -> None:
-    plan = build_operator_plan("TS_PCTCHANGE($close, 5)", source_profile=LEGACY_PROFILE)
+    plan = build_operator_plan("TS_KURT($close, 5)", source_profile=LEGACY_PROFILE)
 
-    assert plan.operators == ["TS_PCTCHANGE_ZERO_FILL"]
+    assert plan.operators == ["TS_KURT_BIASED"]
     assert plan.execution_status == "hybrid"
     assert plan.evaluation_status == "ready"
 

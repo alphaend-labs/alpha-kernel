@@ -334,12 +334,6 @@ def test_execution_plan_routes_matrix_rolling_statistics_without_frame_fallback(
         ("MACD($close, 12, 26)", "(EMA($close, 12) - EMA($close, 26))"),
         ("RETURNS($close)", "((($close) / DELAY($close, 1)) - 1)"),
         (
-            "RSI_EMA_SPAN($close, 14)",
-            "((100 * EMA(MAX(DELTA($close, 1), 0), 14)) / "
-            "(EMA(MAX(DELTA($close, 1), 0), 14) + "
-            "EMA(MAX((0 - DELTA($close, 1)), 0), 14)))",
-        ),
-        (
             "SIGNED_POWER($close, 2)",
             "(SIGN($close) * POW(ABS($close), 2))",
         ),
@@ -394,7 +388,6 @@ def test_execution_plan_preserves_compound_rewrite_arguments(
         ("BB_UPPER($close, 20)", {"TS_MEAN", "TS_STD"}),
         ("BB_LOWER($close, 20)", {"TS_MEAN", "TS_STD"}),
         ("MACD($close, 12, 26)", {"EMA"}),
-        ("RSI_EMA_SPAN($close, 14)", {"EMA", "MAX", "DELTA"}),
     ],
 )
 def test_composite_indicator_plans_only_contain_lowered_primitives(
@@ -405,7 +398,7 @@ def test_composite_indicator_plans_only_contain_lowered_primitives(
 
     assert plan.status == "supported"
     assert set(plan.operators) == primitive_operators
-    assert not ({"BB_MIDDLE", "BB_UPPER", "BB_LOWER", "MACD", "RSI_EMA_SPAN"} & set(plan.operators))
+    assert not ({"BB_MIDDLE", "BB_UPPER", "BB_LOWER", "MACD"} & set(plan.operators))
 
 
 @pytest.mark.parametrize(
@@ -417,8 +410,6 @@ def test_composite_indicator_plans_only_contain_lowered_primitives(
         "MACD($close, 12, $volume)",
         "RSI($close, 1)",
         "RSI($close, $volume)",
-        "RSI_EMA_SPAN($close, 0)",
-        "RSI_EMA_SPAN($close, $volume)",
     ],
 )
 def test_composite_indicator_lowerings_reuse_primitive_window_validation(
@@ -443,8 +434,6 @@ def test_composite_indicator_lowerings_reuse_primitive_window_validation(
         "MACD($close, 12)",
         "RSI($close)",
         "RSI($close, 14, 2)",
-        "RSI_EMA_SPAN($close)",
-        "RSI_EMA_SPAN($close, 14, 2)",
     ],
 )
 def test_composite_indicator_rewrites_reject_unsupported_arities(expression: str) -> None:
@@ -524,16 +513,6 @@ def test_execution_plan_resolves_pct_change_under_observation_history() -> None:
     assert resolved.runtime_status == "ready"
     assert resolved.root.runtime_route == "frame"
     assert resolved.root.runtime_reason_code == "history_policy_requires_observed_rows"
-
-
-def test_execution_plan_marks_zero_fill_pct_change_as_explicit_local_compatibility() -> None:
-    plan = build_execution_plan("TS_PCTCHANGE_ZERO_FILL($close, 20)")
-    resolved = plan.resolve(_run_spec())
-
-    assert plan.status == "hybrid"
-    assert plan.evaluation_status == "ready"
-    assert resolved.runtime_status == "ready"
-    assert resolved.root.runtime_route == "frame"
 
 
 def test_execution_plan_resolves_strict_rolling_node_after_handler_registration() -> None:
@@ -848,10 +827,6 @@ def test_execution_plan_derives_materializer_capabilities_from_evaluator_dispatc
         "exponential_decay_wma"
     )
     assert frame_materializer_for("call", "WMA_EXP_DECAY", 2) is None
-    assert frame_materializer_for("call", "WMA_EXP_DECAY_0P9", 2).handler_key == (
-        "exponential_decay_wma_0p9"
-    )
-    assert frame_materializer_for("call", "WMA_EXP_DECAY_0P9", 3) is None
     assert frame_materializer_for("call", "LOG1P", 1).handler_key == "local_function"
     assert frame_materializer_for("unary", "!").handler_key == "unary_condition"
     assert frame_materializer_for("unary", "~") is None
@@ -948,7 +923,6 @@ def test_execution_plan_routes_explicit_compatibility_variants_without_qlib_fall
     median_mad = build_execution_plan("TS_MAD_MEDIAN($close, 20)")
     log1p = build_execution_plan("LOG1P($volume)")
     generic_exponential_wma = build_execution_plan("WMA_EXP_DECAY($close, 20, 0.9)")
-    exponential_wma = build_execution_plan("WMA_EXP_DECAY_0P9($close, 20)")
 
     assert median_mad.status == "hybrid"
     assert median_mad.evaluation_status == "ready"
@@ -958,9 +932,6 @@ def test_execution_plan_routes_explicit_compatibility_variants_without_qlib_fall
     assert generic_exponential_wma.status == "hybrid"
     assert generic_exponential_wma.evaluation_status == "ready"
     assert generic_exponential_wma.resolve(_run_spec()).root.runtime_route == "frame"
-    assert exponential_wma.status == "hybrid"
-    assert exponential_wma.evaluation_status == "ready"
-    assert exponential_wma.resolve(_run_spec()).root.runtime_route == "frame"
 
 
 def test_execution_plan_distinguishes_canonical_and_biased_ts_skew() -> None:
@@ -1062,7 +1033,6 @@ def test_execution_plan_normalizes_zero_lag_before_route_resolution(
         "DELAY($close, -1)",
         "DELTA(RANK($close), -1)",
         "TS_PCTCHANGE($close, -1)",
-        "TS_PCTCHANGE_ZERO_FILL($close, -1)",
     ],
 )
 def test_execution_plan_rejects_negative_lag_before_backend_route(expression: str) -> None:

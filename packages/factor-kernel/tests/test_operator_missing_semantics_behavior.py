@@ -88,7 +88,6 @@ _EXPECTED_DEFAULT_CONTRACT_ROUTES = {
             "TS_PRODUCT",
             "TS_SKEW_BIASED",
             "WMA_EXP_DECAY",
-            "WMA_EXP_DECAY_0P9",
         }
     ),
     "rewrite": frozenset({"TS_MEDIAN", "TS_ZSCORE"}),
@@ -393,23 +392,14 @@ def test_missing_semantics_alias_matches_its_source(
     assert alias_spec.missing_semantics_source is not None
     close, opened = _base_values(40)
     close[19:21] = np.nan
-    decay = 0.9 if alias == "WMA_EXP_DECAY_0P9" else 0.5
 
-    alias_output = _evaluate(
-        alias,
-        close,
-        opened,
-        backend=backend,
-        policy=policy,
-        decay=decay,
-    )
+    alias_output = _evaluate(alias, close, opened, backend=backend, policy=policy)
     source_output = _evaluate(
         alias_spec.missing_semantics_source,
         close,
         opened,
         backend=backend,
         policy=policy,
-        decay=decay,
     )
 
     np.testing.assert_array_equal(np.isnan(alias_output), np.isnan(source_output))

@@ -195,12 +195,6 @@ def test_returns_lowering_preserves_compound_argument_precedence() -> None:
         ),
         ("BB_LOWER($close, 2)", "TS_MEAN($close, 2) - TS_STD($close, 2)"),
         ("MACD($close, 2, 3)", "EMA($close, 2) - EMA($close, 3)"),
-        (
-            "RSI_EMA_SPAN($close, 3)",
-            "(100 * EMA(MAX(DELTA($close, 1), 0), 3)) / "
-            "(EMA(MAX(DELTA($close, 1), 0), 3) + "
-            "EMA(MAX(0 - DELTA($close, 1), 0), 3))",
-        ),
     ],
 )
 def test_alphaloop_composite_lowerings_match_explicit_primitives_on_sparse_history(
@@ -359,10 +353,25 @@ def test_canonical_rsi_matches_wilder_seed_and_recursive_reference(
     assert np.isfinite(strict_gap.loc[dates[7]])
 
 
+# The spelling that replaces the removed RSI_EMA_SPAN(x, n): its own lowering,
+# so a formula rewritten this way keeps every value the operator gave.
+RSI_EMA_SPAN_REPLACEMENT = (
+    "(100 * EMA(MAX(DELTA($close, 1), 0), 3)) / "
+    "(EMA(MAX(DELTA($close, 1), 0), 3) + "
+    "EMA(MAX(0 - DELTA($close, 1), 0), 3))"
+)
+
+
 @pytest.mark.parametrize("execution_backend", ["pandas", "numpy"])
-def test_rsi_ema_span_matches_alphaloop_reference_and_zero_loss_boundaries(
+def test_rsi_ema_span_replacement_matches_pandas_reference_and_boundaries(
     execution_backend: str,
 ) -> None:
+    """The EMA-span RSI written out in primitives, after RSI_EMA_SPAN was removed.
+
+    It is not Wilder's RSI (``RSI``): gains and losses are averaged by an
+    adjusted EWM with ``alpha = 2/(n+1)``.  A flat history makes the
+    denominator 0/0, which is missing, not 0 or 50.
+    """
     dates = pd.date_range("2024-01-01", periods=5, freq="2D")
     histories = {
         "UP": [1.0, 2.0, 3.0, 4.0, 5.0],
@@ -395,7 +404,7 @@ def test_rsi_ema_span_matches_alphaloop_reference_and_zero_loss_boundaries(
     )
 
     actual = evaluate_factor_expression(
-        "RSI_EMA_SPAN($close, 3)",
+        RSI_EMA_SPAN_REPLACEMENT,
         run_spec,
         qlib_evaluator=observed_rows,
     )
@@ -1125,37 +1134,6 @@ def test_rolling_zscore_keeps_zero_variance_windows_as_nan() -> None:
     assert out["value"].isna().tolist() == [True, True, False]
 
 
-def test_pct_change_zero_fill_is_an_explicit_alphaloop_compatibility_variant() -> None:
-    def observed_rows(expression: str, _: FactorRunSpec) -> pd.DataFrame:
-        assert expression == "$close"
-        return pd.DataFrame(
-            {
-                "datetime": pd.to_datetime(["2024-01-01", "2024-01-02", "2024-01-03"]),
-                "instrument": ["AAA", "AAA", "AAA"],
-                "value": [np.nan, 3.0, 6.0],
-            }
-        )
-
-    run_spec = FactorRunSpec(
-        provider_uri="/tmp/qlib",
-        market="csi300",
-        start_time="2024-01-01",
-        end_time="2024-01-03",
-        history_policy="instrument_observation_continuity",
-        history_start_time="2024-01-01",
-    )
-
-    strict = evaluate_factor_expression(
-        "TS_PCTCHANGE($close, 1)", run_spec, qlib_evaluator=observed_rows
-    )
-    compat = evaluate_factor_expression(
-        "TS_PCTCHANGE_ZERO_FILL($close, 1)", run_spec, qlib_evaluator=observed_rows
-    )
-
-    assert strict["value"].isna().tolist() == [True, True, False]
-    assert compat["value"].tolist() == [0.0, 0.0, 1.0]
-
-
 def test_median_mad_is_an_explicit_alphaloop_compatibility_variant() -> None:
     def observed_rows(expression: str, _: FactorRunSpec) -> pd.DataFrame:
         assert expression == "$close"
@@ -1363,7 +1341,7 @@ def test_ts_skew_variants_honor_strict_window_policy() -> None:
         assert out["value"].isna().all()
 
 
-def test_exponential_decay_wma_matches_compatibility_alias_under_default_policy() -> None:
+def test_exponential_decay_wma_differs_from_canonical_wma_under_default_policy() -> None:
     def observed_rows(expression: str, _: FactorRunSpec) -> pd.DataFrame:
         assert expression == "$close"
         return pd.DataFrame(
@@ -1384,19 +1362,17 @@ def test_exponential_decay_wma_matches_compatibility_alias_under_default_policy(
     )
 
     canonical = evaluate_factor_expression("WMA($close, 3)", run_spec, qlib_evaluator=observed_rows)
-    compat = evaluate_factor_expression(
-        "WMA_EXP_DECAY_0P9($close, 3)", run_spec, qlib_evaluator=observed_rows
-    )
-    generic = evaluate_factor_expression(
+    decayed = evaluate_factor_expression(
         "WMA_EXP_DECAY($close, 3, 0.9)", run_spec, qlib_evaluator=observed_rows
     )
 
     np.testing.assert_allclose(canonical["value"], [1.0, 7.0 / 3.0, 11.0 / 3.0])
-    np.testing.assert_allclose(compat["value"], [1.0, (0.9 + 3.0) / 1.9, (0.81 + 2.7 + 5.0) / 2.71])
-    pd.testing.assert_frame_equal(compat, generic)
+    np.testing.assert_allclose(
+        decayed["value"], [1.0, (0.9 + 3.0) / 1.9, (0.81 + 2.7 + 5.0) / 2.71]
+    )
 
 
-def test_exponential_decay_wma_alias_honors_strict_window_policy() -> None:
+def test_exponential_decay_wma_honors_strict_window_policy() -> None:
     def observed_rows(expression: str, _: FactorRunSpec) -> pd.DataFrame:
         assert expression == "$close"
         return pd.DataFrame(
@@ -1417,16 +1393,12 @@ def test_exponential_decay_wma_alias_honors_strict_window_policy() -> None:
         history_start_time="2024-01-01",
     )
 
-    alias = evaluate_factor_expression(
-        "WMA_EXP_DECAY_0P9($close, 3)", run_spec, qlib_evaluator=observed_rows
-    )
-    generic = evaluate_factor_expression(
+    out = evaluate_factor_expression(
         "WMA_EXP_DECAY($close, 3, 0.9)", run_spec, qlib_evaluator=observed_rows
     )
 
-    assert alias["value"].iloc[:5].isna().all()
-    np.testing.assert_allclose(alias["value"].iloc[5], (4.0 * 0.81 + 5.0 * 0.9 + 6.0) / 2.71)
-    pd.testing.assert_frame_equal(alias, generic)
+    assert out["value"].iloc[:5].isna().all()
+    np.testing.assert_allclose(out["value"].iloc[5], (4.0 * 0.81 + 5.0 * 0.9 + 6.0) / 2.71)
 
 
 def test_exponential_decay_wma_accepts_a_non_alphaloop_decay() -> None:
@@ -1456,7 +1428,7 @@ def test_exponential_decay_wma_accepts_a_non_alphaloop_decay() -> None:
     np.testing.assert_allclose(out["value"], [1.0, 7.0 / 3.0, 27.0 / 7.0])
 
 
-def test_exponential_decay_wma_alias_applies_run_wide_missing_policy() -> None:
+def test_exponential_decay_wma_applies_run_wide_missing_policy() -> None:
     def observed_rows(expression: str, _: FactorRunSpec) -> pd.DataFrame:
         assert expression == "$close"
         return pd.DataFrame(
@@ -1475,19 +1447,13 @@ def test_exponential_decay_wma_alias_applies_run_wide_missing_policy() -> None:
         history_policy="instrument_observation_continuity",
         history_start_time="2024-01-01",
     )
-    alias = evaluate_factor_expression(
-        "WMA_EXP_DECAY_0P9($close, 3)",
-        run_spec,
-        qlib_evaluator=observed_rows,
-    )
-    generic = evaluate_factor_expression(
+    out = evaluate_factor_expression(
         "WMA_EXP_DECAY($close, 3, 0.9)",
         run_spec,
         qlib_evaluator=observed_rows,
     )
 
-    np.testing.assert_allclose(alias["value"], [1.0, 1.0, 3.81 / 1.81])
-    pd.testing.assert_frame_equal(alias, generic)
+    np.testing.assert_allclose(out["value"], [1.0, 1.0, 3.81 / 1.81])
 
 
 def test_log1p_is_an_explicit_alphaloop_compatibility_variant() -> None:

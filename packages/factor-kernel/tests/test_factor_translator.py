@@ -89,7 +89,7 @@ def test_translate_normalizes_zero_lag_before_qlib_lowering() -> None:
 
 @pytest.mark.parametrize(
     "expression",
-    ["DELAY($close, -1)", "TS_PCTCHANGE($close, -1)", "TS_PCTCHANGE_ZERO_FILL($close, -1)"],
+    ["DELAY($close, -1)", "TS_PCTCHANGE($close, -1)"],
 )
 def test_translate_rejects_negative_lag_before_qlib_lowering(expression: str) -> None:
     translated = translate_expression(expression)
@@ -202,13 +202,6 @@ def test_translate_preserves_scientific_notation_literals() -> None:
     translated = translate_to_qlib_expression("$close / ($volume + 1e-8)")
 
     assert "1e-8" in translated
-
-
-def test_translate_marks_zero_fill_pct_change_as_local_compatibility() -> None:
-    translated = translate_expression("TS_PCTCHANGE_ZERO_FILL($close, 5)")
-
-    assert translated.qlib_expression is None
-    assert translated.execution_plan.status == "hybrid"
 
 
 def test_translate_expression_returns_analysis() -> None:

@@ -235,14 +235,6 @@ DEFAULT_OPERATOR_REGISTRY = OperatorRegistry(
             missing_semantics=_ROLLING_DROP_EMIT,
         ),
         OperatorSpec(
-            "WMA_EXP_DECAY_0P9",
-            "pandas",
-            None,
-            "binary",
-            "pandas_post",
-            missing_semantics_source="WMA_EXP_DECAY",
-        ),
-        OperatorSpec(
             "TS_ARGMAX",
             "pandas",
             None,
@@ -311,7 +303,6 @@ DEFAULT_OPERATOR_REGISTRY = OperatorRegistry(
             missing_semantics=_ROLLING_DROP_EMIT,
         ),
         OperatorSpec("TS_PCTCHANGE", "rewrite", None, "binary", "native"),
-        OperatorSpec("TS_PCTCHANGE_ZERO_FILL", "pandas", None, "binary", "pandas_post"),
         OperatorSpec(
             "MEAN", "qlib", "Mean", "binary", "native", missing_semantics_source="TS_MEAN"
         ),
@@ -392,7 +383,6 @@ DEFAULT_OPERATOR_REGISTRY = OperatorRegistry(
             "native",
             canonical_lowering_expression="TS_QUANTILE($0, $2, $1)",
         ),
-        OperatorSpec("TS_QUANTILE_FULL_DOMAIN", "custom", None, "binary", "planned"),
         OperatorSpec("SEQUENCE", "custom", None, "unary", "planned"),
         OperatorSpec("SKEW", "pandas", None, "unary", "pandas_post"),
         OperatorSpec("SKEW_BIASED", "pandas", None, "unary", "pandas_post"),
@@ -458,7 +448,7 @@ _OPERATOR_PROMPT_METADATA: dict[str, tuple[str, str]] = {
     "KURT": ("cross_sectional", "Cross-sectional unbiased Fisher excess kurtosis."),
     "KURT_BIASED": (
         "cross_sectional",
-        "Cross-sectional biased Fisher excess kurtosis used by AlphaLoop function_lib.",
+        "Cross-sectional biased Fisher excess kurtosis; date availability follows run policy.",
     ),
     "LOG": ("elementwise", "Natural logarithm."),
     "LOG1P": ("elementwise", "Natural logarithm of one plus the input."),
@@ -498,10 +488,6 @@ _OPERATOR_PROMPT_METADATA: dict[str, tuple[str, str]] = {
     "SCALE": (
         "cross_sectional",
         "Source spelling for cross-sectional absolute-sum scaling (default target 1).",
-    ),
-    "RSI_EMA_SPAN": (
-        "time_series",
-        "AlphaLoop-compatible RSI from adjusted span-based EMA gain/loss means (alpha = 2/(n+1)), retaining the recursive value across source gaps.",
     ),
     "SEQUENCE": ("time_series", "Broadcast a time-ordinal sequence."),
     "SIGN": ("elementwise", "Sign of a value."),
@@ -559,26 +545,13 @@ _OPERATOR_PROMPT_METADATA: dict[str, tuple[str, str]] = {
         "time_series",
         "Rolling exponentially decayed weighted mean with explicit decay.",
     ),
-    "WMA_EXP_DECAY_0P9": (
-        "time_series",
-        "AlphaLoop-weight-compatible exponentially decayed mean (decay=0.9); "
-        "missing windows follow run policy.",
-    ),
     "TS_MAX": ("time_series", "Rolling maximum."),
     "TS_MEAN": ("time_series", "Rolling simple mean."),
     "TS_MEDIAN": ("time_series", "Rolling median."),
     "TS_MIN": ("time_series", "Rolling minimum."),
     "TS_PCTCHANGE": ("time_series", "Percentage change over a lag."),
-    "TS_PCTCHANGE_ZERO_FILL": (
-        "time_series",
-        "AlphaLoop-compatible percentage change with zero-filled missing outputs.",
-    ),
     "TS_PRODUCT": ("time_series", "Rolling product."),
     "TS_QUANTILE": ("time_series", "Rolling quantile."),
-    "TS_QUANTILE_FULL_DOMAIN": (
-        "time_series",
-        "Non-causal full-input-domain quantile compatibility variant; execution is intentionally blocked.",
-    ),
     "TS_RANK": ("time_series", "Rolling time-series rank."),
     "TS_RESI": ("time_series", "Rolling regression residual."),
     "TS_RSQUARE": ("time_series", "Rolling regression R-squared."),
@@ -664,7 +637,6 @@ _CANONICAL_SIGNATURES: dict[str, tuple[int, int, tuple[str, ...], str]] = {
     "RETURNS": (1, 1, ("series",), "rewrite"),
     "RMA": (2, 2, ("series", "window"), "custom"),
     "RSI": (2, 2, ("series", "window"), "rewrite"),
-    "RSI_EMA_SPAN": (2, 2, ("series", "window"), "rewrite"),
     "SCALE": (1, 2, ("series", "number"), "custom"),
     "SEQUENCE": (1, 1, ("positive_integer",), "custom"),
     "SIGN": (1, 1, ("series",), "qlib"),
@@ -688,7 +660,6 @@ _CANONICAL_SIGNATURES: dict[str, tuple[int, int, tuple[str, ...], str]] = {
     "TS_MEDIAN": (2, 2, ("series", "window"), "rewrite"),
     "TS_MIN": (2, 2, ("series", "window"), "qlib"),
     "TS_PCTCHANGE": (2, 2, ("series", "positive_integer"), "rewrite"),
-    "TS_PCTCHANGE_ZERO_FILL": (2, 2, ("series", "positive_integer"), "custom"),
     "TS_PRODUCT": (2, 2, ("series", "window"), "custom"),
     "TS_QUANTILE": (3, 3, ("series", "window", "quantile"), "qlib"),
     "TS_RANK": (2, 2, ("series", "window"), "qlib"),
@@ -715,7 +686,6 @@ _CANONICAL_SIGNATURES: dict[str, tuple[int, int, tuple[str, ...], str]] = {
     "TS_MAD": (2, 2, ("series", "window"), "qlib"),
     "TS_MAD_MEDIAN": (2, 2, ("series", "window"), "custom"),
     "WMA_EXP_DECAY": (3, 3, ("series", "window", "decay"), "custom"),
-    "WMA_EXP_DECAY_0P9": (2, 2, ("series", "window"), "custom"),
     "TS_SKEW": (2, 2, ("series", "window"), "qlib"),
     "TS_SKEW_BIASED": (2, 2, ("series", "window"), "custom"),
     "TS_VAR": (2, 2, ("series", "window"), "qlib"),
@@ -727,7 +697,6 @@ _CANONICAL_SIGNATURES: dict[str, tuple[int, int, tuple[str, ...], str]] = {
     "CS_STD_SAMPLE": (1, 1, ("series",), "custom"),
     "CS_STD_POPULATION": (1, 1, ("series",), "custom"),
     "CS_QUANTILE": (2, 2, ("series", "quantile"), "custom"),
-    "TS_QUANTILE_FULL_DOMAIN": (2, 2, ("series", "quantile"), "custom"),
 }
 
 _ADDITIONAL_OPERATOR_SPECS = (
@@ -925,18 +894,6 @@ _ADDITIONAL_OPERATOR_SPECS = (
         min_window=2,
     ),
     OperatorSpec(
-        "RSI_EMA_SPAN",
-        "rewrite",
-        None,
-        "binary",
-        "native",
-        canonical_lowering_expression=(
-            "(100 * EMA(MAX(DELTA($0, 1), 0), $1)) / "
-            "(EMA(MAX(DELTA($0, 1), 0), $1) + "
-            "EMA(MAX(0 - DELTA($0, 1), 0), $1))"
-        ),
-    ),
-    OperatorSpec(
         "SIGNED_POWER",
         "rewrite",
         None,
@@ -1052,7 +1009,6 @@ _WINDOW_SEMANTICS: dict[str, str] = {
     "REGRESSION_RESIDUAL_SEQUENCE": "rolling",
     "RMA": "recursive",
     "RSI": "recursive",
-    "RSI_EMA_SPAN": "recursive",
     "SCALE": "none",
     "RETURNS": "lag",
     "SEQUENCE": "none",
@@ -1081,16 +1037,13 @@ _WINDOW_SEMANTICS: dict[str, str] = {
     "TS_MAD": "rolling",
     "TS_MAD_MEDIAN": "rolling",
     "WMA_EXP_DECAY": "rolling",
-    "WMA_EXP_DECAY_0P9": "rolling",
     "TS_MAX": "rolling",
     "TS_MEAN": "rolling",
     "TS_MEDIAN": "rolling",
     "TS_MIN": "rolling",
     "TS_PCTCHANGE": "lag",
-    "TS_PCTCHANGE_ZERO_FILL": "lag",
     "TS_PRODUCT": "rolling",
     "TS_QUANTILE": "rolling",
-    "TS_QUANTILE_FULL_DOMAIN": "full_domain",
     "TS_RANK": "rolling",
     "TS_RESI": "rolling",
     "TS_RSQUARE": "rolling",

@@ -1825,8 +1825,6 @@ def _materialize_pandas_exponential_decay_wma_call(
     min_periods = ctx.run_spec.evaluation_policy.min_periods_for(window)
     if operator == "WMA_EXP_DECAY":
         decay = _parse_decay_arg(node.children[2].raw_expression)
-    elif operator == "WMA_EXP_DECAY_0P9":
-        decay = 0.9
     else:
         raise ValueError(f"Unsupported exponential-decay WMA operator: {operator!r}")
     result = pandas_exponential_decay_wma(

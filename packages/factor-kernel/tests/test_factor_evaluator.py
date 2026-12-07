@@ -743,7 +743,6 @@ def test_evaluate_factor_expression_preserves_qlib_elementwise_extreme_semantics
 @pytest.mark.parametrize(
     "expression,reason_code",
     [
-        ("TS_QUANTILE_FULL_DOMAIN($close, 0.5)", "planned_operator"),
         ("SEQUENCE(3)", "planned_operator"),
         ("ABS(SEQUENCE(3))", "planned_operator"),
     ],

@@ -10,7 +10,9 @@ import re
 import pytest
 
 from factor_kernel import kernel_capabilities as caps
+from factor_kernel.factors import evaluate_factor_expression
 from factor_kernel.factors.expr import build_execution_plan
+from factor_kernel.factors.expr.evaluator import ExpressionEvaluationBlockedError
 from factor_kernel.factors.expr.operators import DEFAULT_OPERATOR_REGISTRY, OperatorRegistry
 from factor_kernel.factors.specs import FactorRunSpec
 from factor_kernel.semantics import FactorEvaluationPolicy
@@ -173,6 +175,53 @@ def test_operator_change_moves_registry_and_capabilities_fingerprints(
     assert changed["capabilities_fingerprint"] != capabilities["capabilities_fingerprint"]
     assert changed["field_registry_fingerprint"] == capabilities["field_registry_fingerprint"]
     assert changed["source_profiles_fingerprint"] == capabilities["source_profiles_fingerprint"]
+
+
+def test_operator_removal_moves_registry_and_capabilities_fingerprints(
+    capabilities: dict,
+) -> None:
+    specs = dict(DEFAULT_OPERATOR_REGISTRY.items())
+    del specs["CS_STD_POPULATION"]
+    removed = caps.get_kernel_capabilities(
+        registry=OperatorRegistry(specs.values()), include_environment=False
+    )
+    assert "CS_STD_POPULATION" not in {item["name"] for item in removed["operators"]}
+    assert removed["schema"] == capabilities["schema"]
+    assert removed["operator_registry_fingerprint"] != capabilities["operator_registry_fingerprint"]
+    assert removed["capabilities_fingerprint"] != capabilities["capabilities_fingerprint"]
+    assert removed["field_registry_fingerprint"] == capabilities["field_registry_fingerprint"]
+
+
+# Removed by the audit of the compatibility operators alphaloop_function_lib_v1
+# left behind. The mapping table's "Removed compatibility operators" section
+# gives each one's replacement and the last kernel commit that registers it.
+_REMOVED_OPERATORS = {
+    "RSI_EMA_SPAN": "RSI_EMA_SPAN($close, 14)",
+    "TS_PCTCHANGE_ZERO_FILL": "TS_PCTCHANGE_ZERO_FILL($close, 1)",
+    "TS_QUANTILE_FULL_DOMAIN": "TS_QUANTILE_FULL_DOMAIN($close, 0.5)",
+    "WMA_EXP_DECAY_0P9": "WMA_EXP_DECAY_0P9($close, 5)",
+}
+
+
+@pytest.mark.parametrize(("name", "call"), sorted(_REMOVED_OPERATORS.items()))
+def test_removed_operators_fail_at_planning_as_unknown(
+    capabilities: dict, name: str, call: str
+) -> None:
+    assert name not in {registered for registered, _ in DEFAULT_OPERATOR_REGISTRY.items()}
+    assert name not in {item["name"] for item in capabilities["operators"]}
+    for expression in (call, f"RANK({call})"):
+        plan = build_execution_plan(expression)
+        assert plan.status == "unsupported"
+        assert plan.root.reason_code == "unknown_operator"
+
+    def no_data(expression: str, _: FactorRunSpec):
+        raise AssertionError(f"a formula with a removed operator reached the data: {expression}")
+
+    with pytest.raises(
+        ExpressionEvaluationBlockedError,
+        match=rf"^unknown_operator: Operator {name} is not registered\.$",
+    ):
+        evaluate_factor_expression(f"RANK({call})", _RUN_SPEC, qlib_evaluator=no_data)
 
 
 def test_run_contract_moves_only_the_capabilities_fingerprint(capabilities: dict) -> None:

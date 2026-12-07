@@ -95,18 +95,18 @@ Qlib 为递归 EMA 只扩 `n - 1` 行历史的 query-start 初始化误差是另
 
 ## PERCENTILE 语义边界
 
-`PERCENTILE` 不再表示可选二参/三参的混合算子。当前 registry 将三个含义拆开：
+`PERCENTILE` 不再表示可选二参/三参的混合算子。当前 registry 将两个可执行的含义拆开：
 
 | 形式 | 含义 | 当前状态 |
 |---|---|---|
 | `PERCENTILE(x, q, p)` | AlphaLoop 参数顺序的滚动分位数别名；planning 前声明式 lower 为 `TS_QUANTILE(x, p, q)` | 可执行 |
 | `CS_QUANTILE(x, q)` | 每个日期跨 instrument 计算分位数并广播到该日期的 factual keys；linear interpolation，NaN 排除规则沿用 pandas canonical 行为 | 可执行 |
-| `TS_QUANTILE_FULL_DOMAIN(x, q)` | 每个 instrument 在整个输入区间上计算一次分位数并广播；结果依赖未来数据和调用方传入的 evaluation domain | 仅用于描述历史来源语义，`planned_operator` 阻断 |
 
 AlphaLoop 历史 `function_lib.PERCENTILE(x, q)` 实际是最后一种 full-domain 时间序列语义，不是
-截面分位数。原先的 `alphaloop_function_lib_v1` source profile 会把二参调用精确映射为
-`TS_QUANTILE_FULL_DOMAIN(x, q)` 并失败关闭；该 profile 已删除，二参调用现在因 arity
-不合法而拒绝。这里不自动改成 `CS_QUANTILE`，因为这会静默改变已挖因子的数值定义。
+截面分位数：每个 instrument 在整个输入区间上计算一次分位数并广播，结果依赖未来数据和调用方传入的
+evaluation domain。原先的 `alphaloop_function_lib_v1` source profile 会把二参调用精确映射为
+一个专门描述它的 `planned` 算子并失败关闭；该 profile 和那个算子都已删除（见「已删除的兼容算子」），
+二参调用现在因 arity 不合法而拒绝。这里不自动改成 `CS_QUANTILE`，因为这会静默改变已挖因子的数值定义。
 
 对一个用 AlphaLoop 挖出的 160 个因子的因子库做静态审计，三参形态出现在
 1 个因子/1 次调用，可直接进入 `TS_QUANTILE` 路径；二参形态出现在 1 个因子/2 次调用，会被
@@ -185,7 +185,7 @@ GTJA191 的 DolphinDB bundle 使用显式 `gtja191_dolphindb_v1` source profile�
 `[1, 1.6, 1.6, 2.97872, 2.97872, 2.97872, 5.63167, 6.80964]`，本变体逐点复现。
 
 这条规则只属于显式的 `SMA_EWM_ADJUSTED` 来源兼容变体。canonical `SMA` 与 `RMA` 仍在当前输入
-缺失时遮罩输出且保留递推状态；Qlib 下推的 `EMA` 与由它组成的 `RSI_EMA_SPAN` 则沿用 pandas EWM
+缺失时遮罩输出且保留递推状态；Qlib 下推的 `EMA` 与由它组成的表达式则沿用 pandas EWM
 的缺失行发射。算子之间不要求表面对称；差异由各自的结构契约显式声明，不把特例提升为 run 级
 配置，也不借一个算子的修复静默改变其他算子的存量数值。
 
@@ -218,7 +218,7 @@ planning 前声明式 lower 到前者。完整窗口按从旧到新 `1, 2, ..., 
 分子，其对应位置的权重也从分母排除；历史边界之外尚不存在的观测不是 factual NaN，未使用的权重
 仍留在完整分母中。这是一次有意的方向性归一化，而不是对来源 callback 的逐位复现：AlphaLoop
 `rolling.apply` 会让 factual NaN 传播到当前及后续 `p - 1` 个窗口，内核则选择与 `TS_MEAN` 一致的
-`skip_available`。`WMA_EXP_DECAY_0P9` 采用同一方向：缺失位置及对应权重不进入归约，
+`skip_available`。`WMA_EXP_DECAY` 采用同一方向：缺失位置及对应权重不进入归约，
 但事实行仍推进固定长度窗口。`TS_MAD_MEDIAN` 采用同一方向：它只冻结 median-MAD 的数学
 定义，不冻结来源 callback 使用 `np.median` 时顺带产生的窗口级 NaN 传播；有效成员与输出资格服从
 run-wide policy。这个选择会在含缺失成员的窗口上有意产生 source-vs-kernel NaN mask 差异，但不会
@@ -231,17 +231,15 @@ pandas / NumPy 两条 frame 路径共用按 instrument 打包的矩阵内核。�
 
 ## 已确认并已实现
 
-标为 AlphaLoop function_lib 的行，记录的是与 alpha-loop 原先 pandas `function_lib` 的对账。改写这些调用的 `alphaloop_function_lib_v1` source profile 已删除：alpha-loop 现在直接写 canonical 公式，不再有任何东西映射这些来源调用。兼容目标仍是已注册的算子，可以按名字直接调用，这些对账记录对它们依然成立。
+标为 AlphaLoop function_lib 的行，记录的是与 alpha-loop 原先 pandas `function_lib` 的对账。改写这些调用的 `alphaloop_function_lib_v1` source profile 已删除：alpha-loop 现在直接写 canonical 公式，不再有任何东西映射这些来源调用。之后逐个审计了这些兼容目标：留下的仍是已注册的算子，可以按名字直接调用，这些对账记录对它们依然成立；删掉的四个及其原记录移到了「已删除的兼容算子」。
 
 <!-- semantic-mappings:begin -->
 | 来源 profile / 来源调用 | canonical 目标 | 关键语义 | 执行边界 | 验证 |
 |---|---|---|---|---|
 | `qlib_daily_v1`: `EMA(x, n)` | `EMA(x, n)` | `n` 为正整数字面量；Qlib adjusted EWM（`span=n`、`min_periods=1`、`adjust=True`、`ignore_na=False`）；缺失契约为 `decay / emit_state / cumulative_valid` | 默认 canonical 路径整体委托 Qlib；本地 policy-sensitive 路径按同一声明执行。Qlib 原生 `n == 0` / fractional-alpha 形态不属于 canonical 契约；query-start 初始化另属 history boundary | 2026-08-26 CSI300、`$close`、`n=20`、history 2018 起、输出 2019..2025：动态成分面板 509,509 行、675/675 gap 行继续发射且 max abs diff `0`；固定 32 个缺失最多标的共 49,177 行、571 gap、69 gap 后恢复点，decay oracle 转为 float32 后预热区逐点一致、max abs diff `0`，hold oracle max abs diff `1.06`；直接 Qlib 三轴 CI probe 另覆盖 leading/long-gap 边界 |
 | `qlib_daily_v1`: `TS_PCTCHANGE(x, p)` | `TS_PCTCHANGE(x, p)` | `p` 为正整数字面量；`x / shift(p) - 1`；首期、缺失输入与零分母遵循 canonical 缺失/非有限值 policy；负 lag 在 plan 期拒绝 | 标准 Qlib 可 rewrite；observation/hybrid 时由 frame materializer 计算 | factor-kernel 语义测试；observation 对账 |
-| AlphaLoop function_lib: `TS_PCTCHANGE(x, p)` | `TS_PCTCHANGE_ZERO_FILL(x, p)` | 先按 `pct_change(periods=p, fill_method=None)` 计算，再仅将缺失结果填为 `0`；**零分母得到的是 `inf` 而非缺失，填充够不着它**，随后由 `non_finite_output` 转为缺失——即零分母在本变体里仍是缺失 | 显式 local-frame compatibility variant，static plan 为 `hybrid`，不声称可直接下推标准 Qlib | 2026-08-12 CSI300：241,909 共同键，0 value diff / 0 NaN diff |
 | AlphaLoop function_lib: `TS_MAD(x, p)` | `TS_MAD_MEDIAN(x, p)` | 每个 window 计算 `median(abs(x - median(x)))`；窗口按 factual row 推进，缺失成员不进入两次 median，有效数与输出资格服从 run-wide `min_periods`。来源 callback 的 `np.median` 会传播 NaN，但来源文档只声明 median-MAD 定义，因此不把该实现副作用冻结为变体语义 | 显式 local-frame compatibility variant，canonical `TS_MAD` 继续表示 Qlib mean absolute deviation；pandas / NumPy 共用按 instrument 分块的矩阵化 order-statistic 内核，无逐窗口 Python callback | 2026-08-26 CSI300、`$close`、`p=20`、2019-01-01..2025-12-31、history 2015-01-05、`instrument_observation_continuity`：509,509 共同键；相对 AlphaLoop callback，506,707 个共同有限值逐点完全一致、max abs diff `0`，新增 2,774 个有限输出且丢失 0，其中 647 个为缺口行、2,127 个为有观测行（排除每只股票 warmup 后为 2,010 个）。相对独立 pandas `nanmedian` oracle，509,481 个共同有限值 0 tolerance mismatch、max abs diff `0`，0 NaN shape diff；剩余 28 个双方缺失点均为窗口没有任何有效成员 |
 | AlphaLoop function_lib: `DECAYLINEAR(x, p)` | `DECAY_LINEAR(x, p)`（来源拼写 `DECAYLINEAR` 为声明式别名） | 完整窗口从旧到新使用 `1..p` 权重，分母为完整三角和；partial window 只取权重前缀但不重新归一化；factual NaN 与输出资格有意服从 run-wide `skip_available`，不复制来源 callback 的窗口级 NaN 传播 | pandas / NumPy 共用矩阵化线性衰减内核，无逐窗口 Python callback | 2026-08-25 CSI300、`p=10`、2019-01-01..2025-12-31、`instrument_observation_continuity`：509,509 共同键，其中 507,848 个双方有限值为 0 tolerance mismatch，max abs diff `1.14e-13`（阈值 `1e-12`）；1,548 个 NaN shape diff 分为缺口行 562 个、缺口后 `+1..+9` 根 986 个，均由上述 policy 偏离解释。原 2023-01-01..03-31 区间没有 factual NaN，只能验证有限值与 history-policy 边界；若误用默认 `provider_extended_window`，三个在区间首日重新入指的标的会产生 24 个已解释的历史域差异 |
-| AlphaLoop function_lib: `WMA(x, p)` | `WMA_EXP_DECAY_0P9(x, p)`（`WMA_EXP_DECAY(x, p, 0.9)` 的具名别名） | 有限窗口内 newest 权重为 `1`、每向前一条观测乘以 `0.9`；partial window 按实际存在的窗口长度归一化；`skip_available` 下 factual NaN 及其位置权重同时从分子、分母排除，但该事实行仍推进窗口；输出资格服从 run-wide `min_periods`。不复制来源 `rolling.apply` 的 NaN 算术传播副作用 | 显式 local-frame weight-compatibility variant；别名只冻结 `decay=0.9`，与通用 `WMA_EXP_DECAY` 共用一个归约实现；通用算子接受 `decay in (0, 1]`，canonical `WMA` 继续表示 Qlib 线性加权移动平均 | 2026-08-25 CSI300、`$close`、`p=20`、输出 2019-01-01..2025-12-31、history 2018-01-01、`instrument_observation_continuity`：509,509 共同键；别名与显式 `decay=0.9` 逐点完全相同。相对旧传播口径，在 506,769 个存量有限值上 max abs diff 为 `0`，新增 2,712 个输出（647 个缺口行、2,065 个缺口后输入已恢复的行），丢失 0；对来源 callback 的共同有限值 max abs diff `2.84e-14`，0 点超过 `1e-12`，且不存在内核缺失而来源有限的行。strict-window 测试另确认：run policy 要求完整有效窗口时，缺口及后续 `p-1` 个窗口仍因资格不足而缺失 |
 | AlphaLoop function_lib: `LOG(x)` | `LOG1P(x)` | `log(x + 1)` | canonical `LOG1P` rewrite 为 Qlib `Log(x + 1)`；frame/hybrid 路由由 local materializer 计算 | AlphaLoop function_lib 定义；observation 对账 |
 | AlphaLoop function_lib: `INV(x)` | `INV(x)` | 逐元素计算 `1 / x`；AlphaLoop 在原始 fp32 面板上求倒数后升为 fp64，factor-kernel 保留 fp64 value boundary；`x = +/-0` 时来源保留 `+/-inf`，factor-kernel 按 run-wide `non_finite_output=coerce_to_nan` 转为缺失 | planning 前声明式 lower 为 `1 / x`，复用 canonical 除法与统一输出 policy | 2026-08-21 CSI300：9,690 共同键，9,685 个有限值精度差异，max abs diff `2.9633311471322088e-08`；来源逐点精确匹配 fp32 reciprocal oracle，内核逐点精确匹配 fp64 oracle；0 NaN diff / 0 unexplained mismatch。边界 probe 的 `+/-0` 差异均为已记录 policy 差异 |
 | AlphaLoop function_lib: `FLOOR(x)` | `FLOOR(x)` | 逐元素向负无穷取整；有限输入与来源逐点一致；`x = +/-inf` 时来源保留 `+/-inf`，factor-kernel 按 run-wide `non_finite_output=coerce_to_nan` 转为缺失 | local frame materializer；pandas / NumPy 路由均使用 `floor`，不下推 Qlib | 2026-08-21 CSI300：9,690 共同键，0 value diff / 0 NaN diff / 0 unexplained mismatch；边界 probe 的 `+/-inf` 差异均为已记录 policy 差异 |
@@ -262,7 +260,6 @@ pandas / NumPy 两条 frame 路径共用按 instrument 打包的矩阵内核。�
 | AlphaLoop source syntax: `PROD(x, p)` | `TS_PRODUCT(x, p)` | 每 instrument 按 factual row 滚动乘积；窗口成员、输出资格和 `min_periods` 服从 run-wide policy。`skip_available` 排除 NaN，不复制来源 `rolling.apply(lambda x: x.prod())` 的窗口级 NaN 传播副作用 | planning 前声明式 lower 到 `TS_PRODUCT`；pandas / NumPy 共用向量化滚动乘积内核，无逐窗口 Python callback | 独立 pandas rolling product oracle；两后端逐点一致，并覆盖 partial window、输入 NaN、strict / skip-available policy |
 | AlphaLoop function_lib: `REGBETA(y, x, p)` / `REGRESI(y, x, p)` | `REGRESSION_BETA(y, x, p)` / `REGRESI(y, x, p)` | 每 instrument 对窗口内成对有限样本做带截距 OLS；前者发射 slope，后者发射当前点 residual，因此 residual 要求当前 `y/x` 均有效；至少 2 对有效样本，窗口资格服从 run-wide policy。来源会先将 `y/x` 的缺失填为 0，canonical 有意沿用 run-wide `drop_missing`，不复制该 `fillna(0)` 行为 | `REGBETA` 在 planning 前声明式改写；两者共用批量 pair-regression 内核 | 独立 `numpy.linalg.lstsq` oracle覆盖缺失配对、退化自变量与 partial/full window；pandas / NumPy 端到端结果一致 |
 | AlphaLoop source syntax: `REGBETA(y, SEQUENCE(n), p)` / `REGRESI(y, SEQUENCE(n), p)` | `REGRESSION_BETA_SEQUENCE(y, n, p)` / `REGRESSION_RESIDUAL_SEQUENCE(y, n, p)` | 来源使用外层 `p` 作为实际滚动窗口，并从 `SEQUENCE(n)` 截取 `1..p`；因此要求 `n >= p`，不沿用 CORR/COV 中内层 `n` 覆盖外层 `p` 的规则。同样采用带截距 OLS；单独的 `SEQUENCE(n)` 继续保持 `planned_operator` | planning 前保留 `n/p` lower 到内部 regression primitive；spec 在后端路由前校验 `sequence_length >= window`，执行使用 `p`，并与 pair 路径共用 OLS 求解器 | `n > p` 的 contextual lowering 与独立序号回归 oracle；`n < p` fail-closed；pandas / NumPy 端到端结果一致 |
-| AlphaLoop function_lib: `RSI(x, p)` | `RSI_EMA_SPAN(x, p)` | 来源变体对 gain/loss 分别使用 pandas adjusted EWM 的 span 参数（`alpha = 2/(p+1)`，`min_periods=1`），再计算 `100 * gain / (gain + loss)`；EWM 播种后遇到 gain/loss 缺失会继续发射保留值，全上涨为 100、全下跌为 0、全横盘为缺失。canonical `RSI` 使用 classic Wilder 口径：从 run history boundary 起取前 `p` 个有效涨跌幅的简单均值播种，之后按 `alpha = 1/p` 递推；全横盘为 0 | 两者均在 planning 前声明式 lower；canonical 组合 `DELTA`、`MAX`、`RMA`、`IF` 与基础算术，来源变体组合 `DELTA`、`MAX`、`EMA` 与基础算术。`RMA` 是唯一新增递归矩阵原语，不增加 RSI 专用 evaluator 分支 | AlphaLoop 变体 2026-08-23 CSI300 同源对账：241,909 共同键，0 value diff / 0 NaN diff，max abs diff `2.84e-14`；canonical Wilder 与 TA-Lib 0.7.1 随机序列对账：4,082 共同有限值、0 NaN diff、max abs diff `1.42e-14`，全涨/全跌/横盘边界分别为 100/0/0；独立标量 oracle 另覆盖缺失恢复与 run-wide min-periods |
 | AlphaLoop function_lib: `SMA(x, n, m)` | `SMA_EWM_ADJUSTED(x, n, m)` | 来源变体的 observed-value 权重与随 gtja191 分发的 DolphinDB 参考实现（`ewmMean(A, alpha=m\n)`）一致；缺口发射则明确冻结 AlphaLoop 使用的 pandas adjusted EWM（`adjust=True`、`ignore_na=False`）。run policy 决定 `min_periods` 的取值，EWM 以累计有效观测判定资格，播种并达到门槛后缺失行继续发射当前递推值。canonical `SMA` 为同一 alpha 的**非 adjusted** 递推 `ewm(alpha=m/n, adjust=False)`（`Y_0 = X_0`，通达信/GTJA 约定），缺失行不推进状态，输出资格服从 run-wide `min_periods`；它与 `RMA` 共享递推形式但播种不同，`SMA(x, n, 1)` 有意**不等于** `RMA(x, n)`（`n = 2` 时数值恰好重合，预热长度仍不同）。定义域 `1 ≤ m ≤ n` 在 planning 期校验 | canonical 与 adjusted 变体各自一个按 instrument 批量矩阵化的递推内核，差别只在 `adjust`；pandas / NumPy 共用同一按 instrument 批量矩阵化内核，无逐窗口 Python callback | 2026-08-24 CSI300 同输入 FP64 对账，pandas / NumPy 两后端结果逐点相同。**(a) 输出区间无缺失**（2023-01-01..03-31，history 2022-01-01）：每后端 17,700 共同键、17,700 双方有限、0 NaN shape diff，`SMA_EWM_ADJUSTED(x,6,2)` max abs `1.71e-13` / max rel `5.11e-16`，`(x,20,1)` max abs `2.27e-13` / max rel `1.68e-15`，两者超过 `1e-12` 的点均为 0。**(b) 兼容修复后含缺失区间重对**（2022-01-01..06-30，history 2021-01-01）：两个窗口 × pandas / NumPy 共四组，每组 35,100 共同键且全部双方有限，0 key diff / 0 NaN shape diff / 0 点超过 `1e-12`；`SMA_EWM_ADJUSTED(x,6,2)` max abs `1.71e-13`，`(x,20,1)` max abs `3.98e-13`。来源 oracle 为按 instrument 执行 pandas `ewm(adjust=True, ignore_na=False, min_periods=1)`，包含原先暴露 21 个 shape diff 的 factual-NaN 行 |
 | AlphaLoop function_lib: `SMA(x, p)` | `TS_MEAN(x, p)` | 来源二参重载落在 `rolling(p, min_periods=1).mean()` 分支，是等权滚动均值，与三参平滑语义无关；不通过 profile 的二参 canonical 调用因 arity 不合法而拒绝 | planning 前声明式映射，无新增内核 | 2026-08-24 CSI300 同输入 FP64 对账：上述两个窗口 × pandas / NumPy 两后端共四组，每组 17,700 / 35,100 共同键，**max abs diff 恒为 `0`**、0 NaN shape diff。含缺失窗口同样为 0 shape diff：来源 `rolling(p, min_periods=1).mean()` 与 run-wide `skip_available` 在窗口尚有有效值时都给出有限值，两者本就一致 |
 | `gtja191_dolphindb_v1`: `SMA(x, n, m)` | `SMA_EWM_ADJUSTED(x, n, m)` | 与上面 AlphaLoop function_lib 三参 `SMA` 行的目标相同：随包分发的 `gtja191Alpha.dos` 实现跑的是 `ewmMean(A, alpha=m\n)`（adjusted EWM）；见 SMA 语义边界 | 用于 GTJA191 DolphinDB bundle；bundle manifest 记录 profile 的版本和 fingerprint，声明缺失或 fingerprint 不符时阻断执行，不回落到 canonical `SMA` | 按随包 DolphinDB 实现和合成序列核对权重（SMA 语义边界）；数值由共享目标的 golden baseline 钉住。未在 DolphinDB 服务器上实跑 |
@@ -288,7 +285,27 @@ pandas / NumPy 两条 frame 路径共用按 instrument 打包的矩阵内核。�
 | WorldQuant 101（`wq101alpha` 归一化）：`IndNeutralize(x, IndClass.sector / industry / subindustry)` | `INDUSTRY_NEUTRALIZE(x, $industry_sector / $industry / $industry_subindustry)` | 论文定义「x 在每个组 g 内截面去均值」：每个日期内，x 减去同一行业标签下有限 x 的均值；x 非有限或行业标签缺失时结果为缺失；单只成组时结果为 0（与定义一致，不在算子内设最小组大小）。行业字段是 `provider: external` 的类别字段，只能作为第二参数出现，参与算术、比较或其他算子参数在 plan 期拒绝 | 行业标签由调用方经 `external_fields` 传入并放到 `$close` 的观测域上，不会扩出行情没有的键；pandas / NumPy 共用一个按（日期，组）分桶的 `bincount` 截面内核，无逐组 Python 回调。分组截面就是求值截面：小股票池内细分行业组会退化，选择求值股票池是调用方的责任 | 2026-11-12 真实数据：`cn_data` `$close`（2025-01-02..03-31，Qlib 返回 float32，oracle 同样先升 fp64）× ClickHouse `industry_membership` 申万 sw_l1 / sw_l2 / sw_l3 按日 as-of 标签，对独立 pandas `groupby([datetime, label]).transform("mean")` oracle：CSI300 17,078 键、csiall 288,460 键，三级 × pandas / NumPy 共 12 组均为 0 key diff / 0 NaN shape diff / max abs diff `0`；csiall 有 7,094 行无申万标签，正确输出缺失。同一数据上的退化量级：CSI300 内 sw_l3 组中位 1 只、21.8% 输出恰为 0，csiall 内 sw_l3 组中位 9 只、0.28% 为 0。合成面板另覆盖缺失键与求值域不同的 x，golden 基线固化单只组与缺失标签 |
 <!-- semantic-mappings:end -->
 
-`TS_PCTCHANGE_ZERO_FILL` 的名称刻意描述唯一的差异动作，而不使用 `NaN` 作为名称的一部分。
+## 已删除的兼容算子
+
+`alphaloop_function_lib_v1` 删除后，逐个审计了它留下的兼容目标，删除了下面四个。调用它们的公式在
+planning 期以 `unknown_operator` 失败，不会被静默换成别的定义；kernel 不为它们保留别名或自动改写。
+旧 bundle 仍能通过 schema 校验，但不代表其中的公式都还能执行。要按原定义重算旧产物，把 kernel 固定在
+`e83286a`：删除前的 main，仍注册这四个算子。
+
+| 算子 | 删除原因 | 替代写法 |
+|---|---|---|
+| `TS_QUANTILE_FULL_DOMAIN(x, q)` | 在整个输入区间上计算一次分位数再广播，读取未来数据；一直是 `planned`，从未执行。留着会让人以为 kernel 打算实现它 | 没有替代。滚动分位数是 `TS_QUANTILE(x, p, q)`，截面分位数是 `CS_QUANTILE(x, q)`，两者都不是它的同义写法 |
+| `WMA_EXP_DECAY_0P9(x, p)` | `WMA_EXP_DECAY(x, p, 0.9)` 的具名别名，不提供独立的执行能力 | `WMA_EXP_DECAY(x, p, 0.9)`，逐点相同：两者原本就共用一个实现 |
+| `TS_PCTCHANGE_ZERO_FILL(x, p)` | 把缺失的涨跌幅报成 `0`，即"没有变化"；这是给单个算子打的缺失值补丁 | 没有等价写法：注册表不提供填补缺失值的算子。`TS_PCTCHANGE(x, p)` 在这些位置给出缺失；零分母在原变体里本来也是缺失，两者在那里一致。以后若需要填补，应作为通用的缺失值变换或策略引入，而不是恢复这个算子 |
+| `RSI_EMA_SPAN(x, p)` | 语义确实不同于 Wilder `RSI`：gain / loss 用 pandas adjusted EWM 平均，`alpha = 2/(p+1)`。删除的原因是它只是一条声明式 lowering，能完整展开成现有原语，并且当前没有使用者 | 它自己的展开式 `(100 * EMA(MAX(DELTA(x, 1), 0), p)) / (EMA(MAX(DELTA(x, 1), 0), p) + EMA(MAX(0 - DELTA(x, 1), 0), p))`。原算子在 planning 前就改写成这个表达式，所以数值逐点相同，包括 EWM 在缺失行继续发射保留值。全程横盘时分母是 `0 / 0`，结果为缺失（不是 `0`，也不是 `50`）；canonical `RSI` 在全程横盘时为 `0` |
+
+下面是它们在映射表中的原对账记录，原样保留。`RSI_EMA_SPAN` 一行也记录了 canonical `RSI` 与 TA-Lib 的对账。
+
+| 来源 profile / 来源调用 | canonical 目标 | 关键语义 | 执行边界 | 验证 |
+|---|---|---|---|---|
+| AlphaLoop function_lib: `TS_PCTCHANGE(x, p)` | `TS_PCTCHANGE_ZERO_FILL(x, p)` | 先按 `pct_change(periods=p, fill_method=None)` 计算，再仅将缺失结果填为 `0`；**零分母得到的是 `inf` 而非缺失，填充够不着它**，随后由 `non_finite_output` 转为缺失——即零分母在本变体里仍是缺失 | 显式 local-frame compatibility variant，static plan 为 `hybrid`，不声称可直接下推标准 Qlib | 2026-08-12 CSI300：241,909 共同键，0 value diff / 0 NaN diff |
+| AlphaLoop function_lib: `WMA(x, p)` | `WMA_EXP_DECAY_0P9(x, p)`（`WMA_EXP_DECAY(x, p, 0.9)` 的具名别名） | 有限窗口内 newest 权重为 `1`、每向前一条观测乘以 `0.9`；partial window 按实际存在的窗口长度归一化；`skip_available` 下 factual NaN 及其位置权重同时从分子、分母排除，但该事实行仍推进窗口；输出资格服从 run-wide `min_periods`。不复制来源 `rolling.apply` 的 NaN 算术传播副作用 | 显式 local-frame weight-compatibility variant；别名只冻结 `decay=0.9`，与通用 `WMA_EXP_DECAY` 共用一个归约实现；通用算子接受 `decay in (0, 1]`，canonical `WMA` 继续表示 Qlib 线性加权移动平均 | 2026-08-25 CSI300、`$close`、`p=20`、输出 2019-01-01..2025-12-31、history 2018-01-01、`instrument_observation_continuity`：509,509 共同键；别名与显式 `decay=0.9` 逐点完全相同。相对旧传播口径，在 506,769 个存量有限值上 max abs diff 为 `0`，新增 2,712 个输出（647 个缺口行、2,065 个缺口后输入已恢复的行），丢失 0；对来源 callback 的共同有限值 max abs diff `2.84e-14`，0 点超过 `1e-12`，且不存在内核缺失而来源有限的行。strict-window 测试另确认：run policy 要求完整有效窗口时，缺口及后续 `p-1` 个窗口仍因资格不足而缺失 |
+| AlphaLoop function_lib: `RSI(x, p)` | `RSI_EMA_SPAN(x, p)` | 来源变体对 gain/loss 分别使用 pandas adjusted EWM 的 span 参数（`alpha = 2/(p+1)`，`min_periods=1`），再计算 `100 * gain / (gain + loss)`；EWM 播种后遇到 gain/loss 缺失会继续发射保留值，全上涨为 100、全下跌为 0、全横盘为缺失。canonical `RSI` 使用 classic Wilder 口径：从 run history boundary 起取前 `p` 个有效涨跌幅的简单均值播种，之后按 `alpha = 1/p` 递推；全横盘为 0 | 两者均在 planning 前声明式 lower；canonical 组合 `DELTA`、`MAX`、`RMA`、`IF` 与基础算术，来源变体组合 `DELTA`、`MAX`、`EMA` 与基础算术。`RMA` 是唯一新增递归矩阵原语，不增加 RSI 专用 evaluator 分支 | AlphaLoop 变体 2026-08-23 CSI300 同源对账：241,909 共同键，0 value diff / 0 NaN diff，max abs diff `2.84e-14`；canonical Wilder 与 TA-Lib 0.7.1 随机序列对账：4,082 共同有限值、0 NaN diff、max abs diff `1.42e-14`，全涨/全跌/横盘边界分别为 100/0/0；独立标量 oracle 另覆盖缺失恢复与 run-wide min-periods |
 
 ## Qlib rolling regression primitives
 
