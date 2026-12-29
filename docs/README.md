@@ -58,8 +58,9 @@ Backtest
 
 ## Reports
 
+- [Technical report](reports/technical_report.md) and [reproduction appendix](reports/technical_report_appendix.md)
 - [null_baselines.md](reports/null_baselines.md): random and null-model baselines
-- [qlib_daily_csi300_2021_reconciliation.md](reports/qlib_daily_csi300_2021_reconciliation.md): `qlib_daily` against Qlib on CSI300 in 2021
+- [qlib_daily_csi300_2021_reconciliation.md](reports/qlib_daily_csi300_2021_reconciliation.md): comparison of two code revisions using 2021 CSI300 backtest outputs
 - [factor_neutralization_reconciliation.md](reports/factor_neutralization_reconciliation.md): the SPEC-0007 neutralization baseline
 
 Each document can be read on its own; when you need to confirm a long-lived invariant, go back to the corresponding file in specs/ and its implementation tests.

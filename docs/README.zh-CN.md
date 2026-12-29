@@ -58,8 +58,9 @@
 
 ## 报告
 
+- [技术报告](reports/technical_report.md)与[复现附录](reports/technical_report_appendix.md)（英文）
 - [null_baselines.zh-CN.md](reports/null_baselines.zh-CN.md)：随机和空模型基线
-- [qlib_daily_csi300_2021_reconciliation.md](reports/qlib_daily_csi300_2021_reconciliation.md)：2021 年 CSI300 上 `qlib_daily` 与 Qlib 的对账
+- [qlib_daily_csi300_2021_reconciliation.md](reports/qlib_daily_csi300_2021_reconciliation.md)：使用 2021 年 CSI300 数据核对重构前后两个版本的回测产物
 - [factor_neutralization_reconciliation.md](reports/factor_neutralization_reconciliation.md)：SPEC-0007 中性化对账基线
 
 每篇文档可以独立阅读；需要确认长期不变量时，优先回到对应的 specs/ 文件和实现测试。
