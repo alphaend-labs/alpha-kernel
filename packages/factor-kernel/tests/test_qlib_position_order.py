@@ -43,12 +43,16 @@ def _run(root: Path) -> None:
         folder = root / "features" / code.lower()
         folder.mkdir(parents=True)
         price = 10 + i + np.arange(len(dates)) * 0.03
+        # Hold 2..6 on Jan 3. Block the three sells on Jan 4 while 0, 1, 9 enter.
+        change = np.full(len(dates), 0.003)
+        if i in (4, 5, 6):
+            change[3] = -0.10
         for name, values in {
             "open": price,
             "close": price + 0.01,
             "factor": 1.1 + i / 10,
             "volume": 1e7,
-            "change": 0.003,
+            "change": change,
         }.items():
             # Qlib binary columns start with the first calendar offset.
             np.r_[0, np.broadcast_to(values, price.shape)].astype("<f4").tofile(
@@ -61,6 +65,10 @@ def _run(root: Path) -> None:
         name="score",
         dtype=float,
     )
+    # On Jan 5 all eight slots are occupied (topk + n_drop). With no new
+    # candidates, Qlib must sell three of four tied holdings.
+    tied = codes[:4]
+    scores.loc[(dates[3], list(tied))] = -1.0
     request = DailyBacktestRequest(
         market_data=MarketDataSpec(provider_uri=str(root), market="all", instruments=codes),
         start_time="2024-01-02",
@@ -72,6 +80,10 @@ def _run(root: Path) -> None:
     result = run_daily_backtest(request, scores, qlib_initializer=partial(init_qlib, kernels=1))
     assert Position.get_stock_list is original
     assert result.positions is not None and result.positions["instrument"].nunique() > 5
+    held = result.positions.groupby("datetime")["instrument"].agg(set)
+    assert held.loc[dates[3]] == set(codes[:7]) | {codes[9]}
+    assert len(held.loc[dates[4]]) == 5
+    assert len(held.loc[dates[4]].intersection(tied)) == 1
     assert result.daily_report["return"].nunique() > 1
     # Default CSV float formatting preserves round-trip precision.
     (root / "daily.csv").write_text(result.daily_report.to_csv(index=False))
