@@ -2,7 +2,7 @@
 id: SPEC-0020
 title: 组合回测日频账户记账和执行审计契约
 status: active
-version: 1.0.0
+version: 1.1.0
 owner: factor-kernel
 implementation:
   - packages/factor-kernel/src/factor_kernel/portfolio/engine.py
@@ -11,6 +11,7 @@ implementation:
   - packages/factor-kernel/src/factor_kernel/portfolio/execution_coordinator.py
   - packages/factor-kernel/src/factor_kernel/backtest_api/contracts.py
   - packages/factor-kernel/src/factor_kernel/backtest_api/runner.py
+  - packages/factor-kernel/src/factor_kernel/backtest_api/qlib_position.py
   - packages/factor-kernel/src/factor_kernel/portfolio/reference.py
   - packages/factor-kernel/src/factor_kernel/portfolio/interface.py
   - packages/model-bench/src/model_bench/core/config_contract.py
@@ -23,6 +24,7 @@ verification:
   - packages/model-bench/tests/test_independent_slippage_inputs.py
   - packages/factor-kernel/tests/test_execution_coordinator.py
   - packages/factor-kernel/tests/test_backtest_api.py
+  - packages/factor-kernel/tests/test_qlib_position_order.py
   - packages/factor-kernel/tests/test_reference_execution.py
   - packages/factor-kernel/tests/test_portfolio_execution_backends.py
   - packages/model-bench/tests/test_portfolio_accounting_config.py
@@ -129,6 +131,10 @@ supersedes: [SPEC-0009]
 - 历史开盘事件核验与生产时点可得性须分项签收：历史 L1/逐笔档案可交叉核验开盘事件的价格和时钟，仍需核验消费截止前的状态/限价版本及相应可得依据；事件时钟、事后回灌时间和价格一致不能替代这些证据。开盘片段缺失不得反推停牌，亦不得删去该执行键以提高覆盖率。离线交叉核验结果不得直接提升生产可得性标记。
 
 SPEC-0020 1.0.0 接替 SPEC-0009 1.9.0，继承其执行审计、参考输入、后端执行模式能力声明与成交假设等契约，并确立统一的日频账户记账语义。执行审计结构使用 `execution_schema` 1.1.0，公开日频请求使用 `backtest_request/v1`。
+
+### Qlib 持仓遍历顺序
+
+`qlib_daily_v1` 按证券代码升序遍历已有持仓，用于估值和卖单执行。固定输入、配置和软件环境时，改变 `PYTHONHASHSEED` 不应改变逐日持仓、日报或汇总指标。此约定不改变 Qlib 对候选证券的同分排序规则。
 
 ## 变更规则
 

@@ -201,6 +201,7 @@ def _run_qlib_daily(
         raise ValueError("Resolved universe is empty.")
     runner = qlib_backtest or _load_qlib_backtest()
     portfolio_metrics, indicator = runner(
+        pos_type="factor_kernel.backtest_api.qlib_position.DeterministicPosition",
         executor={
             "class": "SimulatorExecutor",
             "module_path": "qlib.backtest.executor",
