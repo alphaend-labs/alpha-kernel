@@ -45,6 +45,8 @@ uv run python packages/factor-kernel/examples/quickstart.py --provider-uri ~/.ql
 
 数据用的是社区维护的 Qlib CN 镜像（[chenditc/investment_data](https://github.com/chenditc/investment_data)）。镜像每天重建，但每个日期的 release 都保留着；这里固定到 2026-11-22 这个 release，并用 GitHub 给出的 sha256 校验，这样同样的命令能复现同样的结果。把地址换成 `releases/latest/download/qlib_bin.tar.gz` 可以拿到最新数据，结果会随之变化。默认区间是 CSI300 2023-01 至 2025-12，训练段到 2024 年底。macOS 没有 `sha256sum` 时用 `shasum -a 256 -c -`。官方 Qlib CN 数据（`uv run python -m qlib.run.get_data qlib_data ...`）只到 2020-09-25，用它时要传更早的区间，例如 `--start 2018-01-01 --train-end 2019-06-30 --end 2020-06-30`。
 
+训练只使用截至训练结束日已取得两笔收盘价的收益标签，按每只股票的实际行情日期判断。测试信号从训练结束日之后开始。
+
 这个例子演示的是数据怎么流过 kernel，不是一个能赚钱的策略：只有五个价量因子加一个线性组合。
 
 脚本里的每一步都有测试（`tests/test_kernel_quickstart.py`）在合成数据上跑过，并检查脚本只导入门面。

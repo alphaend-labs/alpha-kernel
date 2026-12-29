@@ -87,6 +87,7 @@ def test_quickstart_steps_run_end_to_end() -> None:
     labels = quickstart.next_day_label(close)
     one = labels[labels["instrument"] == "SH600000"].reset_index(drop=True)
     closes = close[close["instrument"] == "SH600000"].sort_values("datetime")["close"].to_numpy()
+    assert one.loc[0, "label_end"] == one.loc[2, "datetime"]
     assert one.loc[0, "label_1d"] == pytest.approx(closes[2] / closes[1] - 1.0)
 
     score, weights = quickstart.tabular_baseline(wide, labels, train_end=_TRAIN_END)
@@ -131,8 +132,37 @@ def test_baseline_fit_never_sees_test_labels() -> None:
     keys = pd.MultiIndex.from_product([dates, ["A", "B", "C"]], names=["datetime", "instrument"])
     wide = keys.to_frame(index=False).assign(f=np.tile([1.0, 2.0, 3.0], len(dates)))
     labels = keys.to_frame(index=False).assign(label_1d=np.tile([0.1, 0.2, 0.3], len(dates)))
+    labels["label_end"] = labels.groupby("instrument")["datetime"].shift(-2)
     reference, _ = quickstart.tabular_baseline(wide, labels, train_end=str(dates[2].date()))
     flipped = labels.copy()
     flipped.loc[flipped["datetime"] > dates[2], "label_1d"] *= -1.0
     changed, _ = quickstart.tabular_baseline(wide, flipped, train_end=str(dates[2].date()))
     pd.testing.assert_frame_equal(reference, changed)
+
+
+@pytest.mark.parametrize("missing_rows", [False, True])
+def test_baseline_fit_ignores_prices_after_train_end(missing_rows: bool) -> None:
+    dates = pd.bdate_range("2024-01-01", periods=8)
+    keys = pd.MultiIndex.from_product([dates, ["A", "B", "C"]], names=["datetime", "instrument"])
+    wide = keys.to_frame(index=False).assign(f=np.tile([1.0, 2.0, 3.0], len(dates)))
+    close = wide[["datetime", "instrument"]].assign(close=100.0)
+    if missing_rows:
+        # For A, even the second signal needs a close beyond the cutoff.
+        close = close[~((close["instrument"] == "A") & close["datetime"].isin(dates[3:5]))]
+    cutoff = dates[4]
+    changed = close.copy()
+    changed.loc[(changed["datetime"] > cutoff) & (changed["instrument"] == "A"), "close"] = 200.0
+
+    def fit(prices: pd.DataFrame):
+        return quickstart.tabular_baseline(
+            wide, quickstart.next_day_label(prices), train_end=str(cutoff.date())
+        )
+
+    score, weights = fit(close)
+    other_score, other_weights = fit(changed)
+    assert weights == other_weights
+    pd.testing.assert_frame_equal(score, other_score, check_exact=True)
+    pd.testing.assert_frame_equal(
+        score[["datetime", "instrument"]].reset_index(drop=True),
+        wide.loc[wide["datetime"] > cutoff, ["datetime", "instrument"]].reset_index(drop=True),
+    )
