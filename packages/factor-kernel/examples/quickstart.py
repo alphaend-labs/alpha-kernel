@@ -87,7 +87,9 @@ def next_day_label(close: pd.DataFrame) -> pd.DataFrame:
     frame = close.sort_values(["instrument", "datetime"]).copy()
     by_instrument = frame.groupby("instrument")["close"]
     frame["label_1d"] = by_instrument.shift(-2) / by_instrument.shift(-1) - 1.0
-    return frame[["datetime", "instrument", "label_1d"]]
+    # Match the price shifts even when an instrument is missing trading dates.
+    frame["label_end"] = frame.groupby("instrument")["datetime"].shift(-2)
+    return frame[["datetime", "instrument", "label_1d", "label_end"]]
 
 
 def rankic(score: pd.DataFrame, labels: pd.DataFrame) -> dict[str, float]:
@@ -115,13 +117,14 @@ def fit_ridge(x: np.ndarray, y: np.ndarray, alpha: float = 1.0) -> np.ndarray:
 def tabular_baseline(
     wide: pd.DataFrame, labels: pd.DataFrame, *, train_end: str, alpha: float = 1.0
 ) -> tuple[pd.DataFrame, dict[str, float]]:
-    """Fit on dates ``<= train_end``, score the later dates; returns the test score panel."""
+    """Fit on labels known by ``train_end`` and score later signal dates."""
     columns = [column for column in wide.columns if column not in ("datetime", "instrument")]
     data = cross_sectional_rank(wide, columns).merge(labels, on=["datetime", "instrument"])
-    train = data[(data["datetime"] <= pd.Timestamp(train_end)) & data["label_1d"].notna()]
-    test = data[data["datetime"] > pd.Timestamp(train_end)]
+    cutoff = pd.Timestamp(train_end)
+    train = data[(data["label_end"] <= cutoff) & data["label_1d"].notna()]
+    test = data[data["datetime"] > cutoff]
     if train.empty or test.empty:
-        raise ValueError("train_end must leave dates on both sides")
+        raise ValueError("train_end must leave complete training labels and later test dates")
     # Rank the label too, so a few extreme returns do not dominate the fit.
     target = train.groupby("datetime")["label_1d"].rank(pct=True) - 0.5
     weights = fit_ridge(train[columns].to_numpy(), target.to_numpy(), alpha=alpha)

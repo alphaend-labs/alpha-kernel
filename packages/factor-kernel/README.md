@@ -45,6 +45,8 @@ uv run python packages/factor-kernel/examples/quickstart.py --provider-uri ~/.ql
 
 The data is the community-maintained Qlib CN mirror ([chenditc/investment_data](https://github.com/chenditc/investment_data)). The mirror is rebuilt daily, but every dated release is kept; the command pins the 2026-11-22 release and checks it against the sha256 GitHub publishes, so the same command reproduces the same result. Replace the URL with `releases/latest/download/qlib_bin.tar.gz` to get the latest data; the results change with it. The default window is CSI300 from 2023-01 to 2025-12, with training up to the end of 2024. On macOS without `sha256sum`, use `shasum -a 256 -c -`. The official Qlib CN data (`uv run python -m qlib.run.get_data qlib_data ...`) ends on 2020-09-25; with it, pass an earlier window, for example `--start 2018-01-01 --train-end 2019-06-30 --end 2020-06-30`.
 
+Training uses only returns whose final close is available by the cutoff for that instrument. Test signals start after the cutoff.
+
 The example shows how data flows through the kernel; it is not a profitable strategy: just five price-volume factors and a linear combination.
 
 Every step of the script is run on synthetic data by a test (`tests/test_kernel_quickstart.py`), which also checks that the script imports only the facade.
