@@ -145,6 +145,8 @@ portfolio_summary = summarize_factor_portfolio_performance(portfolio_result)
 这个函数有意不接受 `execution_panel_df`。Qlib 从 `MarketDataSpec` 指定的 provider 构建它的 Exchange，所以停牌 / 无报价状态、复权后的执行价格和动态的市场成分，都来自回测所用的同一个行情来源。
 `factor_portfolio/v1` 要求 `backend="qlib_daily_v1"` 且 `signal_kind="factor_value"`；模型预测或集成打分的请求必须使用各自的编排契约。
 
+从 SPEC-0020 v1.1.0 起，`qlib_daily_v1` 在估值和执行卖单时按证券代码升序遍历持仓，消除 `PYTHONHASHSEED` 对这两步遍历顺序的影响。浮点数累加顺序会影响舍入。当持仓数量达到 `topk + n_drop` 时，Qlib 没有新的买入候选。若持仓在卖出边界同分，遍历顺序就可能影响卖出哪些股票。持仓变化可能使历史年化收益相差零点几个百分点。比较两个方案时，请用同一版本重跑双方。
+
 请求显式携带稳定的市场与执行边界：
 
 - provider URI、区域、动态市场或显式的股票列表，以及基准；

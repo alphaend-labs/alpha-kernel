@@ -877,6 +877,7 @@ source = { editable = "packages/factor-kernel" }
 dependencies = [
     { name = "jsonschema" },
     { name = "matplotlib" },
+    { name = "mlflow" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "protobuf" },
@@ -896,6 +897,7 @@ combination = [
 requires-dist = [
     { name = "jsonschema", specifier = ">=4.20" },
     { name = "matplotlib", specifier = ">=3.11.1" },
+    { name = "mlflow", specifier = ">=3.10.0" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pandas", specifier = ">=2.3,<3" },
     { name = "protobuf", specifier = ">=5.29.6,<6" },

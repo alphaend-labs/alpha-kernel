@@ -166,6 +166,8 @@ dynamic market membership come from the same market-data source used by the back
 `factor_portfolio/v1` requires `backend="qlib_daily_v1"` and `signal_kind="factor_value"`; requests
 for model predictions or ensemble scores must use their own orchestration contract.
 
+Starting with SPEC-0020 v1.1.0, `qlib_daily_v1` visits holdings in ascending instrument order for valuation and sell execution. This removes sensitivity to `PYTHONHASHSEED` in those steps. Changing the order of floating-point additions can change rounding. If holdings reach `topk + n_drop`, Qlib has no new buy candidates. When holdings tie at the sell cutoff, their traversal order can then affect which stocks are sold. A different portfolio can shift historical annualized returns by tenths of a percentage point. Rerun both sides of a comparison with the same version.
+
 The request explicitly carries the stable market and execution boundary:
 
 - provider URI, region, dynamic market or explicit instrument list, and benchmark;

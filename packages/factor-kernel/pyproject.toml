@@ -13,6 +13,8 @@ requires-python = ">=3.11.5,<3.13"
 dependencies = [
     "jsonschema>=4.20",
     "matplotlib>=3.11.1",
+    # Qlib imports MLflow at initialization. Older releases require pkg_resources.
+    "mlflow>=3.10.0",
     "numpy>=1.26",
     # pandas 3 turns on copy-on-write: arrays taken from a frame become
     # read-only, and the in-place numeric paths (neutralization, the matrix
