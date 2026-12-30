@@ -621,6 +621,9 @@ def test_manifest_records_supported_limit_gate_modes_for_both_backends(monkeypat
         report.index.name = "datetime"
         return {"1day": (report, pd.DataFrame({"position": [1]}))}, {"indicator": "raw"}
 
+    monkeypatch.setattr(
+        "factor_kernel.backtest_api.runner._validate_qlib_deal_prices", lambda *_: None
+    )
     qlib = run_daily_backtest(
         qlib_request,
         prediction,

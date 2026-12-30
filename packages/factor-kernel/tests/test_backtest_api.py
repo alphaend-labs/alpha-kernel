@@ -25,6 +25,11 @@ from factor_kernel.backtest_api.runner import (
 from factor_kernel.semantics import CANONICAL_DAILY_V1, FactorEvaluationPolicy
 
 
+@pytest.fixture
+def stub_qlib_prices(monkeypatch):
+    monkeypatch.setattr(backtest_runner, "_validate_qlib_deal_prices", lambda *_: None)
+
+
 def _request() -> DailyBacktestRequest:
     return DailyBacktestRequest(
         market_data=MarketDataSpec(provider_uri="/tmp/qlib", market="csi300"),
@@ -115,6 +120,7 @@ def test_market_data_spec_treats_empty_instruments_as_dynamic_market() -> None:
         MarketDataSpec(provider_uri="/tmp/qlib", market="", instruments=())
 
 
+@pytest.mark.usefixtures("stub_qlib_prices")
 def test_run_daily_backtest_builds_qlib_request_and_normalizes_report() -> None:
     received: dict[str, object] = {}
 
@@ -365,6 +371,7 @@ def test_portfolio_v1_sells_at_execution_price_before_next_buy() -> None:
     assert second_rebalance.at["BBB", "fill_notional"] == pytest.approx(20_000.0)
 
 
+@pytest.mark.usefixtures("stub_qlib_prices")
 def test_run_backend_comparison_aligns_qlib_and_portfolio_reports() -> None:
     def _runner(**_):
         report = pd.DataFrame(
@@ -389,6 +396,7 @@ def test_run_backend_comparison_aligns_qlib_and_portfolio_reports() -> None:
     assert comparison["return_difference"].tolist() == [pytest.approx(0.0)]
 
 
+@pytest.mark.usefixtures("stub_qlib_prices")
 def test_run_daily_backtest_accepts_prior_session_signal() -> None:
     signal = _signal().loc[
         [
@@ -409,6 +417,7 @@ def test_run_daily_backtest_accepts_prior_session_signal() -> None:
 
 
 @pytest.mark.spec("SPEC-0009")
+@pytest.mark.usefixtures("stub_qlib_prices")
 def test_run_daily_backtest_scopes_full_artifact_to_request_window() -> None:
     signal = pd.DataFrame(
         {
@@ -989,3 +998,76 @@ def test_public_score_identity_is_the_manifest_signal_hash() -> None:
 
     with pytest.raises(ValueError, match="does not overlap"):
         scope_score_frame(signal, replace(request, start_time="2025-01-02", end_time="2025-01-03"))
+
+
+@pytest.mark.spec("SPEC-0020")
+@pytest.mark.parametrize("backend", ["qlib_daily_v1", "portfolio_v1"])
+@pytest.mark.parametrize("field", ["open", "close"])
+@pytest.mark.parametrize("price", [0.0, -1.0])
+def test_invalid_deal_price_prevents_matching(monkeypatch, backend, field, price):
+    from types import SimpleNamespace
+
+    import qlib.data
+
+    panel = _execution_panel()
+    panel.loc[2, field] = price
+    request = replace(_request(), backend=backend, execution=DailyExecutionSpec(deal_price=field))
+
+    def features(codes, fields, **kwargs):
+        assert codes == ["SH600000"]
+        assert fields == [f"${field}"]
+        assert kwargs == dict(start_time=request.start_time, end_time=request.end_time, freq="day")
+        return panel.set_index(["instrument", "datetime"])[[field]].add_prefix("$")
+
+    def unexpected_match(**kwargs):
+        pytest.fail("matching started with an invalid price")
+
+    monkeypatch.setattr(qlib.data, "D", SimpleNamespace(features=features))
+    monkeypatch.setattr(backtest_runner, "run_portfolio_backtest", unexpected_match)
+    with pytest.raises(ValueError, match=rf"2024-01-03.*SH600000.*{field}"):
+        run_daily_backtest(
+            request,
+            _signal(),
+            qlib_initializer=lambda *_: None,
+            instrument_resolver=lambda _: ["SH600000"],
+            qlib_backtest=unexpected_match,
+            execution_panel=panel,
+            benchmark_panel=_benchmark_panel(),
+        )
+
+
+@pytest.mark.spec("SPEC-0020")
+def test_deal_price_scope_excludes_warmup_later_dates_and_other_instruments():
+    panel = pd.DataFrame(
+        {
+            "datetime": ["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-05", "2024-01-08"],
+            "instrument": ["A", "A", "B", "A", "A"],
+            "open": [0, float("nan"), -2, 10, 0],
+            "close": [0] * 5,
+        }
+    )
+    backtest_runner._validate_deal_prices(panel, _request(), "open", ("A",))
+    for index in (1, 3):
+        bad = panel.copy()
+        bad.loc[index, "open"] = 0
+        with pytest.raises(ValueError, match=panel.loc[index, "datetime"]):
+            backtest_runner._validate_deal_prices(bad, _request(), "open", ("A",))
+
+
+@pytest.mark.spec("SPEC-0020")
+@pytest.mark.parametrize("price", ["vwap", ("$open", "$vwap")])
+def test_qlib_checks_selected_price_including_separate_sell_field(monkeypatch, price):
+    from types import SimpleNamespace
+
+    import qlib.data
+
+    def features(codes, fields, **kwargs):
+        index = pd.MultiIndex.from_product(
+            [codes, ["2024-01-03"]], names=["instrument", "datetime"]
+        )
+        return pd.DataFrame({"$open": [10], "$vwap": [-1]}, index=index)[fields]
+
+    monkeypatch.setattr(qlib.data, "D", SimpleNamespace(features=features))
+    request = replace(_request(), execution=DailyExecutionSpec(deal_price=price))
+    with pytest.raises(ValueError, match=r"2024-01-03.*AAA.*\$vwap"):
+        backtest_runner._validate_qlib_deal_prices(request, ["AAA"])

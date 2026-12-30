@@ -97,6 +97,8 @@ result = fk.run_daily_backtest(  #    backtest
 assert result.manifest["signal_hash"] == fk.score_hash(fk.scope_score_frame(signal, request))
 ```
 
+Before matching, both daily backends check the selected buy and sell prices across the execution universe and the inclusive request window. A zero or negative price raises `ValueError` with the date, instrument, field and value. Each backend retains its existing handling of NaN.
+
 The `stats` on factor results (single-factor and batch alike) are diagnostics (cache hits, timings and so on); their keys are not covered by the compatibility promise. Judge success by `status` / `error` only.
 
 The complete runnable version is `tests/test_public_api_closed_loop.py`. It imports only `factor_kernel.api` (a test guards this) and runs as-is from a wheel installed into a clean venv.
