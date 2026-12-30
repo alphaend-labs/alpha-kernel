@@ -183,6 +183,48 @@ def run_backend_comparison(
     return qlib_result, portfolio_result, comparison
 
 
+def _validate_deal_prices(
+    panel: pd.DataFrame,
+    request: DailyBacktestRequest,
+    field: str,
+    instruments: list[str] | tuple[str, ...] | None,
+) -> None:
+    """Check both trade directions without treating missing quotes as bad prices."""
+    if field not in panel:
+        return  # Explicit panels may omit a price column (all quotes missing).
+    invalid = panel.loc[pd.to_numeric(panel[field], errors="coerce").le(0)]
+    if invalid.empty:
+        return
+    dates = pd.to_datetime(invalid["datetime"])
+    scoped = dates.between(pd.Timestamp(request.start_time), pd.Timestamp(request.end_time))
+    if instruments is not None:
+        scoped &= invalid["instrument"].astype(str).str.strip().isin(instruments)
+    if scoped.any():
+        row = invalid.loc[scoped].iloc[0]
+        raise ValueError(
+            f"Non-positive deal price on {pd.Timestamp(row['datetime']):%Y-%m-%d} "
+            f"for {row['instrument']}: {field}={row[field]}"
+        )
+
+
+def _validate_qlib_deal_prices(request: DailyBacktestRequest, codes: list[str]) -> None:
+    from qlib.data import D
+
+    # Mirror Exchange: a single field applies to both sides, a pair selects buy/sell.
+    price = request.execution.deal_price
+    fields = (
+        [price if price.startswith("$") else f"${price}"]
+        if isinstance(price, str)
+        else list(dict.fromkeys(price))
+    )
+    raw = D.features(
+        codes, fields, start_time=request.start_time, end_time=request.end_time, freq="day"
+    )
+    panel = raw.reset_index()
+    for field in fields:
+        _validate_deal_prices(panel, request, field, codes)
+
+
 def _run_qlib_daily(
     request: DailyBacktestRequest,
     *,
@@ -199,6 +241,7 @@ def _run_qlib_daily(
     codes = (instrument_resolver or _resolve_qlib_instruments)(request)
     if not codes:
         raise ValueError("Resolved universe is empty.")
+    _validate_qlib_deal_prices(request, codes)
     runner = qlib_backtest or _load_qlib_backtest()
     portfolio_metrics, indicator = runner(
         pos_type="factor_kernel.backtest_api.qlib_position.DeterministicPosition",
@@ -312,6 +355,9 @@ def _run_portfolio_v1(
     if execution_panel is None or benchmark_panel is None:
         raise ValueError("portfolio_v1 requires execution_panel and benchmark_panel.")
 
+    _validate_deal_prices(
+        execution_panel, request, request.execution.deal_price, request.market_data.instruments
+    )
     if reference_panel_loader is not None:
         reference_panel = reference_panel_loader(request, execution_panel.copy())
         if not isinstance(reference_panel, pd.DataFrame):
