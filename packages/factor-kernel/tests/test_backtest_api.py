@@ -1015,9 +1015,10 @@ def test_invalid_deal_price_prevents_matching(monkeypatch, backend, field, price
 
     def features(codes, fields, **kwargs):
         assert codes == ["SH600000"]
-        assert fields == [f"${field}"]
+        assert fields == ([f"${field}", "$close"] if field == "open" else [f"${field}"])
         assert kwargs == dict(start_time=request.start_time, end_time=request.end_time, freq="day")
-        return panel.set_index(["instrument", "datetime"])[[field]].add_prefix("$")
+        selected = [field] + (["close"] if field == "open" else [])
+        return panel.set_index(["instrument", "datetime"])[selected].add_prefix("$")
 
     def unexpected_match(**kwargs):
         pytest.fail("matching started with an invalid price")
@@ -1071,3 +1072,37 @@ def test_qlib_checks_selected_price_including_separate_sell_field(monkeypatch, p
     request = replace(_request(), execution=DailyExecutionSpec(deal_price=price))
     with pytest.raises(ValueError, match=r"2024-01-03.*AAA.*\$vwap"):
         backtest_runner._validate_qlib_deal_prices(request, ["AAA"])
+
+
+@pytest.mark.spec("SPEC-0020")
+def test_portfolio_manifest_records_missing_open_price_with_valid_close():
+    panel = _execution_panel()
+    panel.loc[2, "open"] = float("nan")
+    request = replace(
+        _request(), backend="portfolio_v1", execution=DailyExecutionSpec(deal_price="open")
+    )
+    result = run_daily_backtest(
+        request, _signal(), execution_panel=panel, benchmark_panel=_benchmark_panel()
+    )
+    assert result.manifest["missing_deal_price"] == {"open": {"count": 1, "first_date": "2024-01-03"}}
+
+
+@pytest.mark.spec("SPEC-0020")
+def test_portfolio_e2e_rejects_non_positive_price_before_engine(monkeypatch):
+    from types import SimpleNamespace
+
+    from factor_kernel.portfolio import interface
+
+    prediction = pd.DataFrame(
+        {"datetime": ["2024-01-03"], "instrument": ["AAA"], "prediction": [1.0]}
+    )
+    panel = pd.DataFrame(
+        {"datetime": ["2024-01-03"], "instrument": ["AAA"], "open": [0.0]}
+    )
+    backtest_input = SimpleNamespace(
+        prediction_df=prediction, execution_panel_df=panel, entry_price="open",
+        limit_gate_mode="legacy_close"
+    )
+    monkeypatch.setattr(interface, "run_portfolio_backtest", lambda **_: pytest.fail("engine called"))
+    with pytest.raises(ValueError, match=r"2024-01-03.*AAA.*open"):
+        interface.run_portfolio_backtest_e2e(backtest_input)
