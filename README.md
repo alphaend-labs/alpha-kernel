@@ -13,7 +13,7 @@
 | packages/factor-kernel/src/factor\_kernel/backtest\_api/post\_open.py                    |      291 |       31 |     89% |59, 65, 79, 95, 97, 99, 125, 132, 141, 143, 152, 157, 159, 176, 184, 190, 218, 225, 228, 236, 238, 240, 243, 258, 268, 295, 316, 405, 470, 520, 533 |
 | packages/factor-kernel/src/factor\_kernel/backtest\_api/qlib\_position.py                |        4 |        0 |    100% |           |
 | packages/factor-kernel/src/factor\_kernel/backtest\_api/reconciliation.py                |       72 |        7 |     90% |24, 30, 34, 67, 72, 80, 92 |
-| packages/factor-kernel/src/factor\_kernel/backtest\_api/runner.py                        |      274 |       41 |     85% |49-59, 63, 69, 73, 160, 201, 293, 313, 318, 380-386, 420, 422, 444-449, 472, 475-476, 520, 532, 536, 546, 573, 585, 635-637, 644, 647, 662, 677, 688, 751 |
+| packages/factor-kernel/src/factor\_kernel/backtest\_api/runner.py                        |      297 |       42 |     86% |49-59, 63, 69, 73, 160, 194, 243, 336, 356, 364, 426-432, 466, 468, 490-495, 518, 521-522, 566, 578, 582, 592, 619, 631, 681-683, 690, 693, 708, 723, 734, 797 |
 | packages/factor-kernel/src/factor\_kernel/config\_tree.py                                |      201 |        9 |     96% |21, 23, 29, 31, 54-55, 234, 389, 420 |
 | packages/factor-kernel/src/factor\_kernel/conformance/\_\_init\_\_.py                    |        4 |        0 |    100% |           |
 | packages/factor-kernel/src/factor\_kernel/conformance/adapters.py                        |      121 |       14 |     88% |47, 52, 110, 115, 118, 128, 136, 141, 145, 147, 155, 237, 253, 257 |
@@ -224,7 +224,7 @@
 | packages/model-bench/src/model\_bench/training/tabular\_pipeline.py                      |      382 |       56 |     85% |104-105, 109, 113, 117, 150, 159, 205-221, 232, 240, 282, 385-389, 401-405, 410, 430, 442-445, 452, 470, 472, 476, 480, 511, 517, 537, 561, 565-567, 580, 582, 584, 596, 614, 621, 624, 639, 642, 663, 687, 693, 699, 741, 786-787 |
 | packages/model-bench/src/model\_bench/training/train\_check.py                           |       82 |       82 |      0% |     3-167 |
 | packages/model-bench/src/model\_bench/training/trainer.py                                |      231 |       56 |     76% |145, 148-153, 212-213, 285, 340, 357-363, 383-387, 390-401, 406-410, 417, 424-426, 432-433, 444-446, 454-457, 461-470 |
-| **TOTAL**                                                                                | **28139** | **5011** | **82%** |           |
+| **TOTAL**                                                                                | **28162** | **5012** | **82%** |           |
 
 
 ## Setup coverage badge
