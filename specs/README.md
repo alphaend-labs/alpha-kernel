@@ -35,7 +35,7 @@ supersedes: []
 ---
 ```
 
-The fields are enforced by `packages/model-bench/tests/test_spec_registry.py`: `id` must match the file name prefix, `status` must be in the enum, `owner` must be the package name of a workspace member (`project.name` in `packages/*/pyproject.toml`, that is, the package responsible for the contract, which the spec follows when packages are split), and the paths in `implementation` and `verification` must exist.
+The fields are enforced by `packages/model-bench/tests/test_spec_registry.py`: `id` must match the file name prefix, `status` must be in the enum, `owner` must be the directory name of a workspace member (`packages/<owner>/`, that is, the package responsible for the contract, which the spec follows when packages are split), and the paths in `implementation` and `verification` must exist.
 
 ## Three hard rules
 

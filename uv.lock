@@ -8,8 +8,8 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "data-connector",
-    "factor-kernel",
+    "alphaend-data-connector",
+    "alphaend-factor-kernel",
     "model-bench",
 ]
 
@@ -111,6 +111,74 @@ sdist = { url = "https://files.pythonhosted.org/packages/94/13/8b084e0f2efb0275a
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d2/29/6533c317b74f707ea28f8d633734dbda2119bbadfc61b2f3640ba835d0f7/alembic-1.18.4-py3-none-any.whl", hash = "sha256:a5ed4adcf6d8a4cb575f3d759f071b03cd6e5c7618eb796cb52497be25bfe19a", size = 263893, upload-time = "2026-02-10T16:00:49.997Z" },
 ]
+
+[[package]]
+name = "alphaend-data-connector"
+version = "0.1.0"
+source = { editable = "packages/data-connector" }
+dependencies = [
+    { name = "pyyaml" },
+]
+
+[package.optional-dependencies]
+clickhouse = [
+    { name = "clickhouse-connect" },
+    { name = "pandas" },
+    { name = "pyarrow" },
+]
+connectors = [
+    { name = "pandas" },
+    { name = "pyarrow" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alphaend-data-connector", extras = ["connectors"], marker = "extra == 'clickhouse'" },
+    { name = "clickhouse-connect", marker = "extra == 'clickhouse'", specifier = ">=1.7.0" },
+    { name = "pandas", marker = "extra == 'connectors'", specifier = ">=2.3,<3" },
+    { name = "pyarrow", marker = "extra == 'connectors'", specifier = ">=15" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
+provides-extras = ["connectors", "clickhouse"]
+
+[[package]]
+name = "alphaend-factor-kernel"
+version = "0.1.0"
+source = { editable = "packages/factor-kernel" }
+dependencies = [
+    { name = "jsonschema" },
+    { name = "matplotlib" },
+    { name = "mlflow" },
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "protobuf" },
+    { name = "pyarrow" },
+    { name = "pyqlib" },
+    { name = "pyyaml" },
+]
+
+[package.optional-dependencies]
+combination = [
+    { name = "scikit-learn" },
+    { name = "xgboost", version = "3.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "xgboost", version = "3.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "jsonschema", specifier = ">=4.20" },
+    { name = "matplotlib", specifier = ">=3.11.1" },
+    { name = "mlflow", specifier = ">=3.10.0" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "pandas", specifier = ">=2.3,<3" },
+    { name = "protobuf", specifier = ">=5.29.6,<6" },
+    { name = "pyarrow", specifier = ">=23.0.1" },
+    { name = "pyqlib", specifier = ">=0.9.7" },
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "scikit-learn", marker = "extra == 'combination'", specifier = ">=1.6,<2" },
+    { name = "xgboost", marker = "extra == 'combination'", specifier = ">=3.0,<4" },
+]
+provides-extras = ["combination"]
 
 [[package]]
 name = "annotated-doc"
@@ -735,35 +803,6 @@ wheels = [
 ]
 
 [[package]]
-name = "data-connector"
-version = "0.1.0"
-source = { editable = "packages/data-connector" }
-dependencies = [
-    { name = "pyyaml" },
-]
-
-[package.optional-dependencies]
-clickhouse = [
-    { name = "clickhouse-connect" },
-    { name = "pandas" },
-    { name = "pyarrow" },
-]
-connectors = [
-    { name = "pandas" },
-    { name = "pyarrow" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "clickhouse-connect", marker = "extra == 'clickhouse'", specifier = ">=1.7.0" },
-    { name = "data-connector", extras = ["connectors"], marker = "extra == 'clickhouse'" },
-    { name = "pandas", marker = "extra == 'connectors'", specifier = ">=2.3,<3" },
-    { name = "pyarrow", marker = "extra == 'connectors'", specifier = ">=15" },
-    { name = "pyyaml", specifier = ">=6.0" },
-]
-provides-extras = ["connectors", "clickhouse"]
-
-[[package]]
 name = "databricks-sdk"
 version = "0.67.0"
 source = { registry = "https://pypi.org/simple" }
@@ -869,45 +908,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/cc/28/c14e053b6762b1044
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c1/ea/53f2148663b321f21b5a606bd5f191517cf40b7072c0497d3c92c4a13b1e/executing-2.2.1-py2.py3-none-any.whl", hash = "sha256:760643d3452b4d777d295bb167ccc74c64a81df23fb5e08eff250c425a4b2017", size = 28317, upload-time = "2025-09-01T09:48:08.5Z" },
 ]
-
-[[package]]
-name = "factor-kernel"
-version = "0.1.0"
-source = { editable = "packages/factor-kernel" }
-dependencies = [
-    { name = "jsonschema" },
-    { name = "matplotlib" },
-    { name = "mlflow" },
-    { name = "numpy" },
-    { name = "pandas" },
-    { name = "protobuf" },
-    { name = "pyarrow" },
-    { name = "pyqlib" },
-    { name = "pyyaml" },
-]
-
-[package.optional-dependencies]
-combination = [
-    { name = "scikit-learn" },
-    { name = "xgboost", version = "3.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "xgboost", version = "3.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "jsonschema", specifier = ">=4.20" },
-    { name = "matplotlib", specifier = ">=3.11.1" },
-    { name = "mlflow", specifier = ">=3.10.0" },
-    { name = "numpy", specifier = ">=1.26" },
-    { name = "pandas", specifier = ">=2.3,<3" },
-    { name = "protobuf", specifier = ">=5.29.6,<6" },
-    { name = "pyarrow", specifier = ">=23.0.1" },
-    { name = "pyqlib", specifier = ">=0.9.7" },
-    { name = "pyyaml", specifier = ">=6.0" },
-    { name = "scikit-learn", marker = "extra == 'combination'", specifier = ">=1.6,<2" },
-    { name = "xgboost", marker = "extra == 'combination'", specifier = ">=3.0,<4" },
-]
-provides-extras = ["combination"]
 
 [[package]]
 name = "fastapi"
@@ -2093,9 +2093,9 @@ name = "model-bench"
 version = "0.1.0"
 source = { editable = "packages/model-bench" }
 dependencies = [
-    { name = "data-connector", extra = ["connectors"] },
+    { name = "alphaend-data-connector", extra = ["connectors"] },
+    { name = "alphaend-factor-kernel", extra = ["combination"] },
     { name = "einops" },
-    { name = "factor-kernel", extra = ["combination"] },
     { name = "huggingface-hub", extra = ["torch"] },
     { name = "jsonschema" },
     { name = "matplotlib" },
@@ -2117,10 +2117,10 @@ highfreq = [
 
 [package.metadata]
 requires-dist = [
+    { name = "alphaend-data-connector", extras = ["connectors"], editable = "packages/data-connector" },
+    { name = "alphaend-factor-kernel", extras = ["combination"], editable = "packages/factor-kernel" },
     { name = "clickhouse-connect", marker = "extra == 'highfreq'", specifier = ">=1.7.0" },
-    { name = "data-connector", extras = ["connectors"], editable = "packages/data-connector" },
     { name = "einops", specifier = ">=0.8" },
-    { name = "factor-kernel", extras = ["combination"], editable = "packages/factor-kernel" },
     { name = "huggingface-hub", extras = ["torch"], specifier = ">=1.27.0" },
     { name = "jsonschema", specifier = ">=4.20" },
     { name = "matplotlib", specifier = ">=3.11.1" },

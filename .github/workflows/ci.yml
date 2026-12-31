@@ -106,14 +106,14 @@ jobs:
         run: uv python install 3.11
 
       - name: factor-kernel wheel
-        run: scripts/ci/check_package_wheel.sh factor-kernel factor_kernel "" packages/factor-kernel/tests
+        run: scripts/ci/check_package_wheel.sh alphaend-factor-kernel factor_kernel "" packages/factor-kernel/tests
 
       # The catalog is the shared contract with the upstream warehouse and promises PyYAML
       # only: check it without the connectors extra first.
       - name: data-connector wheel (catalog, no extras)
         run: >-
-          scripts/ci/check_package_wheel.sh data-connector data_connector ""
+          scripts/ci/check_package_wheel.sh alphaend-data-connector data_connector ""
           packages/data-connector/tests/test_dataset_catalog.py
 
       - name: data-connector wheel (connectors extra)
-        run: scripts/ci/check_package_wheel.sh data-connector data_connector connectors packages/data-connector/tests
+        run: scripts/ci/check_package_wheel.sh alphaend-data-connector data_connector connectors packages/data-connector/tests

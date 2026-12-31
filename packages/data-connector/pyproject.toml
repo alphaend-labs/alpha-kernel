@@ -3,7 +3,7 @@ requires = ["setuptools>=84.1.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "data-connector"
+name = "alphaend-data-connector"
 version = "0.1.0"
 description = "Canonical dataset catalog and source connectors: one consumption contract over ClickHouse, parquet and qlib"
 readme = "README.md"
@@ -24,7 +24,7 @@ connectors = [
     "pyarrow>=15",
 ]
 clickhouse = [
-    "data-connector[connectors]",
+    "alphaend-data-connector[connectors]",
     "clickhouse-connect>=1.7.0",
 ]
 

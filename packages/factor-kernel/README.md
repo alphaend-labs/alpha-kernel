@@ -27,7 +27,7 @@ External projects (such as AlphaLoop) depend on it as a git subdirectory:
 ```toml
 [project]
 dependencies = [
-    "factor-kernel @ git+https://github.com/alphaend-labs/alpha-kernel#subdirectory=packages/factor-kernel",
+    "alphaend-factor-kernel @ git+https://github.com/alphaend-labs/alpha-kernel#subdirectory=packages/factor-kernel",
 ]
 ```
 

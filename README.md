@@ -28,7 +28,7 @@ It is not a replacement for Qlib. Qlib's data format, the Alpha158/Alpha360 hand
 | [`data-connector`](packages/data-connector/README.md) | the dataset catalog and its ClickHouse / parquet connectors | `data_connector` |
 | [`model-bench`](packages/model-bench/README.md) | the config-driven, stage-based model benchmark | `model_bench` |
 
-`factor-kernel` and `data-connector` will be published on PyPI as `alphaend-factor-kernel` and `alphaend-data-connector`; `model-bench` lives in this repository only.
+The distribution names of `factor-kernel` and `data-connector` are `alphaend-factor-kernel` and `alphaend-data-connector`. Use those names to install or depend on them, here and later on PyPI. The import names stay `factor_kernel` and `data_connector`. `model-bench` lives in this repository only.
 
 The fastest way to see the kernel work is the [factor-kernel quickstart](packages/factor-kernel/README.md), which runs on public Qlib data: factors, RankIC, a ridge baseline and a Qlib backtest, through the public API only.
 

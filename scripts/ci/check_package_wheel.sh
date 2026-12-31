@@ -5,8 +5,8 @@
 #
 #   scripts/ci/check_package_wheel.sh <package> <import-name> <extras> <test-path>...
 #
-#   scripts/ci/check_package_wheel.sh factor-kernel factor_kernel "" packages/factor-kernel/tests
-#   scripts/ci/check_package_wheel.sh data-connector data_connector connectors packages/data-connector/tests
+#   scripts/ci/check_package_wheel.sh alphaend-factor-kernel factor_kernel "" packages/factor-kernel/tests
+#   scripts/ci/check_package_wheel.sh alphaend-data-connector data_connector connectors packages/data-connector/tests
 #
 # The root pyproject's pytest config is bypassed on purpose: its `pythonpath`
 # puts the source trees first, which would test the checkout instead of the
