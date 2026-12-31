@@ -3,7 +3,7 @@ requires = ["setuptools>=84.1.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "factor-kernel"
+name = "alphaend-factor-kernel"
 version = "0.1.0"
 description = "Shared factor computation, evaluation and backtest kernel (operators, qlib data access, layered/portfolio backtests)"
 readme = "README.md"
@@ -34,7 +34,7 @@ dependencies = [
 # lazily with a clear ImportError, so consumers that never call them (e.g.
 # AlphaLoop's git-subdirectory dependency on this package) are not forced to
 # install ~125MB of xgboost + scikit-learn. model_bench depends on
-# factor-kernel[combination] since its alpha150 lasso/xgboost runners use it.
+# alphaend-factor-kernel[combination] since its alpha150 lasso/xgboost runners use it.
 combination = [
     "scikit-learn>=1.6,<2",
     "xgboost>=3.0,<4",

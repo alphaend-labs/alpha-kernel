@@ -28,7 +28,7 @@
 | [`data-connector`](packages/data-connector/README.zh-CN.md) | 数据集目录及其 ClickHouse / parquet connector | `data_connector` |
 | [`model-bench`](packages/model-bench/README.zh-CN.md) | 配置驱动、分阶段的模型评测台 | `model_bench` |
 
-`factor-kernel` 和 `data-connector` 将以 `alphaend-factor-kernel` 和 `alphaend-data-connector` 发布到 PyPI；`model-bench` 只在本仓库里。
+`factor-kernel` 和 `data-connector` 的发布名是 `alphaend-factor-kernel` 和 `alphaend-data-connector`。安装或声明依赖时用发布名，以后发布到 PyPI 也用这两个名字。import 名仍是 `factor_kernel` 和 `data_connector`。`model-bench` 只在本仓库里。
 
 最快看到内核跑起来的方式是 [factor-kernel quickstart](packages/factor-kernel/README.zh-CN.md)，它用 Qlib 公开数据，只经公共 API 完成：算因子、RankIC、岭回归基线和一次 Qlib 回测。
 

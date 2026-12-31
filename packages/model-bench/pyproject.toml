@@ -11,8 +11,8 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "src/model_bench/models/kronos/vendor/LICENSE*", "src/model_bench/models/patchtst/vendor/LICENSE", "src/model_bench/models/autoformer/VENDOR.md"]
 requires-python = ">=3.11.5,<3.13"
 dependencies = [
-    "factor-kernel[combination]",
-    "data-connector[connectors]",
+    "alphaend-factor-kernel[combination]",
+    "alphaend-data-connector[connectors]",
     "einops>=0.8",
     # The torch extra brings safetensors, which PyTorchModelHubMixin needs to
     # read the Kronos model.safetensors weights; without it from_pretrained fails.
@@ -39,8 +39,8 @@ highfreq = [
 model-bench = "model_bench.cli:main"
 
 [tool.uv.sources]
-factor-kernel = { workspace = true }
-data-connector = { workspace = true }
+alphaend-factor-kernel = { workspace = true }
+alphaend-data-connector = { workspace = true }
 
 [tool.setuptools.packages.find]
 where = ["src"]

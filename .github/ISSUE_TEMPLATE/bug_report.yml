@@ -33,7 +33,7 @@ body:
     attributes:
       label: Versions
       description: Package versions (or commit), Python and OS.
-      placeholder: factor-kernel 0.1.0, Python 3.11, Ubuntu 24.04
+      placeholder: alphaend-factor-kernel 0.1.0, Python 3.11, Ubuntu 24.04
     validations:
       required: true
   - type: checkboxes

@@ -23,8 +23,8 @@ uv run pytest packages/model-bench/tests/test_cli.py::test_build_parser_accepts_
 Per-package wheel check (CI job `Package wheels`): builds one member, installs it into a clean venv from its declared dependencies only, and runs its tests against the installed copy. A dependency bound wider than what the package supports fails here, not in the workspace run:
 
 ```bash
-scripts/ci/check_package_wheel.sh factor-kernel factor_kernel "" packages/factor-kernel/tests
-scripts/ci/check_package_wheel.sh data-connector data_connector connectors packages/data-connector/tests
+scripts/ci/check_package_wheel.sh alphaend-factor-kernel factor_kernel "" packages/factor-kernel/tests
+scripts/ci/check_package_wheel.sh alphaend-data-connector data_connector connectors packages/data-connector/tests
 ```
 
 Lint / format (ruff is the only linter; `packages/model-bench/src/model_bench/models/patchtst/vendor` is excluded):

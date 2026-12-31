@@ -116,7 +116,7 @@ def create_client(settings: ClickHouseSettings):
     except ImportError as exc:  # pragma: no cover - depends on the environment
         raise ImportError(
             "clickhouse-connect is required to read ClickHouse sources. "
-            "Install with: pip install 'data-connector[clickhouse]'"
+            "Install with: pip install 'alphaend-data-connector[clickhouse]'"
         ) from exc
     if not settings.username or not settings.password:
         raise ValueError(

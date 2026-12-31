@@ -8,7 +8,6 @@ every `status: active` spec is claimed by at least one `@pytest.mark.spec` test.
 from __future__ import annotations
 
 import re
-import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -91,11 +90,8 @@ def test_referenced_paths_exist(spec_path: Path) -> None:
 
 
 def workspace_members() -> set[str]:
-    """Distribution names of the uv workspace members, from their own pyproject.toml."""
-    return {
-        tomllib.loads(path.read_text(encoding="utf-8"))["project"]["name"]
-        for path in (REPO_ROOT / "packages").glob("*/pyproject.toml")
-    }
+    """Directory names under packages/, which a distribution rename leaves alone."""
+    return {path.parent.name for path in (REPO_ROOT / "packages").glob("*/pyproject.toml")}
 
 
 def test_workspace_members_are_found() -> None:
