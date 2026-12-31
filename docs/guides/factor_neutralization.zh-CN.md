@@ -146,5 +146,5 @@ retention.summary["by_factor"]["<factor_id>"]["rankic_retention_ratio"]  # repor
 exposure_panel_digest(exposure_slice, columns=["industry", "market_cap"])  # exposures used
 ```
 
-实测 CSI300 2022–2025、300 列：37 s，逐列长表约 1369 s。全窗口暴露面板（2015-04 → 2025-12，
+在 CSI300 2022–2025 年数据上，矩阵实现实测处理 300 列用时 37 秒。长表逐列处理 300 列的估计用时为 1,369 秒，由 20 列的实测耗时外推。全窗口暴露面板（2015-04 → 2025-12，
 行业覆盖 99.2%、自由流通市值 98.1%，2015–2018 市值缺口 4–8%）由同一脚本对 CSI300 执行面板生成。

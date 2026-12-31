@@ -1,0 +1,32 @@
+{
+  "qlib": {
+    "seconds": 14.785,
+    "days": 935,
+    "max_abs_vs_qlib": {
+      "return": 0.0,
+      "bench": 0.0,
+      "cost": 0.0,
+      "excess_return": 0.0
+    }
+  },
+  "pandas": {
+    "seconds": 38.45,
+    "days": 935,
+    "max_abs_vs_qlib": {
+      "return": 0.0005569221815995562,
+      "bench": 5.956813153851215e-08,
+      "cost": 6.174585937444925e-06,
+      "excess_return": 0.0005584294451342633
+    }
+  },
+  "numpy": {
+    "seconds": 34.247,
+    "days": 935,
+    "max_abs_vs_qlib": {
+      "return": 0.0005569221815995562,
+      "bench": 5.956813153851215e-08,
+      "cost": 6.174585937444925e-06,
+      "excess_return": 0.0005584294451342633
+    }
+  }
+}
