@@ -99,6 +99,8 @@ assert result.manifest["signal_hash"] == fk.score_hash(fk.scope_score_frame(sign
 
 Before matching, both daily backends check the selected buy and sell prices across the execution universe and the inclusive request window. A zero or negative price raises `ValueError` with the date, instrument, field and value. Each backend retains its existing handling of NaN.
 
+Each daily manifest records the row count and earliest date for missing deal prices with a finite, positive close in `missing_deal_price`, keyed by price field. From that date Qlib may fill at the close while `portfolio_v1` skips the quote. The count includes rows without orders. Portfolio evaluation through `run_portfolio_backtest_e2e` also rejects zero and negative entry prices for the selected horizon’s instruments from the first prediction through the last delayed execution day, including suspended rows. Use NaN for missing quotes.
+
 The `stats` on factor results (single-factor and batch alike) are diagnostics (cache hits, timings and so on); their keys are not covered by the compatibility promise. Judge success by `status` / `error` only.
 
 The complete runnable version is `tests/test_public_api_closed_loop.py`. It imports only `factor_kernel.api` (a test guards this) and runs as-is from a wheel installed into a clean venv.

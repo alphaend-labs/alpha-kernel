@@ -476,6 +476,40 @@ def build_portfolio_backtest_input(
     return backtest_input
 
 
+def _validate_e2e_deal_prices(backtest_input: PortfolioBacktestInput) -> None:
+    """Reject non-positive execution prices for the evaluation date/instrument scope."""
+    field = str(backtest_input.entry_price).strip().lower()
+    panel = backtest_input.execution_panel_df
+    if field not in panel.columns or panel.empty or backtest_input.prediction_df.empty:
+        return
+    prices = pd.to_numeric(panel[field], errors="coerce")
+    if not prices.le(0).any():
+        return
+    predictions = backtest_input.prediction_df
+    horizon = str(backtest_input.horizon).strip().lower()
+    predictions = predictions.loc[predictions["horizon"].astype(str).str.lower() == horizon]
+    if predictions.empty:
+        return
+    dates = pd.to_datetime(predictions["datetime"])
+    panel_dates = pd.to_datetime(panel["datetime"])
+    calendar = pd.DatetimeIndex(panel_dates.unique()).sort_values()
+    last = calendar.searchsorted(dates.max(), side="right") - 1
+    if last < 0:
+        return
+    end = calendar[min(last + max(backtest_input.trade_delay, 0), len(calendar) - 1)]
+    scoped = panel_dates.between(dates.min(), end)
+    instruments = predictions["instrument"].astype(str).str.strip().unique()
+    scoped &= panel["instrument"].astype(str).str.strip().isin(instruments)
+    invalid = panel.loc[scoped & prices.le(0)]
+    if invalid.empty:
+        return
+    row = invalid.iloc[0]
+    raise ValueError(
+        f"Non-positive deal price on {pd.Timestamp(row['datetime']):%Y-%m-%d} "
+        f"for {row['instrument']}: {field}={row[field]}"
+    )
+
+
 def run_portfolio_backtest_e2e(backtest_input: PortfolioBacktestInput) -> PortfolioBacktestResult:
     """Framework-endpoint for end-to-end portfolio_v1 run.
 
@@ -484,6 +518,7 @@ def run_portfolio_backtest_e2e(backtest_input: PortfolioBacktestInput) -> Portfo
     ``backtest_api`` or ``validate_portfolio_v1_eval_requirements``, so the
     declared capability list has to be checked here too (internal #333).
     """
+    _validate_e2e_deal_prices(backtest_input)
     limit_gate_mode = str(backtest_input.limit_gate_mode).strip().lower()
     supported_gate_modes = _supported_limit_gate_modes()
     if limit_gate_mode not in supported_gate_modes:

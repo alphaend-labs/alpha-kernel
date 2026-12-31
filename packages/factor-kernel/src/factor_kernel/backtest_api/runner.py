@@ -188,26 +188,42 @@ def _validate_deal_prices(
     request: DailyBacktestRequest,
     field: str,
     instruments: list[str] | tuple[str, ...] | None,
-) -> None:
-    """Check both trade directions without treating missing quotes as bad prices."""
-    if field not in panel:
-        return  # Explicit panels may omit a price column (all quotes missing).
-    invalid = panel.loc[pd.to_numeric(panel[field], errors="coerce").le(0)]
-    if invalid.empty:
-        return
-    dates = pd.to_datetime(invalid["datetime"])
+) -> dict[str, Any]:
+    """Check prices and report NaN deal prices with a valid close."""
+    empty = {"count": 0, "first_date": None}
+    close_field = "$close" if field.startswith("$") else "close"
+    deal = (
+        pd.to_numeric(panel[field], errors="coerce")
+        if field in panel
+        else pd.Series(np.nan, index=panel.index)
+    )
+    candidates = deal.isna() | deal.le(0)
+    if not candidates.any():
+        return empty
+    panel = panel.loc[candidates]
+    deal = deal.loc[candidates]
+    dates = pd.to_datetime(panel["datetime"])
     scoped = dates.between(pd.Timestamp(request.start_time), pd.Timestamp(request.end_time))
     if instruments is not None:
-        scoped &= invalid["instrument"].astype(str).str.strip().isin(instruments)
-    if scoped.any():
-        row = invalid.loc[scoped].iloc[0]
+        scoped &= panel["instrument"].astype(str).str.strip().isin(instruments)
+    invalid = panel.loc[scoped & deal.le(0)]
+    if not invalid.empty:
+        row = invalid.iloc[0]
         raise ValueError(
             f"Non-positive deal price on {pd.Timestamp(row['datetime']):%Y-%m-%d} "
             f"for {row['instrument']}: {field}={row[field]}"
         )
+    if close_field not in panel or field == close_field:
+        return empty
+    close = pd.to_numeric(panel[close_field], errors="coerce")
+    missing = scoped & deal.isna() & close.gt(0) & np.isfinite(close)
+    return {
+        "count": int(missing.sum()),
+        "first_date": _iso_date_or_none(dates[missing].min()) if missing.any() else None,
+    }
 
 
-def _validate_qlib_deal_prices(request: DailyBacktestRequest, codes: list[str]) -> None:
+def _validate_qlib_deal_prices(request: DailyBacktestRequest, codes: list[str]) -> dict[str, Any]:
     from qlib.data import D
 
     # Mirror Exchange: a single field applies to both sides, a pair selects buy/sell.
@@ -217,12 +233,17 @@ def _validate_qlib_deal_prices(request: DailyBacktestRequest, codes: list[str]) 
         if isinstance(price, str)
         else list(dict.fromkeys(price))
     )
+    query_fields = list(fields)
+    if "$close" not in query_fields:
+        query_fields.append("$close")
     raw = D.features(
-        codes, fields, start_time=request.start_time, end_time=request.end_time, freq="day"
+        codes, query_fields, start_time=request.start_time, end_time=request.end_time, freq="day"
     )
     panel = raw.reset_index()
+    reports = {}
     for field in fields:
-        _validate_deal_prices(panel, request, field, codes)
+        reports[field.lstrip("$")] = _validate_deal_prices(panel, request, field, codes)
+    return reports
 
 
 def _run_qlib_daily(
@@ -241,7 +262,7 @@ def _run_qlib_daily(
     codes = (instrument_resolver or _resolve_qlib_instruments)(request)
     if not codes:
         raise ValueError("Resolved universe is empty.")
-    _validate_qlib_deal_prices(request, codes)
+    missing_deal_price = _validate_qlib_deal_prices(request, codes)
     runner = qlib_backtest or _load_qlib_backtest()
     portfolio_metrics, indicator = runner(
         pos_type="factor_kernel.backtest_api.qlib_position.DeterministicPosition",
@@ -307,6 +328,7 @@ def _run_qlib_daily(
             # Qlib's order of equal scores is unspecified, so boundary ties are
             # detected on the portfolio_v1 side (its manifest carries them).
             "selection_ties": None,
+            "missing_deal_price": missing_deal_price,
             "no_adv_diagnostics": {
                 "blocked_order_count": 0,
                 "blocked_day_count": 0,
@@ -355,7 +377,7 @@ def _run_portfolio_v1(
     if execution_panel is None or benchmark_panel is None:
         raise ValueError("portfolio_v1 requires execution_panel and benchmark_panel.")
 
-    _validate_deal_prices(
+    missing_deal_price = _validate_deal_prices(
         execution_panel, request, request.execution.deal_price, request.market_data.instruments
     )
     if reference_panel_loader is not None:
@@ -453,6 +475,7 @@ def _run_portfolio_v1(
                 request.qlib_reconcilable and not reference.get("enabled", False)
             ),
             "selection_ties": _selection_ties_manifest(raw_result.selection_ties),
+            "missing_deal_price": {request.execution.deal_price: missing_deal_price},
             "no_adv_diagnostics": compute_no_adv_diagnostics(raw_result.fills),
             "execution_backend_usage": dict(raw_result.backend_usage),
         },

@@ -99,6 +99,8 @@ assert result.manifest["signal_hash"] == fk.score_hash(fk.scope_score_frame(sign
 
 两个日频后端在撮合前检查执行股票池在请求日期范围内（含首尾日）的买卖成交价。零价或负价会触发 `ValueError`，并提示日期、证券、字段和值。NaN 沿用各后端原有的缺失行情处理。
 
+日频结果清单中的 `missing_deal_price` 按成交价字段记录成交价缺失且收盘价为有限正数的行数和最早日期，包括没有订单的行。从该日起，Qlib 可能改用收盘价成交，`portfolio_v1` 则跳过该报价。经 `run_portfolio_backtest_e2e` 的组合评测也拒绝零价和负价，检查所选预测周期的标的从首个预测日至最后一个延迟执行日的成交价，包括停牌行。缺失行情请用 NaN 表示。
+
 因子结果对象上的 `stats`（单因子和批量的都算）是诊断信息（cache 命中、耗时等），键名不在兼容承诺内；判断成败只看 `status` / `error`。
 
 完整可运行的版本就是 `tests/test_public_api_closed_loop.py`，它只导入 `factor_kernel.api`（有测试守住），从干净 venv 安装 wheel 后也能直接跑。

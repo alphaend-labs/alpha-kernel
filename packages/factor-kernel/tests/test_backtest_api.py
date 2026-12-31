@@ -1015,9 +1015,10 @@ def test_invalid_deal_price_prevents_matching(monkeypatch, backend, field, price
 
     def features(codes, fields, **kwargs):
         assert codes == ["SH600000"]
-        assert fields == [f"${field}"]
+        assert fields == ([f"${field}", "$close"] if field == "open" else [f"${field}"])
         assert kwargs == dict(start_time=request.start_time, end_time=request.end_time, freq="day")
-        return panel.set_index(["instrument", "datetime"])[[field]].add_prefix("$")
+        selected = [field] + (["close"] if field == "open" else [])
+        return panel.set_index(["instrument", "datetime"])[selected].add_prefix("$")
 
     def unexpected_match(**kwargs):
         pytest.fail("matching started with an invalid price")
@@ -1065,9 +1066,65 @@ def test_qlib_checks_selected_price_including_separate_sell_field(monkeypatch, p
         index = pd.MultiIndex.from_product(
             [codes, ["2024-01-03"]], names=["instrument", "datetime"]
         )
-        return pd.DataFrame({"$open": [10], "$vwap": [-1]}, index=index)[fields]
+        return pd.DataFrame({"$open": [10], "$vwap": [-1], "$close": [11]}, index=index)[fields]
 
     monkeypatch.setattr(qlib.data, "D", SimpleNamespace(features=features))
     request = replace(_request(), execution=DailyExecutionSpec(deal_price=price))
     with pytest.raises(ValueError, match=r"2024-01-03.*AAA.*\$vwap"):
         backtest_runner._validate_qlib_deal_prices(request, ["AAA"])
+
+
+@pytest.mark.spec("SPEC-0020")
+def test_portfolio_manifest_records_missing_open_price_with_valid_close():
+    panel = _execution_panel()
+    panel.loc[2, "open"] = float("nan")
+    request = replace(
+        _request(), backend="portfolio_v1", execution=DailyExecutionSpec(deal_price="open")
+    )
+    result = run_daily_backtest(
+        request, _signal(), execution_panel=panel, benchmark_panel=_benchmark_panel()
+    )
+    assert result.manifest["missing_deal_price"] == {
+        "open": {"count": 1, "first_date": "2024-01-03"}
+    }
+
+
+@pytest.mark.spec("SPEC-0020")
+def test_qlib_manifest_reports_earliest_missing_price_per_field(monkeypatch):
+    from types import SimpleNamespace
+
+    import qlib.data
+
+    quotes = pd.DataFrame(
+        {
+            "datetime": pd.to_datetime(["2024-01-05", "2024-01-03", "2024-01-04", "2024-01-01"]),
+            "instrument": "SH600000",
+            "$open": float("nan"),
+            "$vwap": [float("nan"), 10, 10, 10],
+            "$close": [11, 11, float("nan"), 11],
+        }
+    ).set_index(["instrument", "datetime"])
+
+    def features(codes, fields, **kwargs):
+        return quotes[fields]
+
+    def runner(**kwargs):
+        report = pd.DataFrame(
+            {"return": [0.0], "bench": [0.0], "cost": [0.0]},
+            index=pd.DatetimeIndex(["2024-01-03"], name="datetime"),
+        )
+        return {"1day": (report, {})}, {}
+
+    monkeypatch.setattr(qlib.data, "D", SimpleNamespace(features=features))
+    request = replace(_request(), execution=DailyExecutionSpec(deal_price=("$open", "$vwap")))
+    result = run_daily_backtest(
+        request,
+        _signal(),
+        qlib_initializer=lambda *_: None,
+        instrument_resolver=lambda _: ["SH600000"],
+        qlib_backtest=runner,
+    )
+    assert result.manifest["missing_deal_price"] == {
+        "open": {"count": 2, "first_date": "2024-01-03"},
+        "vwap": {"count": 1, "first_date": "2024-01-05"},
+    }
