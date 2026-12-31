@@ -6,7 +6,7 @@
 
 As automated factor mining and machine learning become common in quantitative research, research infrastructure must support high-throughput factor computation, reproducible experiments, and consistent evaluation across methods. Alpha-Kernel is an open infrastructure built on Microsoft Qlib for daily stock research. It provides a controlled factor-expression engine, a configuration-driven model evaluation bench, audited portfolio backtesting, and reconciliation against Qlib's native daily backtest.
 
-Alpha-Kernel batches factor evaluation and records the conditions used to compare models. We measure how much time shared market-data reads save and compare two daily backtest engines on one public reversal signal. The engines produce different daily returns on this example. A separate ridge baseline illustrates how a positive mean rank correlation can coexist with negative net excess return.
+Alpha-Kernel batches factor evaluation and records the conditions used to compare models. We measure how much time shared market-data reads save and compare two daily backtest engines on one public reversal signal. A tie at the sell cutoff led the engines to sell different stocks. Their holdings differed in composition for seven trading days. A separate ridge baseline illustrates how a positive mean rank correlation can coexist with negative net excess return.
 
 ## 1. Background and Motivation
 
@@ -117,7 +117,7 @@ The opening-price decision is causal with respect to the fields it reads. The av
 
 ### 5.3 Reconciliation boundaries, dual metric blocks, and attribution
 
-A reconciliation flag means that the request satisfies the stated comparison conditions. It does not guarantee identical daily holdings for every signal. If two scores tie at the top-k boundary, different stable-sort choices can produce a different holding. Alpha-Kernel reports the tie dates instead of hiding this behavior by imitating an internal Qlib ordering rule.
+A reconciliation flag means that the request satisfies the stated comparison conditions. It does not guarantee identical daily holdings for every signal. If two scores tie at the top-k boundary, different stable-sort choices can produce a different holding. When available, the selection summary gives the number of days with a boundary tie (`boundary_tie_days`) and the first such date (`first_boundary_tie_date`).
 
 Let `e[t] = return[t] − cost[t] − bench[t]` for each of T trading days in a daily API report. Three fields use different annualization conventions.
 
@@ -141,13 +141,14 @@ The [neutralization study](factor_neutralization_reconciliation.md) measured 37 
 
 | Object | Reference and input | Scale | Maximum error | Conclusion |
 | :--- | :--- | :--- | ---: | :--- |
-| `EMA(x, 20)` with gaps | Public CSI300 vs. independent decay reference | About 510k rows, 675 gaps | `0` | Exact under the same decay semantics |
+| `EMA(x, 20)` output on missing inputs | CSI300 with changing membership | 509,509 rows, including 675 gaps | — | All 675 gaps retained an output |
+| `EMA(x, 20)` decay after gaps | Independent decay reference at Qlib's float32 output precision | 32 fixed instruments, 49,177 output rows in total | `0` | Pointwise comparison excludes warm-up |
 | Rolling and cross-sectional biased moments | Public CSI300 vs. SciPy reference | About 10k–18k common keys | `8.88e-16`–`3.55e-15` | Agreement across both backends |
 | Industry-mean neutralization | CSI300 and full-market data plus industry labels vs. grouped reference | Up to 288k common keys | `0` | Shared grouped kernel |
 | Rolling higher-moment stability | Pathological synthetic sequences and public data vs. exact rational reference | Four moment operators | About `1e-14` | Stable under near-constant and spike cases |
 | Cross-sectional OLS neutralization | Matrix vs. long format on CSI300 exposures | First 20 of 300 synthetic columns | `7.1e-14` | Comparison covers the measured subset |
 
-The EMA reference uses a float32 output boundary. The [appendix](technical_report_appendix.md) distinguishes the archived observations from executable regression tests.
+The fixed panel selects the 32 instruments with the most missing inputs. See the [operator checks](../reference/operator_semantic_mappings.md) for the EMA and biased moment comparisons. The [appendix](technical_report_appendix.md) distinguishes the archived observations from executable regression tests.
 
 ### 6.2 Batch factor speed and large-scale evaluation
 
@@ -162,7 +163,9 @@ The EMA reference uses a float32 output boundary. The [appendix](technical_repor
 | WQ101 (82) | Merged reads | 3 | 1 | 21.78 | 9.51× |
 | WQ101 (82) | Merged reads + shared graph | 3 | 1 | 21.53 | 9.62× |
 
-The independent pass runs once after warm-up. Each optimized time is the median of three runs. Both variants matched the baseline values and missing positions on the first timed run. Most of the observed speedup came from merging reads. The small additional timing difference between the two batch modes may reflect run-to-run variation.
+The independent pass runs once after warm-up. Each optimized time is the median of three runs. Both variants matched the baseline values and missing positions on the first timed run. Most of the observed speedup came from merging reads. For Alpha158, merged reads alone took 125.957, 19.713 and 19.561 seconds in order. The median hides a slow first pass whose cause remains unresolved.
+
+The [recorded timings](technical_report/batch.json) come from running the two families sequentially. In a separate check with both families running concurrently on a shared host, the full batch speedups were 13.12× for Alpha158 and 6.62× for WQ101. The runs differed in scheduling and load, so these ratios illustrate variability without isolating its cause.
 
 The [WQ101 formulas](https://arxiv.org/abs/1601.00991) are restricted to the 82 executable price-volume expressions. A separate [archived catalog measurement](technical_report/catalog_archive.json) covers 745 executable factors. The appendix provides a replay driver and describes the original measurement limits.
 
@@ -178,7 +181,11 @@ The [WQ101 formulas](https://arxiv.org/abs/1601.00991) are restricted to the 82 
 
 Each engine receives the same negative five-session close return for CSI300 constituents, with TopkDropout (50, 5) and SH000300 as the benchmark. We compare finite daily observations on identical dates. Each column reports its own maximum, which may occur on a different day.
 
-The largest daily net excess gap was about 5.58 basis points. This comparison does not isolate the cause, exclude ties, or establish identical fills and holdings. The two portfolio implementations have the same reported maxima. Each timing is a single run in the order shown, so cache effects may affect the comparison.
+On 2023-11-14, four holdings had negative scores. SZ000425 and SZ001979 both scored zero at the fifth sell slot. On 2023-11-15, Qlib sold SZ000425 and both portfolio implementations sold SZ001979. This was the day of the largest absolute difference in daily net excess return, 5.58 basis points.
+
+Over the preceding 446 sessions, the absolute daily gross return gap stayed below 0.001 basis points. The sets of stocks held differed only on the seven trading days from 2023-11-15 through 2023-11-23. Over all 935 sessions, annualized net excess return under the local compound convention was −6.249% for Qlib and −6.254% for both portfolio implementations.
+
+The two portfolio implementations have the same reported maxima. Each timing is a single run in the order shown, so cache effects may affect the comparison.
 
 ### 6.4 Public quickstart
 

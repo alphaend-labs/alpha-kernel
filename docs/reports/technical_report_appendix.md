@@ -11,7 +11,8 @@ four files into a clean checkout at the pinned revision before running them.
 The measurements used a Linux host with two AMD EPYC 7763 processors, 256 logical
 CPUs and 1 TiB RAM. The environment used Python 3.11.16, pyqlib 0.9.7,
 pandas 2.3.3 and NumPy 2.4.6. Wall times depend on system load and cache state.
-The reference runs used the same host and ran sequentially.
+The tabulated runs used the same host and ran sequentially. The separate
+concurrent check in Section 6.2 is excluded from the table and JSON.
 
 Start in the repository root with uv, wget and sha256sum installed.
 Use a fresh directory for each run. The community-maintained
@@ -40,7 +41,11 @@ and the [contract registry](../../specs/README.md). It has no measured outputs.
 See also the [operator registry](../generated/operator_registry.md) and
 [formula sources](../../packages/factor-kernel/src/factor_kernel/data/factor_sources/THIRD_PARTY_NOTICES.md).
 
-Table 2 summarizes archived checks. The original EMA, moment and industry
+Table 2 draws on the [operator semantic mappings](../reference/operator_semantic_mappings.md)
+for EMA and biased moments. The EMA audit used CSI300 close prices from
+2018 onward and reported 2019–2025. The changing membership panel checked
+output availability. The fixed panel checked decay values after warm-up
+against an independent reference rounded to float32. The original EMA, moment and industry
 aggregation runs have no per-run public artifacts here. The [neutralization
 study](factor_neutralization_reconciliation.md) records the OLS comparison.
 Recreating it requires industry and capitalization data beyond the public price
@@ -108,8 +113,18 @@ uv run --frozen python scripts/benchmark_report_backtests.py "$provider" "$work/
 
 The [daily comparison](technical_report/backtests.json) stores maxima in
 fractional units. Multiply by 10,000 for basis points. The driver rejects
-duplicate dates, date mismatches and non-finite values. The result describes
-daily reports only. It does not verify order-level reconciliation.
+duplicate dates, date mismatches and non-finite values. The JSON summarizes daily reports.
+
+To check the sell cutoff, retain each run's `positions` before the next
+iteration. Compare the sets of instruments by Qlib `datetime` and portfolio
+`execution_date`. The portfolio holdings table uses `datetime` for the signal
+date. The first report day has no holdings, leaving 934 dates with positions.
+Rank the 2023-11-14 holdings and five highest-scoring non-held candidates by
+that day's signal. The two zero scores straddle the cutoff for selling five
+names. Compare the next day's holdings to see which stock each engine sold.
+The comparison checks membership only. It does not establish identical
+position sizes or order fills. Apply the local formula in Section 5.3 to
+each full daily excess series to reproduce the annualized figures.
 
 ## Section 6.4 — Public quickstart
 

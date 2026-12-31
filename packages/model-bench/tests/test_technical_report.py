@@ -77,3 +77,26 @@ def test_report_comparisons_require_matching_keys(driver, function) -> None:
         compare(original, [])
     with pytest.raises(ValueError):
         compare(original, original * 2)
+
+
+def test_daily_comparison_aligns_dates_independently_of_row_numbers() -> None:
+    align = runpy.run_path(str(REPO_ROOT / "scripts/benchmark_report_backtests.py"))[
+        "aligned_report"
+    ]
+    dates = pd.date_range("2023-11-14", periods=2)
+    frame = pd.DataFrame(
+        {
+            "datetime": dates,
+            "return": [0.01, 0.02],
+            "bench": 0.0,
+            "cost": 0.0,
+            "excess_return": [0.01, 0.02],
+        }
+    )
+    reference = align(frame, None)
+    pd.testing.assert_frame_equal(
+        align(frame.iloc[::-1].reset_index(drop=True), reference), reference
+    )
+    for invalid in (dates + pd.Timedelta(days=1), [dates[0], dates[0]], [dates[0], pd.NaT]):
+        with pytest.raises(ValueError, match="unaligned"):
+            align(frame.assign(datetime=invalid), reference)
