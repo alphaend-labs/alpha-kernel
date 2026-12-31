@@ -1,0 +1,131 @@
+name: Publish to PyPI
+
+# Builds alphaend-factor-kernel and alphaend-data-connector from a release tag
+# and uploads them to TestPyPI or PyPI. Started by hand from main:
+#
+#   gh workflow run publish.yml --ref main -f tag=v0.1.0 -f index=testpypi
+#   gh workflow run publish.yml --ref main -f tag=v0.1.0 -f index=pypi
+#
+# A file name can be uploaded to an index only once, so try TestPyPI first.
+#
+# Uploads use Trusted Publishing, so no token is stored. Each project on each
+# index needs a publisher for this repository, workflow `publish.yml` and the
+# environment `<index>-<package directory>`, for example `testpypi-factor-kernel`.
+# The packages do not share an environment because an index rejects two pending
+# publishers (projects that do not exist yet) with the same settings.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, for example v0.1.0
+        required: true
+        type: string
+      index:
+        description: Where to upload
+        required: true
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions: {}
+
+concurrency:
+  group: publish-${{ inputs.index }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      UV_DEFAULT_INDEX: https://pypi.org/simple
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: Check that the tag is on main and matches both versions
+        run: |
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo "::error::$TAG is not on main"; exit 1; }
+          for package in factor-kernel data-connector; do
+            version=$(uv version --short --frozen --package "alphaend-$package")
+            [[ "v$version" == "$TAG" ]] || {
+              echo "::error::alphaend-$package is $version, but the tag is $TAG"; exit 1; }
+          done
+
+      # Without --wheel or --sdist, uv builds the wheel from the sdist, so the
+      # sdist is known to be complete.
+      - name: Build
+        run: |
+          for package in factor-kernel data-connector; do
+            uv build --package "alphaend-$package" --out-dir "dist/$package"
+          done
+          sha256sum dist/*/*
+
+      - name: Check metadata
+        run: uvx twine check --strict dist/*/*.whl dist/*/*.tar.gz
+
+      - name: Install each wheel into a clean environment
+        run: |
+          for package in factor-kernel data-connector; do
+            uv venv --python 3.11 "$RUNNER_TEMP/$package"
+            python="$RUNNER_TEMP/$package/bin/python"
+            uv pip install --python "$python" dist/"$package"/*.whl
+            "$python" -I - "$package" "$TAG" <<'PY'
+          import importlib
+          import sys
+          from importlib.metadata import version
+
+          package, tag = sys.argv[1:]
+          entry = {"factor-kernel": "factor_kernel.api", "data-connector": "data_connector.catalog"}
+          importlib.import_module(entry[package])
+          assert f"v{version(f'alphaend-{package}')}" == tag
+          PY
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # Kept apart from the build so that build code never runs with id-token access.
+  publish:
+    name: Upload ${{ matrix.package }} to ${{ inputs.index }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [factor-kernel, data-connector]
+    environment:
+      name: ${{ inputs.index }}-${{ matrix.package }}
+      url: https://${{ inputs.index == 'pypi' && 'pypi.org' || 'test.pypi.org' }}/project/alphaend-${{ matrix.package }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/${{ matrix.package }}/
+          repository-url: ${{ inputs.index == 'pypi' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
