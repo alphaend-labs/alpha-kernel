@@ -2,7 +2,7 @@
 id: SPEC-0020
 title: 组合回测日频账户记账和执行审计契约
 status: active
-version: 1.2.0
+version: 1.3.0
 owner: factor-kernel
 implementation:
   - packages/factor-kernel/src/factor_kernel/portfolio/engine.py
@@ -134,9 +134,9 @@ SPEC-0020 1.0.0 接替 SPEC-0009 1.9.0，继承其执行审计、参考输入、
 
 ### 日频成交价校验
 
-`run_daily_backtest` 的两个日频后端在撮合前检查执行股票池内、请求起止日期之间（含两端）的买卖成交价字段。即使当天没有订单，发现零价或负价也必须抛出 `ValueError`，注明日期、证券、字段和值。Qlib 使用交易所解析后的证券列表，portfolio_v1 使用执行面板，并在显式指定证券时按该列表限定检查范围。预热期、基准面板和未选作成交价的字段不参与此检查。NaN 沿用各后端原有的缺失行情处理。结果 manifest 追加 `missing_deal_price`，按成交价字段记录“成交价缺失但收盘价有效”的行数及首个日期。该字段用于暴露两个后端可能产生的成交日期差异，不改变既有 NaN 成交语义。
+`run_daily_backtest` 的两个日频后端在撮合前检查执行股票池内、请求起止日期之间（含两端）的买卖成交价字段。即使当天没有订单，发现零价或负价也必须抛出 `ValueError`，注明日期、证券、字段和值。Qlib 使用交易所解析后的证券列表，portfolio_v1 使用执行面板，并在显式指定证券时按该列表限定检查范围。预热期、基准面板和未选作成交价的字段不参与此检查。NaN 沿用各后端原有的缺失行情处理。结果 manifest 追加 `missing_deal_price`，按成交价字段记录“成交价缺失但收盘价为有限正数”的行数及最早日期（含无订单行，未命中时为 0 和 null）。从该日起 Qlib 可能回退到收盘价成交，而 portfolio_v1 跳过该报价。该字段用于暴露两个后端可能产生的成交日期差异，不改变既有 NaN 成交语义。
 
-通过 `run_portfolio_backtest_e2e` 进入的 `portfolio_v1` 评测也必须在引擎调用前检查执行面板中、预测窗口及其交易延迟覆盖范围内、预测标的对应的成交价字段，并对零价和负价抛出 `ValueError`。NaN 仍交由既有缺失行情处理。
+通过 `run_portfolio_backtest_e2e` 进入的 `portfolio_v1` 评测也必须在引擎调用前检查执行面板中、所选预测周期首个预测日至最后一个延迟执行日内、预测标的对应的成交价字段（含停牌行，不含预热期），并对零价和负价抛出 `ValueError`。NaN 仍交由既有缺失行情处理。
 
 ### Qlib 持仓遍历顺序
 

@@ -191,32 +191,35 @@ def _validate_deal_prices(
 ) -> dict[str, Any]:
     """Check prices and report NaN deal prices with a valid close."""
     empty = {"count": 0, "first_date": None}
-    field_name = field.lstrip("$")
-    panel_field = field if field in panel else field_name
-    if panel_field not in panel:
-        return empty  # Explicit panels may omit a price column (all quotes missing).
+    close_field = "$close" if field.startswith("$") else "close"
+    deal = (
+        pd.to_numeric(panel[field], errors="coerce")
+        if field in panel
+        else pd.Series(np.nan, index=panel.index)
+    )
+    candidates = deal.isna() | deal.le(0)
+    if not candidates.any():
+        return empty
+    panel = panel.loc[candidates]
+    deal = deal.loc[candidates]
     dates = pd.to_datetime(panel["datetime"])
     scoped = dates.between(pd.Timestamp(request.start_time), pd.Timestamp(request.end_time))
     if instruments is not None:
         scoped &= panel["instrument"].astype(str).str.strip().isin(instruments)
-    deal = pd.to_numeric(panel[panel_field], errors="coerce")
     invalid = panel.loc[scoped & deal.le(0)]
     if not invalid.empty:
         row = invalid.iloc[0]
         raise ValueError(
             f"Non-positive deal price on {pd.Timestamp(row['datetime']):%Y-%m-%d} "
-            f"for {row['instrument']}: {field if field.startswith('$') else field_name}={row[panel_field]}"
+            f"for {row['instrument']}: {field}={row[field]}"
         )
-    close_field = "$close" if "$close" in panel else "close"
-    if close_field not in panel or field_name == "close":
+    if close_field not in panel or field == close_field:
         return empty
     close = pd.to_numeric(panel[close_field], errors="coerce")
-    missing = panel.loc[scoped & deal.isna() & close.gt(0)]
-    if missing.empty:
-        return empty
+    missing = scoped & deal.isna() & close.gt(0) & np.isfinite(close)
     return {
-        "count": int(len(missing)),
-        "first_date": pd.Timestamp(missing["datetime"].iloc[0]).strftime("%Y-%m-%d"),
+        "count": int(missing.sum()),
+        "first_date": _iso_date_or_none(dates[missing].min()) if missing.any() else None,
     }
 
 
@@ -231,7 +234,7 @@ def _validate_qlib_deal_prices(request: DailyBacktestRequest, codes: list[str]) 
         else list(dict.fromkeys(price))
     )
     query_fields = list(fields)
-    if fields == ["$open"] and "$close" not in query_fields:
+    if "$close" not in query_fields:
         query_fields.append("$close")
     raw = D.features(
         codes, query_fields, start_time=request.start_time, end_time=request.end_time, freq="day"
@@ -239,9 +242,7 @@ def _validate_qlib_deal_prices(request: DailyBacktestRequest, codes: list[str]) 
     panel = raw.reset_index()
     reports = {}
     for field in fields:
-        reports[field.lstrip("$")] = _validate_deal_prices(
-            panel, request, field, codes
-        )
+        reports[field.lstrip("$")] = _validate_deal_prices(panel, request, field, codes)
     return reports
 
 

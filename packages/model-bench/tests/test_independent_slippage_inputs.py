@@ -462,3 +462,20 @@ def test_capped_impact_remains_separate_from_slippage_and_is_audited():
     )
     assert result.cost_manifest["impact"]["max_bps"] == 7
     assert result.cost_manifest["effective"]["buy"]["slippage_bps"] == 10
+
+
+@pytest.mark.spec("SPEC-0020")
+@pytest.mark.parametrize("price", [0.0, -1.0])
+def test_evaluation_checks_delayed_deal_price_only_in_scope(price):
+    from model_bench.evaluation.evaluator import evaluate_split
+
+    pred, panel, bench = inputs()
+    cfg = {"backtest": dict(config(), enabled=True)}
+    baseline = evaluate_split(pred, "test", cfg, panel, bench)
+    warmup = panel.iloc[:1].assign(datetime=pd.Timestamp("2023-12-29"), open=price)
+    panel = pd.concat([warmup, panel], ignore_index=True)
+    actual = evaluate_split(pred, "test", cfg, panel, bench)
+    assert_frame_equal(actual["account_frame"], baseline["account_frame"])
+    panel.loc[panel.datetime.eq(panel.datetime.max()), "open"] = price
+    with pytest.raises(ValueError, match=r"2024-01-09.*AAA.*open"):
+        evaluate_split(pred, "test", cfg, panel, bench)

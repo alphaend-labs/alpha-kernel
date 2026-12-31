@@ -482,17 +482,24 @@ def _validate_e2e_deal_prices(backtest_input: PortfolioBacktestInput) -> None:
     panel = backtest_input.execution_panel_df
     if field not in panel.columns or panel.empty or backtest_input.prediction_df.empty:
         return
-    dates = pd.to_datetime(backtest_input.prediction_df["datetime"])
-    start, end = dates.min(), dates.max()
-    panel_dates = pd.to_datetime(panel["datetime"]).drop_duplicates().sort_values()
-    if end in set(panel_dates):
-        end_index = panel_dates.searchsorted(end, side="right") - 1
-        end_index = min(end_index + max(int(getattr(backtest_input, "trade_delay", 0)), 0), len(panel_dates) - 1)
-        end = panel_dates.iloc[end_index]
-    scoped = pd.to_datetime(panel["datetime"]).between(start, end)
-    instruments = set(backtest_input.prediction_df["instrument"].astype(str).str.strip())
-    scoped &= panel["instrument"].astype(str).str.strip().isin(instruments)
     prices = pd.to_numeric(panel[field], errors="coerce")
+    if not prices.le(0).any():
+        return
+    predictions = backtest_input.prediction_df
+    horizon = str(backtest_input.horizon).strip().lower()
+    predictions = predictions.loc[predictions["horizon"].astype(str).str.lower() == horizon]
+    if predictions.empty:
+        return
+    dates = pd.to_datetime(predictions["datetime"])
+    panel_dates = pd.to_datetime(panel["datetime"])
+    calendar = pd.DatetimeIndex(panel_dates.unique()).sort_values()
+    last = calendar.searchsorted(dates.max(), side="right") - 1
+    if last < 0:
+        return
+    end = calendar[min(last + max(backtest_input.trade_delay, 0), len(calendar) - 1)]
+    scoped = panel_dates.between(dates.min(), end)
+    instruments = predictions["instrument"].astype(str).str.strip().unique()
+    scoped &= panel["instrument"].astype(str).str.strip().isin(instruments)
     invalid = panel.loc[scoped & prices.le(0)]
     if invalid.empty:
         return
